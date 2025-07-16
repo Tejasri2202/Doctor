@@ -256,13 +256,13 @@ export default function Header() {
           {/* Navigation */}
           <nav className="hidden md:flex items-center space-x-6">
             {/* <Link
-              href="/doctors?type=specialist"
+              href="/doctors/type/specialist"
               className="text-gray-700 hover:text-blue-600 transition"
             >
               Our Specialists
             </Link>
             <Link
-              href="/doctors?type=general"
+              href="/doctors/type/general"
               className="text-gray-700 hover:text-blue-600 transition"
             >
               Our Generalist

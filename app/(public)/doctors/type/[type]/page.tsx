@@ -1,10 +1,9 @@
 "use client";
-
-import { useEffect, useState } from "react";
+import { useEffect, useState, use } from "react";
 import axios from "axios";
 import Image from "next/image";
 import Link from "next/link";
-import { useSearchParams, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { FaMapMarkerAlt, FaArrowRight } from "react-icons/fa";
 
 interface Location {
@@ -26,11 +25,14 @@ interface Doctor {
   gender?: string;
 }
 
-export default function AllDoctorsPage() {
+export default function AllDoctorsPage({
+  params,
+}: {
+  params: Promise<{ type: string }>;
+}) {
   const router = useRouter();
-  const searchParams = useSearchParams();
-  const type = searchParams.get("type");
-
+  // const type = params.type;
+  const { type } = use(params);
   const [doctors, setDoctors] = useState<Doctor[]>([]);
   const [filteredDoctors, setFilteredDoctors] = useState<Doctor[]>([]);
   const [loading, setLoading] = useState(true);
@@ -264,3 +266,5 @@ export default function AllDoctorsPage() {
     </div>
   );
 }
+
+function AllDoctorsPageContent() {}

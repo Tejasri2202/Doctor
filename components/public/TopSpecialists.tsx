@@ -101,7 +101,7 @@ export default function DoctorsDisplay() {
               <div className="mt-8 text-center">
                 <Link
                   href="#"
-                  //href="/doctors?type=specialist"
+                  //href="/doctors/type/specialist"
                   className="inline-block bg-blue-600 text-white px-6 py-3 rounded-lg text-sm font-medium hover:bg-blue-700 transition"
                 >
                   View All Specialists
@@ -178,7 +178,7 @@ export default function DoctorsDisplay() {
               <div className="mt-8 text-center">
                 <Link
                   href="#"
-                  //href="/doctors?type=general"
+                  //href="/doctors/type/general"
                   className="inline-block bg-blue-600 text-white px-6 py-3 rounded-lg text-sm font-medium hover:bg-blue-700 transition"
                 >
                   View All General Doctors

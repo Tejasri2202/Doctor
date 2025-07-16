@@ -21,26 +21,24 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className={inter.className}>
-        <AuthProvider>
-          {" "}
-          <Header />
-          <main className="min-h-[calc(100vh-160px)]">
-            {children}{" "}
-            <ToastContainer
-              position="top-center"
-              autoClose={3000}
-              hideProgressBar={false}
-              newestOnTop={false}
-              closeOnClick
-              rtl={false}
-              pauseOnFocusLoss
-              draggable
-              pauseOnHover
-              theme="colored"
-            />
-          </main>
-          <Footer />
-        </AuthProvider>
+        {" "}
+        <Header />
+        <main className="min-h-[calc(100vh-160px)]">
+          {children}{" "}
+          <ToastContainer
+            position="top-center"
+            autoClose={3000}
+            hideProgressBar={false}
+            newestOnTop={false}
+            closeOnClick
+            rtl={false}
+            pauseOnFocusLoss
+            draggable
+            pauseOnHover
+            theme="colored"
+          />
+        </main>
+        <Footer />
       </body>
     </html>
   );

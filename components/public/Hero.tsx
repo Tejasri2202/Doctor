@@ -23,7 +23,7 @@ export default function Hero() {
       {/* Background gradient */}
       <div className="absolute inset-0 bg-gradient-to-br from-blue-50 to-white z-0" />
 
-      <div className="container mx-auto px-6 py-16 md:py-24 lg:py-32 relative z-10">
+      <div className="container mx-auto px-6 pt-16 pb-4 md:py-24 lg:py-32 relative z-10">
         <div className="flex flex-col lg:flex-row items-center gap-12">
           {/* Left side - Text and search */}
           <div className="lg:w-1/2 space-y-8">

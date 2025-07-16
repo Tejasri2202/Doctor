@@ -1,127 +1,142 @@
-"use client";
-
-import { useState, useEffect } from "react";
-import Link from "next/link";
-import { FaChevronLeft, FaChevronRight } from "react-icons/fa";
-import {
-  FaHeartbeat,
-  FaBrain,
-  FaTooth,
-  FaEye,
-  FaBaby,
-  FaLungs,
-  FaBone,
-  FaAllergies,
-  FaSyringe,
-  FaProcedures,
-  FaUserMd,
-  FaHospital,
-} from "react-icons/fa";
+// import { useState } from "react";
 
 const specialties = [
-  { id: 1, name: "Cardiology", icon: <FaHeartbeat className="text-red-500" /> },
-  { id: 2, name: "Neurology", icon: <FaBrain className="text-blue-500" /> },
-  { id: 3, name: "Dentistry", icon: <FaTooth className="text-teal-500" /> },
-  { id: 4, name: "Ophthalmology", icon: <FaEye className="text-purple-500" /> },
-  { id: 5, name: "Pediatrics", icon: <FaBaby className="text-pink-500" /> },
-  { id: 6, name: "Pulmonology", icon: <FaLungs className="text-green-500" /> },
-  { id: 7, name: "Orthopedics", icon: <FaBone className="text-orange-500" /> },
+  {
+    id: 1,
+    name: "Cardiology",
+    icon: "❤️",
+    color: "text-red-500",
+    bgColor: "bg-red-50 hover:bg-red-100",
+  },
+  {
+    id: 2,
+    name: "Neurology",
+    icon: "🧠",
+    color: "text-blue-500",
+    bgColor: "bg-blue-50 hover:bg-blue-100",
+  },
+  {
+    id: 3,
+    name: "Dentistry",
+    icon: "🦷",
+    color: "text-teal-500",
+    bgColor: "bg-teal-50 hover:bg-teal-100",
+  },
+  {
+    id: 4,
+    name: "Ophthalmology",
+    icon: "👁️",
+    color: "text-purple-500",
+    bgColor: "bg-purple-50 hover:bg-purple-100",
+  },
+  {
+    id: 5,
+    name: "Pediatrics",
+    icon: "👶",
+    color: "text-pink-500",
+    bgColor: "bg-pink-50 hover:bg-pink-100",
+  },
+  {
+    id: 6,
+    name: "Pulmonology",
+    icon: "🫁",
+    color: "text-green-500",
+    bgColor: "bg-green-50 hover:bg-green-100",
+  },
+  {
+    id: 7,
+    name: "Orthopedics",
+    icon: "🦴",
+    color: "text-orange-500",
+    bgColor: "bg-orange-50 hover:bg-orange-100",
+  },
   {
     id: 8,
     name: "Allergology",
-    icon: <FaAllergies className="text-yellow-500" />,
+    icon: "🤧",
+    color: "text-yellow-500",
+    bgColor: "bg-yellow-50 hover:bg-yellow-100",
   },
   {
     id: 9,
     name: "Immunology",
-    icon: <FaSyringe className="text-indigo-500" />,
+    icon: "💉",
+    color: "text-indigo-500",
+    bgColor: "bg-indigo-50 hover:bg-indigo-100",
   },
-  { id: 10, name: "Surgery", icon: <FaProcedures className="text-red-600" /> },
-  { id: 11, name: "General", icon: <FaUserMd className="text-gray-600" /> },
-  { id: 12, name: "Oncology", icon: <FaHospital className="text-blue-600" /> },
+  {
+    id: 10,
+    name: "Surgery",
+    icon: "🔬",
+    color: "text-red-600",
+    bgColor: "bg-red-50 hover:bg-red-100",
+  },
+  {
+    id: 11,
+    name: "General",
+    icon: "👨‍⚕️",
+    color: "text-gray-600",
+    bgColor: "bg-gray-50 hover:bg-gray-100",
+  },
+  {
+    id: 12,
+    name: "Oncology",
+    icon: "🏥",
+    color: "text-blue-600",
+    bgColor: "bg-blue-50 hover:bg-blue-100",
+  },
 ];
 
-export default function SpecialtySlider() {
-  const [currentGroup, setCurrentGroup] = useState(0);
-  const [isPaused, setIsPaused] = useState(false);
-  const totalGroups = Math.ceil(specialties.length / 6);
-
-  // Auto-advance every 5 seconds
-  useEffect(() => {
-    const interval = setInterval(() => {
-      if (!isPaused) {
-        setCurrentGroup((prev) => (prev + 1) % totalGroups);
-      }
-    }, 5000);
-    return () => clearInterval(interval);
-  }, [isPaused, totalGroups]);
-
-  const nextGroup = () => {
-    setCurrentGroup((prev) => (prev + 1) % totalGroups);
-  };
-
-  const prevGroup = () => {
-    setCurrentGroup((prev) => (prev - 1 + totalGroups) % totalGroups);
-  };
-
-  const visibleSpecialties = specialties.slice(
-    currentGroup * 6,
-    currentGroup * 6 + 6
-  );
-
-  // Pad with empty items if needed to maintain 6 items
-  while (visibleSpecialties.length < 6) {
-    visibleSpecialties.push({ id: -1, name: "", icon: <></> });
-  }
+export default function SpecialtyGrid() {
+  // const [hoveredId, setHoveredId] = useState<number | null>(null);
 
   return (
-    <div
-      className="bg-blue-50 py-6 px-4 rounded-lg"
-      onMouseEnter={() => setIsPaused(true)}
-      onMouseLeave={() => setIsPaused(false)}
-    >
-      <h2 className="text-xl font-bold text-gray-800 mb-4 text-center">
-        Our Specialties
-      </h2>
+    <div className="w-full px-4 sm:px-6 lg:px-8">
+      <div className="max-w-7xl mx-auto">
+        <h2 className="text-2xl sm:text-3xl font-bold text-gray-800 mb-8 text-center">
+          Our Specialties
+        </h2>
 
-      <div className="relative max-w-4xl mx-auto">
-        {/* Navigation arrows */}
-        <button
-          onClick={prevGroup}
-          className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-6 bg-white p-2 rounded-full shadow-sm hover:bg-gray-100 z-10"
-          aria-label="Previous specialties"
-        >
-          <FaChevronLeft className="text-gray-600 text-lg" />
-        </button>
+        {/* Responsive Grid: 2 cols on mobile, 3 on tablet, 4 on desktop */}
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6 lg:gap-8">
+          {specialties.map((specialty) => (
+            <a
+              key={specialty.id}
+              // href={`/doctors/${specialty.name.toLowerCase()}`}
+              className={`group relative flex flex-col items-center p-4 sm:p-6 lg:p-8 rounded-xl ${specialty.bgColor} border border-gray-100 transition-all duration-300 hover:shadow-lg hover:scale-105 hover:border-gray-200 cursor-pointer`}
+              // onMouseEnter={() => setHoveredId(specialty.id)}
+              // onMouseLeave={() => setHoveredId(null)}
+            >
+              {/* Icon Container */}
+              <div
+                className={`${specialty.color} transition-all duration-300 group-hover:scale-110 mb-3 sm:mb-4`}
+              >
+                <div className="text-4xl sm:text-5xl lg:text-6xl">
+                  {specialty.icon}
+                </div>
+              </div>
 
-        <button
-          onClick={nextGroup}
-          className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-6 bg-white p-2 rounded-full shadow-sm hover:bg-gray-100 z-10"
-          aria-label="Next specialties"
-        >
-          <FaChevronRight className="text-gray-600 text-lg" />
-        </button>
+              {/* Specialty Name */}
+              <h3 className="text-sm sm:text-base lg:text-lg font-semibold text-gray-700 text-center group-hover:text-gray-900 transition-colors duration-300">
+                {specialty.name}
+              </h3>
 
-        {/* Specialty cards */}
-        <div className="grid grid-cols-6 gap-3">
-          {visibleSpecialties.map((specialty) => (
-            <div key={specialty.id} className="h-full">
-              {specialty.icon ? (
-                <Link
-                  href={`/doctors/${specialty.name.toLowerCase()}`}
-                  className="flex flex-col items-center p-3 rounded-md hover:bg-white transition-colors h-full"
-                >
-                  <div className="text-3xl mb-2">{specialty.icon}</div>
-                  <span className="text-sm font-medium text-center text-gray-700">
-                    {specialty.name}
-                  </span>
-                </Link>
-              ) : (
-                <div className="h-full" />
-              )}
-            </div>
+              {/* Hover Effect Overlay */}
+              <div className="absolute inset-0 rounded-xl bg-gradient-to-t from-white/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
+
+              {/* Bottom Border Animation */}
+              <div
+                className={`absolute bottom-0 left-1/2 w-0 h-1 ${specialty.color.replace(
+                  "text-",
+                  "bg-"
+                )} transition-all duration-300 group-hover:w-full group-hover:left-0 rounded-full`}
+              />
+            </a>
           ))}
         </div>
+
+        {/* Optional: Add a subtle background pattern */}
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_1px_1px,_rgba(0,0,0,0.03)_1px,_transparent_0)] [background-size:20px_20px] pointer-events-none opacity-30" />
       </div>
     </div>
   );

@@ -247,7 +247,7 @@ export default function Header() {
               />
             </div>
             <h1 className="text-2xl font-bold text-gray-800 tracking-tight">
-              <span className="text-blue-600">Dr</span>
+              {<span className="text-blue-600">Dr</span>}
               <span className="ml-1 text-gray-900 font-extrabold">Bridge</span>
             </h1>
           </Link>

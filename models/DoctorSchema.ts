@@ -1,0 +1,123 @@
+import mongoose from 'mongoose';
+import bcrypt from 'bcryptjs';
+
+const DoctorSchema = new mongoose.Schema({
+  id: {
+    type: String,
+    required: true,
+    unique: true,
+    maxlength: 8
+  },
+  firstName: {
+    type: String,
+    required: true,
+    maxlength: 100,
+    trim: true
+  },
+  lastName: {
+    type: String,
+    required: true,
+    maxlength: 100,
+    trim: true
+  },
+  gender: {
+    type: String,
+    required: true,
+    enum: ['male', 'female', 'other']
+  },
+  email: {
+    type: String,
+    required: true,
+    unique: true,
+    maxlength: 100,
+    lowercase: true,
+    trim: true
+  },
+  phone: {
+    type: String,
+    required: true,
+    maxlength: 20
+  },
+  planType: {
+    type: String,
+    required: true,
+    enum: ['general', 'specialist']
+  },
+  specialty: {
+    type: String,
+    maxlength: 100
+  },
+  bio: {
+    type: String
+  },
+  image: {
+    type: String
+  },
+  password: {
+    type: String,
+    required: true,
+    default: '1234doc',
+    minlength: 6,
+    select: false
+  },
+  locations: [{
+    address: {
+      type: String,
+      required: true,
+      maxlength: 255
+    },
+    city: {
+      type: String,
+      required: true,
+      maxlength: 100
+    },
+    state: {
+      type: String,
+      required: true,
+      maxlength: 100
+    },
+    country: {
+      type: String,
+      required: true,
+      maxlength: 100
+    },
+    zipcode: {
+      type: String,
+      required: true,
+      maxlength: 20
+    },
+    createdAt: {
+      type: Date,
+      default: Date.now
+    }
+  }],
+  createdAt: {
+    type: Date,
+    default: Date.now
+  },
+  updatedAt: {
+    type: Date,
+    default: Date.now
+  }
+});
+
+// Password hashing
+DoctorSchema.pre('save', async function(next) {
+  if (!this.isModified('password')) return next();
+  this.password = await bcrypt.hash(this.password, 10);
+  next();
+});
+
+// Update timestamp
+DoctorSchema.pre('save', function(next) {
+  this.updatedAt = new Date();
+  next();
+});
+
+// Password comparison method
+DoctorSchema.methods.comparePassword = async function(password: string) {
+  return await bcrypt.compare(password, this.password);
+};
+
+const Doctor = mongoose.models.Doctor || mongoose.model('Doctor', DoctorSchema);
+export default Doctor;

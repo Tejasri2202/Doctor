@@ -14,6 +14,9 @@ import {
   FaPlus,
   FaMinus,
   FaSpinner,
+  FaInstagram,
+  FaFacebook,
+  FaLinkedin,
 } from "react-icons/fa";
 import axios from "axios";
 import { toast } from "react-toastify";
@@ -35,6 +38,12 @@ type Specialty = (typeof specialties)[number];
 type Gender = "male" | "female" | "other";
 type PlanType = "general" | "specialist";
 
+interface Socials {
+  instagram?: string;
+  facebook?: string;
+  linkedin?: string;
+}
+
 interface Location {
   address: string;
   city: string;
@@ -52,7 +61,11 @@ interface FormData {
   planType: PlanType;
   specialty: Specialty | "";
   bio: string;
+  password: "";
   image: File | null;
+  experience: number | "";
+  qualification: string;
+  socials: Socials;
 }
 
 export default function Header() {
@@ -86,7 +99,11 @@ export default function Header() {
     planType: "general",
     specialty: "",
     bio: "",
+    password: "",
     image: null,
+    experience: "",
+    qualification: "",
+    socials: {},
   });
 
   const resetForm = () => {
@@ -96,10 +113,14 @@ export default function Header() {
       gender: "male",
       email: "",
       phone: "",
+      password: "",
       planType: "general",
       specialty: "",
       bio: "",
       image: null,
+      experience: "",
+      qualification: "",
+      socials: {},
     });
     setLocations([
       { address: "", city: "", state: "", country: "", zipcode: "" },
@@ -175,15 +196,41 @@ export default function Header() {
     try {
       const formDataToSend = new FormData();
 
-      // Append doctor data
+      // Append all form data except image and socials
       Object.entries(formData).forEach(([key, value]) => {
-        if (value !== null && value !== "") {
-          formDataToSend.append(key, value);
+        if (
+          key !== "image" &&
+          key !== "socials" &&
+          value !== null &&
+          value !== ""
+        ) {
+          formDataToSend.append(key, value.toString());
         }
       });
 
-      // Append locations as JSON
+      // Handle image separately (append the actual File object)
+      if (formData.image instanceof File) {
+        formDataToSend.append("image", formData.image);
+      }
+
+      // Handle socials object
+      Object.entries(formData.socials).forEach(([socialKey, socialValue]) => {
+        if (socialValue) {
+          formDataToSend.append(`socials.${socialKey}`, socialValue);
+        }
+      });
+
+      // Append locations
       formDataToSend.append("locations", JSON.stringify(locations));
+
+      // Debug: Log FormData contents
+      console.log("FormData being sent:");
+      for (const [key, value] of formDataToSend.entries()) {
+        console.log(
+          key,
+          value instanceof File ? `[File: ${value.name}]` : value
+        );
+      }
 
       const response = await axios.post("/api/doctors", formDataToSend, {
         headers: {
@@ -193,14 +240,10 @@ export default function Header() {
 
       if (response.data.success) {
         toast.success("Registration successful!");
-
         resetForm();
-        setTimeout(() => {
-          setIsModalOpen(false);
-        }, 2000);
+        setTimeout(() => setIsModalOpen(false), 2000);
       }
     } catch (error) {
-      console.error("Registration failed:", error);
       toast.error("Registration failed. Please try again.");
     } finally {
       setIsSubmitting(false);
@@ -410,7 +453,7 @@ export default function Header() {
 
                     <div>
                       <label className="block text-sm font-semibold text-gray-700 mb-2">
-                        Email Address
+                        Clinic Email Address
                       </label>
                       <input
                         type="email"
@@ -418,7 +461,7 @@ export default function Header() {
                         value={formData.email}
                         onChange={handleInputChange}
                         className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all duration-200 bg-gray-50 focus:bg-white"
-                        placeholder="Enter your email"
+                        placeholder="Enter clinic email"
                         required
                         disabled={isSubmitting}
                       />
@@ -426,7 +469,7 @@ export default function Header() {
 
                     <div>
                       <label className="block text-sm font-semibold text-gray-700 mb-2">
-                        Phone Number
+                        Clinic Phone Number
                       </label>
                       <input
                         type="tel"
@@ -434,13 +477,14 @@ export default function Header() {
                         value={formData.phone}
                         onChange={handleInputChange}
                         className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all duration-200 bg-gray-50 focus:bg-white"
-                        placeholder="Enter your phone number"
+                        placeholder="Enter clinic phone number"
                         required
                         disabled={isSubmitting}
                       />
                     </div>
 
-                    <div className="md:col-span-2">
+                    {/* Gender and Password side by side */}
+                    <div>
                       <label className="block text-sm font-semibold text-gray-700 mb-2">
                         Gender
                       </label>
@@ -457,6 +501,22 @@ export default function Header() {
                         <option value="female">Female</option>
                         <option value="other">Other</option>
                       </select>
+                    </div>
+
+                    <div>
+                      <label className="block text-sm font-semibold text-gray-700 mb-2">
+                        Password
+                      </label>
+                      <input
+                        type="password"
+                        name="password"
+                        value={formData.password}
+                        onChange={handleInputChange}
+                        className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all duration-200 bg-gray-50 focus:bg-white"
+                        placeholder="Create a password"
+                        required
+                        disabled={isSubmitting}
+                      />
                     </div>
                   </div>
                 </div>
@@ -527,7 +587,73 @@ export default function Header() {
                       </select>
                     </div>
                   )}
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                      <label className="block text-sm font-semibold text-gray-700 mb-2">
+                        Years of Experience
+                      </label>
+                      <input
+                        type="number"
+                        name="experience"
+                        value={formData.experience}
+                        onChange={handleInputChange}
+                        min="0"
+                        className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all duration-200 bg-gray-50 focus:bg-white"
+                        placeholder="Enter years of experience"
+                        disabled={isSubmitting}
+                      />
+                    </div>
 
+                    <div>
+                      <label className="block text-sm font-semibold text-gray-700 mb-2">
+                        Qualification
+                      </label>
+                      <input
+                        type="text"
+                        name="qualification"
+                        value={formData.qualification}
+                        onChange={handleInputChange}
+                        className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all duration-200 bg-gray-50 focus:bg-white"
+                        placeholder="e.g., MD, MBBS, etc."
+                        disabled={isSubmitting}
+                      />
+                    </div>
+                  </div>
+
+                  {/* Social Media Section */}
+                  <div className="bg-blue-50 p-6 rounded-xl">
+                    <h5 className="text-lg font-semibold mb-4 text-blue-700">
+                      Social Media (Optional)
+                    </h5>
+                    <div className="space-y-4">
+                      {["instagram", "facebook", "linkedin"].map((platform) => (
+                        <div key={platform}>
+                          <label className="block text-sm font-semibold text-gray-700 mb-2 capitalize">
+                            {platform} Handle
+                          </label>
+                          <input
+                            type="text"
+                            name={`socials.${platform}`}
+                            value={
+                              formData.socials[platform as keyof Socials] || ""
+                            }
+                            onChange={(e) =>
+                              setFormData({
+                                ...formData,
+                                socials: {
+                                  ...formData.socials,
+                                  [platform]: e.target.value,
+                                },
+                              })
+                            }
+                            className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all duration-200 bg-white"
+                            placeholder={`Your ${platform} username`}
+                            disabled={isSubmitting}
+                          />
+                        </div>
+                      ))}
+                    </div>
+                  </div>
                   <div>
                     <label className="block text-sm font-semibold text-gray-700 mb-2">
                       Biography
@@ -801,6 +927,7 @@ export default function Header() {
                       Professional Details
                     </h5>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      {/* Doctor Type */}
                       <div className="bg-white p-4 rounded-lg shadow-sm">
                         <p className="text-sm text-gray-500">Doctor Type</p>
                         <p className="font-medium text-gray-800">
@@ -809,29 +936,101 @@ export default function Header() {
                             : "Specialist"}
                         </p>
                       </div>
+
+                      {/* Specialty (conditionally shown) */}
                       {formData.planType === "specialist" && (
                         <div className="bg-white p-4 rounded-lg shadow-sm">
                           <p className="text-sm text-gray-500">Specialty</p>
                           <p className="font-medium text-gray-800">
-                            {formData.specialty}
+                            {formData.specialty || "Not specified"}
                           </p>
                         </div>
                       )}
-                      <div className="md:col-span-2 bg-white p-4 rounded-lg shadow-sm">
-                        <p className="text-sm text-gray-500">Biography</p>
+
+                      {/* Experience */}
+                      <div className="bg-white p-4 rounded-lg shadow-sm">
+                        <p className="text-sm text-gray-500">
+                          Years of Experience
+                        </p>
                         <p className="font-medium text-gray-800">
-                          {formData.bio}
+                          {formData.experience || "0"} years
                         </p>
                       </div>
+
+                      {/* Qualification */}
+                      <div className="bg-white p-4 rounded-lg shadow-sm">
+                        <p className="text-sm text-gray-500">Qualification</p>
+                        <p className="font-medium text-gray-800">
+                          {formData.qualification || "Not specified"}
+                        </p>
+                      </div>
+
+                      {/* Social Media */}
+                      <div className="md:col-span-2 bg-white p-4 rounded-lg shadow-sm">
+                        <p className="text-sm text-gray-500 mb-2">
+                          Social Media
+                        </p>
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                          {formData.socials?.instagram && (
+                            <div className="flex items-center">
+                              <span className="bg-blue-100 text-blue-800 p-2 rounded-lg mr-2">
+                                <FaInstagram />
+                              </span>
+                              <p className="font-medium text-gray-800 truncate">
+                                {formData.socials.instagram}
+                              </p>
+                            </div>
+                          )}
+                          {formData.socials?.facebook && (
+                            <div className="flex items-center">
+                              <span className="bg-blue-100 text-blue-800 p-2 rounded-lg mr-2">
+                                <FaFacebook />
+                              </span>
+                              <p className="font-medium text-gray-800 truncate">
+                                {formData.socials.facebook}
+                              </p>
+                            </div>
+                          )}
+                          {formData.socials?.linkedin && (
+                            <div className="flex items-center">
+                              <span className="bg-blue-100 text-blue-800 p-2 rounded-lg mr-2">
+                                <FaLinkedin />
+                              </span>
+                              <p className="font-medium text-gray-800 truncate">
+                                {formData.socials.linkedin}
+                              </p>
+                            </div>
+                          )}
+                          {!formData.socials?.instagram &&
+                            !formData.socials?.facebook &&
+                            !formData.socials?.linkedin && (
+                              <p className="text-gray-500 italic">
+                                No social media provided
+                              </p>
+                            )}
+                        </div>
+                      </div>
+
+                      {/* Biography */}
+                      <div className="md:col-span-2 bg-white p-4 rounded-lg shadow-sm">
+                        <p className="text-sm text-gray-500">Biography</p>
+                        <p className="font-medium text-gray-800 whitespace-pre-line">
+                          {formData.bio || "No biography provided"}
+                        </p>
+                      </div>
+
+                      {/* Profile Image */}
                       {imagePreview && (
                         <div className="md:col-span-2 bg-white p-4 rounded-lg shadow-sm">
                           <p className="text-sm text-gray-500">Profile Image</p>
-                          <div className="w-32 h-32 rounded-lg overflow-hidden border border-gray-200 mt-2">
-                            <img
-                              src={imagePreview}
-                              alt="Preview"
-                              className="w-full h-full object-cover"
-                            />
+                          <div className="flex justify-center mt-2">
+                            <div className="w-32 h-32 rounded-lg overflow-hidden border border-gray-200">
+                              <img
+                                src={imagePreview}
+                                alt="Preview"
+                                className="w-full h-full object-cover"
+                              />
+                            </div>
                           </div>
                         </div>
                       )}

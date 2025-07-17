@@ -40,11 +40,14 @@ export default function FAQ() {
   };
 
   return (
-    <section id="faqs" className="py-16 bg-blue-100">
-      <div className="container mx-auto px-4">
-        <div className="flex flex-col md:flex-row bg-white rounded-2xl shadow-lg overflow-hidden">
-          {/* Image Section */}
-          <div className="md:w-1/2 relative h-64 md:h-auto">
+    <section id="faq" className="bg-[#ebf5ff] relative py-10">
+      {/* Top gradient */}
+      <div className="absolute top-0 left-0 w-full h-4 bg-gradient-to-b from-white to-[#ebf5ff] pointer-events-none z-0" />
+
+      <div className="px-4 sm:px-6 md:px-10 max-w-screen-2xl mx-auto relative z-10">
+        <div className="flex flex-col md:flex-row gap-10">
+          {/* Image Section - slightly pushed right */}
+          <div className="md:w-1/2 relative h-64 md:h-auto min-h-[300px] -ml-14 md:-ml-20">
             <Image
               src="/img/doctor-image.png"
               alt="Doctor illustration"
@@ -53,18 +56,15 @@ export default function FAQ() {
             />
           </div>
 
-          {/* FAQ Section */}
-          <div className="md:w-1/2 p-8">
+          {/* FAQ Section - slightly pushed right */}
+          <div className="md:w-1/2 ml-4 md:ml-8 lg:ml-12">
             <h2 className="text-3xl font-bold text-gray-900 mb-6">
               Frequently Asked Questions
             </h2>
 
             <div className="space-y-4">
               {faqs.map((faq, index) => (
-                <div
-                  key={index}
-                  className="bg-gray-100 p-5 rounded-lg shadow-sm"
-                >
+                <div key={index} className="bg-white p-5 rounded-lg shadow-sm">
                   <button
                     onClick={() => toggleFAQ(index)}
                     className="w-full flex justify-between items-center text-left"
@@ -87,6 +87,9 @@ export default function FAQ() {
           </div>
         </div>
       </div>
+
+      {/* Bottom gradient */}
+      <div className="absolute bottom-0 left-0 w-full h-4 bg-gradient-to-t from-white to-[#ebf5ff] pointer-events-none z-0" />
     </section>
   );
 }

@@ -12,6 +12,11 @@ import {
   FaStethoscope,
   FaArrowLeft,
   FaCalendarAlt,
+  FaGraduationCap,
+  FaBriefcase,
+  FaInstagram,
+  FaFacebook,
+  FaLinkedin,
 } from "react-icons/fa";
 
 interface Location {
@@ -22,13 +27,6 @@ interface Location {
   zipcode: string;
   createdAt: string;
   _id: string;
-}
-
-interface Review {
-  patientName: string;
-  rating: number;
-  comment: string;
-  date: string;
 }
 
 interface Doctor {
@@ -42,6 +40,13 @@ interface Doctor {
   bio?: string;
   image: string;
   locations: Location[];
+  qualification?: string;
+  experience?: number;
+  socials?: {
+    instagram?: string;
+    facebook?: string;
+    linkedin?: string;
+  };
   createdAt: string;
   updatedAt: string;
 }
@@ -108,155 +113,108 @@ export default function DoctorProfilePage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-white px-4 py-8 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-white px-2 py-6 sm:px-4 lg:px-6">
       <div className="max-w-6xl mx-auto">
-        {/* Doctor Header */}
-        <div className="bg-white rounded-2xl shadow-lg overflow-hidden mb-8">
-          <div className="md:flex">
-            <div className="md:w-1/3">
-              <div className="relative h-80 md:h-full">
-                <Image
-                  src={doctor.image}
-                  alt={doctor.firstName}
-                  fill
-                  className="object-cover"
-                />
-              </div>
+        {/* Header Section */}
+        <div className="bg-white rounded-2xl shadow-lg overflow-hidden mb-8 p-6 md:flex md:items-stretch">
+          {/* Image */}
+          <div className="md:w-1/3 mb-6 md:mb-0 flex-shrink-0">
+            <div className="relative w-full h-full min-h-[320px] rounded-xl overflow-hidden">
+              <Image
+                src={doctor.image}
+                alt={doctor.firstName}
+                fill
+                className="object-cover"
+              />
             </div>
-            <div className="md:w-2/3 p-8">
-              <div className="flex items-center justify-between mb-4">
-                <h1 className="text-3xl font-bold text-gray-900">
-                  Dr. {doctor.firstName} {doctor.lastName}
-                </h1>
-              </div>
+          </div>
 
-              <div className="flex items-center text-blue-600 mb-4">
+          {/* Info Section */}
+          <div className="md:w-2/3 md:pl-10 flex flex-col justify-between">
+            <div className="space-y-4">
+              <h1 className="text-3xl font-bold text-gray-900 flex items-center">
+                <FaStethoscope className="mr-2 text-blue-600" />
+                Dr. {doctor.firstName} {doctor.lastName}
+              </h1>
+
+              <div className="flex items-center text-blue-600 text-lg font-medium">
                 <FaStethoscope className="mr-2" />
-                <span className="text-lg font-medium">
-                  {doctor.specialty?.trim() || "General Doctor"}
-                </span>
+                {doctor.specialty?.trim() || "General Doctor"}
               </div>
 
-              <div className="flex items-center text-gray-600 mb-4">
-                <span className="capitalize">{doctor.gender}</span>
+              <div className="flex items-center text-gray-700">
+                <FaMapMarkerAlt className="mr-2 text-blue-600" />
+                {doctor.locations?.[0]
+                  ? `${doctor.locations[0].city}, ${doctor.locations[0].state}`
+                  : "Location not available"}
               </div>
 
-              {doctor.locations && doctor.locations.length > 0 && (
-                <div className="flex items-start text-gray-600 mb-4">
-                  <FaMapMarkerAlt className="mr-2 mt-1" />
-                  <div>
-                    {doctor.locations.map((loc, index) => (
-                      <div key={loc._id} className="mb-1">
-                        {loc.address}, {loc.city}, {loc.state}, {loc.country}
-                      </div>
-                    ))}
-                  </div>
+              <div className="flex items-center text-gray-700">
+                <FaPhone className="mr-2 text-blue-600" />
+                {doctor.phone}
+              </div>
+
+              <div className="flex items-center text-gray-700">
+                <FaEnvelope className="mr-2 text-blue-600" />
+                {doctor.email}
+              </div>
+
+              {/* Optional Qualification and Experience */}
+              {doctor.qualification && (
+                <div className="flex items-center text-gray-700">
+                  <FaGraduationCap className="mr-2 text-blue-600" />
+                  {doctor.qualification}
                 </div>
               )}
 
-              <div className="flex flex-wrap gap-6 mt-6">
-                <div className="flex items-center text-gray-600">
-                  <FaPhone className="mr-2" />
-                  <span>{doctor.phone}</span>
-                </div>
-                <div className="flex items-center text-gray-600">
-                  <FaEnvelope className="mr-2" />
-                  <span>{doctor.email}</span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
+              {doctor.experience !== undefined &&
+                doctor.experience !== null && (
+                  <div className="flex items-center text-gray-700">
+                    <FaBriefcase className="mr-2 text-blue-600" />
+                    {doctor.experience}{" "}
+                    {doctor.experience === 1 ? "year" : "years"} of experience
+                  </div>
+                )}
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          {/* Left Column */}
-          <div className="lg:col-span-2 space-y-8">
-            {/* Biography */}
-            {doctor.bio && (
-              <div className="bg-white rounded-2xl shadow-lg p-6">
-                <h3 className="text-xl font-semibold text-gray-900 mb-4">
-                  About Dr. {doctor.firstName} {doctor.lastName}
-                </h3>
-                <p className="text-gray-600 leading-relaxed">{doctor.bio}</p>
-              </div>
-            )}
-
-            {/* Contact Information */}
-            <div className="bg-white rounded-2xl shadow-lg p-6">
-              <h3 className="text-xl font-semibold text-gray-900 mb-4">
-                Contact Information
-              </h3>
-              <div className="space-y-4">
-                <div className="flex items-center">
-                  <FaPhone className="mr-3 text-blue-500" />
-                  <span className="text-gray-700">{doctor.phone}</span>
-                </div>
-                <div className="flex items-center">
-                  <FaEnvelope className="mr-3 text-blue-500" />
-                  <span className="text-gray-700">{doctor.email}</span>
-                </div>
-              </div>
-            </div>
-
-            {/* Locations */}
-            {doctor.locations && doctor.locations.length > 0 && (
-              <div className="bg-white rounded-2xl shadow-lg p-6">
-                <h3 className="text-xl font-semibold text-gray-900 mb-4 flex items-center">
-                  <FaMapMarkerAlt className="mr-2" />
-                  Practice Locations
-                </h3>
-                <div className="space-y-4">
-                  {doctor.locations.map((location, index) => (
-                    <div
-                      key={location._id}
-                      className="border border-gray-200 rounded-lg p-4"
+              {/* Social Media Links */}
+              {doctor.socials && (
+                <div className="flex flex-col space-y-2 mt-2">
+                  {doctor.socials.instagram && (
+                    <a
+                      href={doctor.socials.instagram}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-pink-600 hover:underline flex items-center"
                     >
-                      <h4 className="font-medium text-gray-900 mb-2">
-                        Location {index + 1}
-                      </h4>
-                      <p className="text-gray-600">{location.address}</p>
-                      <p className="text-gray-600">
-                        {location.city}, {location.state} {location.zipcode}
-                      </p>
-                      <p className="text-gray-600">{location.country}</p>
-                    </div>
-                  ))}
+                      <FaInstagram className="mr-1" /> Instagram
+                    </a>
+                  )}
+                  {doctor.socials.facebook && (
+                    <a
+                      href={doctor.socials.facebook}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-blue-600 hover:underline flex items-center"
+                    >
+                      <FaFacebook className="mr-1" /> Facebook
+                    </a>
+                  )}
+                  {doctor.socials.linkedin && (
+                    <a
+                      href={doctor.socials.linkedin}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-blue-800 hover:underline flex items-center"
+                    >
+                      <FaLinkedin className="mr-1" /> LinkedIn
+                    </a>
+                  )}
                 </div>
-              </div>
-            )}
-          </div>
-
-          {/* Right Column */}
-          <div className="space-y-8">
-            {/* Doctor Info */}
-            <div className="bg-white rounded-2xl shadow-lg p-6">
-              <h3 className="text-xl font-semibold text-gray-900 mb-4">
-                Doctor Information
-              </h3>
-              <div className="space-y-3">
-                <div className="flex justify-between">
-                  <span className="text-gray-600">Specialty:</span>
-                  <span className="font-medium text-gray-900">
-                    {doctor.specialty?.trim() || "General Doctor"}
-                  </span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-gray-600">Gender:</span>
-                  <span className="font-medium text-gray-900 capitalize">
-                    {doctor.gender}
-                  </span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-gray-600">Member since:</span>
-                  <span className="font-medium text-gray-900">
-                    {new Date(doctor.createdAt).toLocaleDateString()}
-                  </span>
-                </div>
-              </div>
+              )}
             </div>
 
-            {/* Book Appointment Button */}
-            <div className="bg-white rounded-2xl shadow-lg p-6">
+            {/* Refer Button */}
+            <div className="mt-6">
               <button
                 disabled={true}
                 className="w-full bg-blue-600 text-white py-3 px-6 rounded-lg font-medium hover:bg-blue-700 transition duration-200 flex items-center justify-center"
@@ -269,6 +227,46 @@ export default function DoctorProfilePage() {
               </p>
             </div>
           </div>
+        </div>
+
+        {/* Bio & Locations Grid */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+          {/* Bio */}
+          {doctor.bio && (
+            <div className="bg-white rounded-2xl shadow-lg p-6">
+              <h3 className="text-xl font-semibold text-gray-900 mb-4">
+                About Dr. {doctor.firstName} {doctor.lastName}
+              </h3>
+              <p className="text-gray-600 leading-relaxed">{doctor.bio}</p>
+            </div>
+          )}
+
+          {/* Practice Locations */}
+          {doctor.locations && doctor.locations.length > 0 && (
+            <div className="bg-white rounded-2xl shadow-lg p-6">
+              <h3 className="text-xl font-semibold text-gray-900 mb-4 flex items-center">
+                <FaMapMarkerAlt className="mr-2" />
+                Practice Locations
+              </h3>
+              <div className="space-y-4">
+                {doctor.locations.map((location, index) => (
+                  <div
+                    key={location._id}
+                    className="border border-gray-200 rounded-lg p-4"
+                  >
+                    <h4 className="font-medium text-gray-900 mb-2">
+                      Location {index + 1}
+                    </h4>
+                    <p className="text-gray-600">{location.address}</p>
+                    <p className="text-gray-600">
+                      {location.city}, {location.state} {location.zipcode}
+                    </p>
+                    <p className="text-gray-600">{location.country}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
       </div>
     </div>

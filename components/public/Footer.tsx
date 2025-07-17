@@ -28,10 +28,10 @@ export default function Footer() {
   ];
 
   return (
-    <footer className="bg-gray-900 text-white py-12">
-      <div className="container mx-auto px-4">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-8">
-          <div className="lg:col-span-2">
+    <footer className="bg-gray-900 text-white py-6">
+      <div className="container mx-auto px-5">
+        {/* <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-8 lg:gap-12">
+          <div className="lg:col-span-2 lg:pr-8">
             <div className="flex items-center space-x-2 mb-4">
               <Link href="/" className="flex items-center space-x-3">
                 <div className="bg-blue-100 p-1.5 rounded-full shadow-md">
@@ -82,7 +82,7 @@ export default function Footer() {
               </ul>
             </div>
           ))}
-        </div>
+        </div> */}
 
         <div className="border-t border-gray-800 mt-7 pt-2 text-center text-gray-400">
           <p>© {new Date().getFullYear()} Dr Bridge. All rights reserved.</p>

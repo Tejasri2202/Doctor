@@ -2,6 +2,7 @@ import ContactUs from "@components/public/ContactUs";
 import DoctorCard from "@components/public/DoctorCard";
 import FAQ from "@components/public/FAQ";
 import Hero from "@components/public/Hero";
+import How from "@components/public/How";
 import SpecialtyCard from "@components/public/SpecialityCard";
 import TestimonialCard from "@components/public/TestimonialCard";
 import TopSpecialists from "@components/public/TopSpecialists";
@@ -79,117 +80,7 @@ export default function Home() {
       <SpecialtyCard />
       <TopSpecialists />
       {/* How It Works */}
-      <section id="howitworks" className="py-20 bg-white">
-        <div className="container mx-auto px-4 flex flex-col md:flex-row items-center gap-16">
-          {/* Left - Bigger Circular Background and Image */}
-          <div className="relative w-full md:w-1/2 flex justify-center">
-            <div className="w-96 h-96 bg-blue-100 rounded-full flex items-center justify-center relative">
-              <img
-                src="/img/doctor-image.png"
-                alt="Healthcare consultation"
-                className="w-80 h-80 object-cover rounded-full shadow-xl"
-              />
-            </div>
-          </div>
-
-          {/* Right - Text + Cards */}
-          <div className="w-full md:w-1/2">
-            <h2 className="text-4xl font-bold mb-4">How It Works</h2>
-            <p className="text-gray-600 mb-10 text-lg">
-              Experience seamless healthcare access in just a few simple steps.
-            </p>
-
-            {/* Cards */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-              {/* Card 1 */}
-              <div className="flex items-start p-4 bg-gray-50 rounded-xl shadow-sm">
-                <div className="bg-blue-100 p-3 rounded-full mr-4">
-                  <svg
-                    className="w-6 h-6 text-blue-600"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    viewBox="0 0 24 24"
-                  >
-                    <path d="M5 13l4 4L19 7" />
-                  </svg>
-                </div>
-                <div>
-                  <h4 className="font-semibold text-lg mb-1">Find a Doctor</h4>
-                  <p className="text-sm text-gray-600">
-                    Explore our network of trusted healthcare professionals.
-                  </p>
-                </div>
-              </div>
-
-              {/* Card 2 */}
-              <div className="flex items-start p-4 bg-gray-50 rounded-xl shadow-sm">
-                <div className="bg-blue-100 p-3 rounded-full mr-4">
-                  <svg
-                    className="w-6 h-6 text-blue-600"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    viewBox="0 0 24 24"
-                  >
-                    <path d="M8 7V3m8 4V3m-9 4h10a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2z" />
-                  </svg>
-                </div>
-                <div>
-                  <h4 className="font-semibold text-lg mb-1">
-                    Book Appointment
-                  </h4>
-                  <p className="text-sm text-gray-600">
-                    Schedule visits at your convenience, virtually or in-person.
-                  </p>
-                </div>
-              </div>
-
-              {/* Card 3 */}
-              <div className="flex items-start p-4 bg-gray-50 rounded-xl shadow-sm">
-                <div className="bg-blue-100 p-3 rounded-full mr-4">
-                  <svg
-                    className="w-6 h-6 text-blue-600"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    viewBox="0 0 24 24"
-                  >
-                    <path d="M12 8v4l3 3m6-3a9 9 0 1 1-18 0 9 9 0 0 1 18 0z" />
-                  </svg>
-                </div>
-                <div>
-                  <h4 className="font-semibold text-lg mb-1">Get Reminders</h4>
-                  <p className="text-sm text-gray-600">
-                    Stay on track with notifications and reminders.
-                  </p>
-                </div>
-              </div>
-
-              {/* Card 4 */}
-              <div className="flex items-start p-4 bg-gray-50 rounded-xl shadow-sm">
-                <div className="bg-blue-100 p-3 rounded-full mr-4">
-                  <svg
-                    className="w-6 h-6 text-blue-600"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    viewBox="0 0 24 24"
-                  >
-                    <path d="M9 17v-2a4 4 0 0 1 6 0v2m-3-6a4 4 0 1 0 0-8 4 4 0 0 0 0 8z" />
-                  </svg>
-                </div>
-                <div>
-                  <h4 className="font-semibold text-lg mb-1">Get Treated</h4>
-                  <p className="text-sm text-gray-600">
-                    Access expert care when and where you need it.
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
+      <How />
 
       {/* <section className="py-16 bg-blue-50">
         <div className="container mx-auto px-4">

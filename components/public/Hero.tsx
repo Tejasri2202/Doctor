@@ -23,7 +23,7 @@ export default function Hero() {
       {/* Background gradient */}
       <div className="absolute inset-0 bg-gradient-to-br from-blue-50 to-white z-0" />
 
-      <div className="container mx-auto px-6 pt-16 pb-4 md:py-24 lg:py-32 relative z-10">
+      <div className="container mx-auto px-2 pt-16 pb-4 md:py-24 lg:py-32 relative z-10">
         <div className="flex flex-col lg:flex-row items-center gap-12">
           {/* Left side - Text and search */}
           <div className="lg:w-1/2 space-y-8">
@@ -152,8 +152,8 @@ export default function Hero() {
               {/* Image container */}
               <div className="absolute inset-0 overflow-hidden rounded-tl-[100px] rounded-br-[100px] rotate-2 transform scale-95 shadow-xl">
                 <Image
-                  // src={"/img/doctor-banner.png"}
-                  src="https://images.unsplash.com/photo-1588776814546-1ffcf47267a5?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80"
+                  src={"/img/doctor-banner3.jpeg"}
+                  //src="https://images.unsplash.com/photo-1588776814546-1ffcf47267a5?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80"
                   alt="Doctor with patient"
                   fill
                   className="object-cover"

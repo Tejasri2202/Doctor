@@ -5,24 +5,31 @@ import dbConnect from '@lib/dbConnect';
 import Doctor from '@models/DoctorSchema';
 
 
-
-// Updated uploadImage
 const uploadImage = async (
   file: File,
   firstName: string,
   lastName: string
 ): Promise<string> => {
   try {
+    // Validate file type
+    const validExtensions = ['.jpg', '.jpeg', '.png'];
+    const ext = path.extname(file.name).toLowerCase();
+    if (!validExtensions.includes(ext)) {
+      throw new Error('Only image files are allowed (jpg, jpeg, png, webp)');
+    }
+    
     const bytes = await file.arrayBuffer();
     const buffer = Buffer.from(bytes);
 
     const timestamp = Date.now();
-    const ext = path.extname(file.name);
     const cleanFirst = firstName.toLowerCase().replace(/\s+/g, "_");
     const cleanLast = lastName.toLowerCase().replace(/\s+/g, "_");
 
     const filename = `${cleanFirst}_${cleanLast}_${timestamp}${ext}`;
     const uploadDir = path.join(process.cwd(), "public/uploads/doctors");
+
+    // Create directory if it doesn't exist
+    //await mkdir(uploadDir, { recursive: true });
 
     const filePath = path.join(uploadDir, filename);
     await writeFile(filePath, buffer);
@@ -34,53 +41,113 @@ const uploadImage = async (
   }
 };
 
-// POST handler
 export async function POST(request: Request) {
   await dbConnect();
 
   try {
     const formData = await request.formData();
 
-    const firstName = formData.get("firstName") as string;
-    const lastName = formData.get("lastName") as string;
-    const imageFile = formData.get("image") as File | null;
-
-    let imageUrl = "";
-
-    if (imageFile && firstName && lastName) {
-      imageUrl = await uploadImage(imageFile, firstName, lastName);
+    // 1. Validate Required Fields
+    const requiredFields = ['firstName', 'lastName', 'gender', 'email', 'phone', 'planType', 'password'];
+    const missingFields = requiredFields.filter(field => !formData.get(field));
+    
+    if (missingFields.length > 0) {
+      return NextResponse.json(
+        { success: false, error: `Missing required fields: ${missingFields.join(', ')}` },
+        { status: 400 }
+      );
     }
 
-    const locationsJson = formData.get("locations") as string;
-    const locations = JSON.parse(locationsJson);
+    // 2. Check if email exists (before image upload)
+    const email = formData.get("email") as string;
+    const existingDoctor = await Doctor.findOne({ email });
+    if (existingDoctor) {
+      return NextResponse.json(
+        { success: false, error: "Email already in use" },
+        { status: 400 }
+      );
+    }
 
-    const doctorData = {
+    // 3. Validate Specialist Requirement
+    const planType = formData.get("planType") as string;
+    if (planType === 'specialist' && !formData.get("specialty")) {
+      return NextResponse.json(
+        { success: false, error: "Specialty is required for specialists" },
+        { status: 400 }
+      );
+    }
+
+    // 4. Handle Socials Conditionally
+    const socials: Record<string, string> = {};
+    ['instagram', 'facebook', 'linkedin'].forEach(platform => {
+      const value = formData.get(`socials.${platform}`);
+      if (value && typeof value === 'string' && value.trim() !== '') {
+        socials[platform] = value.trim();
+      }
+    });
+
+    // 5. Prepare Doctor Data (without image first)
+    const doctorData: any = {
       id: Math.random().toString(36).substring(2, 10),
-      firstName,
-      lastName,
-      gender: formData.get("gender"),
-      email: formData.get("email"),
-      phone: formData.get("phone"),
-      planType: formData.get("planType"),
-      specialty: formData.get("specialty") || undefined,
-      bio: formData.get("bio"),
-      image: imageUrl || undefined,
-      password: "1234doc",
-      locations: locations.map((loc: any) => ({
-        ...loc,
-        createdAt: new Date()
-      })),
+      firstName: formData.get("firstName") as string,
+      lastName: formData.get("lastName") as string,
+      gender: formData.get("gender") as string,
+      email: email,
+      phone: formData.get("phone") as string,
+      planType: planType,
+      specialty: formData.get("specialty")?.toString(),
+      bio: formData.get("bio")?.toString(),
+      qualification: formData.get("qualification")?.toString(),
+      experience: formData.get("experience") ? Number(formData.get("experience")) : undefined,
+      password: formData.get("password") as string,
+      ...(Object.keys(socials).length > 0 && { socials }),
       createdAt: new Date(),
       updatedAt: new Date()
     };
 
+    // 6. Handle Image Upload (only after all validations pass)
+    const imageFile = formData.get("image") as File | null;
+   // console.log("Image file:", imageFile);
+    if (imageFile) {
+      doctorData.image = await uploadImage(
+        imageFile,
+        doctorData.firstName,
+        doctorData.lastName
+      );
+    }
+
+    // 7. Handle Locations
+    const locationsJson = formData.get("locations");
+    if (locationsJson) {
+      try {
+        doctorData.locations = JSON.parse(locationsJson.toString()).map((loc: any) => ({
+          ...loc,
+          createdAt: new Date()
+        }));
+      } catch (e) {
+        console.error("Error parsing locations:", e);
+      }
+    }
+
+    // 8. Create Doctor
     const doctor = new Doctor(doctorData);
     await doctor.save();
 
+    // 9. Return Success (without sensitive data)
     return NextResponse.json(
-      { success: true, data: doctor },
+      { 
+        success: true, 
+        data: {
+          id: doctor.id,
+          firstName: doctor.firstName,
+          lastName: doctor.lastName,
+          email: doctor.email,
+          image: doctor.image
+        } 
+      },
       { status: 201 }
     );
+
   } catch (error: any) {
     console.error("Registration error:", error);
     return NextResponse.json(
@@ -88,7 +155,7 @@ export async function POST(request: Request) {
         success: false,
         error: error.message || "Registration failed"
       },
-      { status: 400 }
+      { status: 500 }
     );
   }
 }

@@ -123,14 +123,6 @@ export default function SpecialtyGrid() {
 
               {/* Hover Effect Overlay */}
               <div className="absolute inset-0 rounded-xl bg-gradient-to-t from-white/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
-
-              {/* Bottom Border Animation */}
-              <div
-                className={`absolute bottom-0 left-1/2 w-0 h-1 ${specialty.color.replace(
-                  "text-",
-                  "bg-"
-                )} transition-all duration-300 group-hover:w-full group-hover:left-0 rounded-full`}
-              />
             </a>
           ))}
         </div>

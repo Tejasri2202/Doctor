@@ -48,16 +48,41 @@ const DoctorSchema = new mongoose.Schema({
     maxlength: 100
   },
   bio: {
-    type: String
+    type: String,
+       required: true,
+  },
+  qualification: {
+    type: String,
+       required: true,
+    maxlength: 150
+  },
+  experience: {
+    type: Number,
+       required: true,
+    min: 0
   },
   image: {
-    type: String
+    type: String,   required: true,
+  },
+  socials: {
+    instagram: {
+      type: String,
+      maxlength: 255
+    },
+    facebook: {
+      type: String,
+      maxlength: 255
+    },
+    linkedin: {
+      type: String,
+      maxlength: 255
+    }
   },
   password: {
     type: String,
     required: true,
     default: '1234doc',
-    minlength: 6,
+    minlength: 4,
     select: false
   },
   locations: [{
@@ -102,20 +127,20 @@ const DoctorSchema = new mongoose.Schema({
 });
 
 // Password hashing
-DoctorSchema.pre('save', async function(next) {
+DoctorSchema.pre('save', async function (next) {
   if (!this.isModified('password')) return next();
   this.password = await bcrypt.hash(this.password, 10);
   next();
 });
 
 // Update timestamp
-DoctorSchema.pre('save', function(next) {
+DoctorSchema.pre('save', function (next) {
   this.updatedAt = new Date();
   next();
 });
 
 // Password comparison method
-DoctorSchema.methods.comparePassword = async function(password: string) {
+DoctorSchema.methods.comparePassword = async function (password: string) {
   return await bcrypt.compare(password, this.password);
 };
 

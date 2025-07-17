@@ -19,25 +19,25 @@ export default function Hero() {
   };
 
   return (
-    <section id="home" className="relative w-full bg-white">
+    <section id="home" className="relative w-full bg-blue-200 mb-6">
       {/* Background gradient */}
-      <div className="absolute inset-0 bg-gradient-to-br from-blue-50 to-white z-0" />
+      <div className="absolute inset-0 bg-gradient-to-br from-blue-250 to-blue-200 z-0" />
 
-      <div className="container mx-auto px-2 pt-16 pb-4 md:py-24 lg:py-32 relative z-10">
-        <div className="flex flex-col lg:flex-row items-center gap-12">
+      <div className="container mx-auto px-2 relative z-10">
+        <div className="flex flex-col lg:flex-row items-center gap-0 max-w-7xl mx-auto">
           {/* Left side - Text and search */}
-          <div className="lg:w-1/2 space-y-8">
+          <div className="lg:w-1/2 space-y-5 lg:pr-1">
             <motion.div
               initial={{ opacity: 0, x: -20 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ duration: 0.6 }}
               className="space-y-4"
             >
-              <h1 className="text-4xl md:text-5xl font-bold text-gray-900 leading-tight">
+              <h1 className="text-4xl md:text-5xl font-bold text-gray-800 leading-tight">
                 Find the Perfect{" "}
                 <span className="text-blue-600">Healthcare Provider</span>
               </h1>
-              <p className="text-lg text-gray-600">
+              <p className="text-lg text-gray-700">
                 Connect with trusted doctors and specialists in your area.
                 Quality care is just a search away.
               </p>
@@ -120,15 +120,15 @@ export default function Hero() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ duration: 0.6, delay: 0.4 }}
-              className="flex flex-wrap gap-6 pt-4"
+              className="flex flex-wrap gap-6"
             >
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center">
                   <FaUserMd className="text-blue-600" />
                 </div>
                 <div>
-                  <p className="font-bold text-gray-900">200+</p>
-                  <p className="text-sm text-gray-500">Verified Doctors</p>
+                  <p className="font-bold text-gray-800">200+</p>
+                  <p className="text-sm text-gray-600">Verified Doctors</p>
                 </div>
               </div>
               <div className="flex items-center gap-3">
@@ -136,23 +136,20 @@ export default function Hero() {
                   <FaStethoscope className="text-blue-600" />
                 </div>
                 <div>
-                  <p className="font-bold text-gray-900">50+</p>
-                  <p className="text-sm text-gray-500">Specialties</p>
+                  <p className="font-bold text-gray-800">50+</p>
+                  <p className="text-sm text-gray-600">Specialties</p>
                 </div>
               </div>
             </motion.div>
           </div>
 
-          {/* Right side - Image with blue background */}
-          <div className="lg:w-1/2 relative">
-            <div className="relative w-full h-full min-h-[400px]">
-              {/* Blue background shape */}
-              <div className="absolute inset-0 bg-blue-600 rounded-tl-[100px] rounded-br-[100px] -rotate-2 transform scale-105" />
-
+          {/* Right side - Image only */}
+          <div className="lg:w-1/2 relative lg:pl-1">
+            <div className="relative w-full h-full min-h-[500px]">
               {/* Image container */}
-              <div className="absolute inset-0 overflow-hidden rounded-tl-[100px] rounded-br-[100px] rotate-2 transform scale-95 shadow-xl">
+              <div className="w-full h-full overflow-hidden rounded-xl shadow-xl">
                 <Image
-                  src={"/img/doctor-banner3.jpeg"}
+                  src={"/img/doctor-banner2.png"}
                   //src="https://images.unsplash.com/photo-1588776814546-1ffcf47267a5?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80"
                   alt="Doctor with patient"
                   fill

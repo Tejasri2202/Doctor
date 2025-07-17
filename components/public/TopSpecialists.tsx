@@ -42,7 +42,7 @@ export default function DoctorsDisplay() {
   return (
     <div id="team" className="bg-gradient-to-b from-white to-blue-100">
       {/* Specialists Section */}
-      <div className="py-12 px-4 sm:px-6 lg:px-8">
+      <div className="py-6 px-4 sm:px-6 lg:px-8">
         <div className="max-w-7xl mx-auto">
           <div className="text-center mb-12">
             <h2 className="text-3xl font-bold text-gray-900 mb-4">

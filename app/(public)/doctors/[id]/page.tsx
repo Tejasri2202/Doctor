@@ -17,7 +17,11 @@ import {
   FaInstagram,
   FaFacebook,
   FaLinkedin,
+  FaRoad,
+  FaCity,
+  FaGlobe,
 } from "react-icons/fa";
+import ImageGallerySlider from "@components/public/ImageGallerySlider";
 
 interface Location {
   address: string;
@@ -27,6 +31,12 @@ interface Location {
   zipcode: string;
   createdAt: string;
   _id: string;
+}
+
+interface DaySchedule {
+  day: string;
+  startTime: string;
+  endTime: string;
 }
 
 interface Doctor {
@@ -47,6 +57,7 @@ interface Doctor {
     facebook?: string;
     linkedin?: string;
   };
+  schedule?: DaySchedule[];
   createdAt: string;
   updatedAt: string;
 }
@@ -175,57 +186,32 @@ export default function DoctorProfilePage() {
                     {doctor.experience === 1 ? "year" : "years"} of experience
                   </div>
                 )}
-
-              {/* Social Media Links */}
-              {doctor.socials && (
-                <div className="flex flex-col space-y-2 mt-2">
-                  {doctor.socials.instagram && (
-                    <a
-                      href={doctor.socials.instagram}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-pink-600 hover:underline flex items-center"
-                    >
-                      <FaInstagram className="mr-1" /> Instagram
-                    </a>
-                  )}
-                  {doctor.socials.facebook && (
-                    <a
-                      href={doctor.socials.facebook}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-blue-600 hover:underline flex items-center"
-                    >
-                      <FaFacebook className="mr-1" /> Facebook
-                    </a>
-                  )}
-                  {doctor.socials.linkedin && (
-                    <a
-                      href={doctor.socials.linkedin}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-blue-800 hover:underline flex items-center"
-                    >
-                      <FaLinkedin className="mr-1" /> LinkedIn
-                    </a>
-                  )}
-                </div>
-              )}
             </div>
 
-            {/* Refer Button */}
-            <div className="mt-6">
+            {/*  Button */}
+            <div className="mt-6 flex gap-4">
+              {/* Message Button */}
               <button
                 disabled={true}
-                className="w-full bg-blue-600 text-white py-3 px-6 rounded-lg font-medium hover:bg-blue-700 transition duration-200 flex items-center justify-center"
+                className="flex-1 bg-green-600 text-white py-3 px-6 rounded-lg font-medium hover:bg-green-700 transition duration-200 flex items-center justify-center"
+              >
+                <FaEnvelope className="mr-2" />
+                Message
+              </button>
+
+              {/* Refer Button */}
+              <button
+                disabled={true}
+                className="flex-1 bg-blue-600 text-white py-3 px-6 rounded-lg font-medium hover:bg-blue-700 transition duration-200 flex items-center justify-center"
               >
                 <FaCalendarAlt className="mr-2" />
                 Refer Patient
               </button>
-              <p className="text-sm text-gray-500 mt-2 text-center">
-                You can refer a patient to this doctor for further treatment
-              </p>
             </div>
+            <p className="text-sm text-gray-500 mt-2 text-center">
+              You can message this doctor or refer a patient for further
+              treatment
+            </p>
           </div>
         </div>
 
@@ -244,30 +230,104 @@ export default function DoctorProfilePage() {
           {/* Practice Locations */}
           {doctor.locations && doctor.locations.length > 0 && (
             <div className="bg-white rounded-2xl shadow-lg p-6">
-              <h3 className="text-xl font-semibold text-gray-900 mb-4 flex items-center">
-                <FaMapMarkerAlt className="mr-2" />
+              <h4 className="text-sm font-bold text-gray-900 mb-4 flex items-center">
                 Practice Locations
-              </h3>
-              <div className="space-y-4">
+              </h4>
+              <div className="space-y-3">
                 {doctor.locations.map((location, index) => (
                   <div
-                    key={location._id}
-                    className="border border-gray-200 rounded-lg p-4"
+                    key={location._id || index}
+                    className="flex items-center p-3 rounded-lg hover:bg-gray-50 transition-colors"
                   >
-                    <h4 className="font-medium text-gray-900 mb-2">
-                      Location {index + 1}
-                    </h4>
-                    <p className="text-gray-600">{location.address}</p>
-                    <p className="text-gray-600">
-                      {location.city}, {location.state} {location.zipcode}
+                    <FaMapMarkerAlt className="mr-3 text-blue-500 flex-shrink-0" />
+                    <p className="text-gray-700">
+                      {location.address && (
+                        <span className="font-medium">
+                          {location.address},{" "}
+                        </span>
+                      )}
+                      {location.city}
+                      {location.state ? `, ${location.state}` : ""}
+                      {location.zipcode ? ` ${location.zipcode}` : ""}
+                      {location.country ? `, ${location.country}` : ""}
                     </p>
-                    <p className="text-gray-600">{location.country}</p>
                   </div>
                 ))}
               </div>
+
+              {doctor.socials && Object.keys(doctor.socials).length > 0 && (
+                <div className="mt-2 pt-2 border-t border-gray-100">
+                  <h4 className="text-sm font-bold text-gray-900 mb-3">
+                    Connect
+                  </h4>
+                  <div className="flex space-x-4">
+                    {doctor.socials.instagram && (
+                      <a
+                        href={doctor.socials.instagram}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-pink-600 hover:text-pink-700 transition-colors"
+                        aria-label="Instagram"
+                      >
+                        <FaInstagram className="text-xl" />
+                      </a>
+                    )}
+                    {doctor.socials.facebook && (
+                      <a
+                        href={doctor.socials.facebook}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-blue-600 hover:text-blue-700 transition-colors"
+                        aria-label="Facebook"
+                      >
+                        <FaFacebook className="text-xl" />
+                      </a>
+                    )}
+                    {doctor.socials.linkedin && (
+                      <a
+                        href={doctor.socials.linkedin}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-blue-800 hover:text-blue-900 transition-colors"
+                        aria-label="LinkedIn"
+                      >
+                        <FaLinkedin className="text-xl" />
+                      </a>
+                    )}
+                  </div>
+                </div>
+              )}
             </div>
           )}
         </div>
+
+        {/* Weekly Schedule - Standalone Component */}
+        <div className="bg-white rounded-2xl shadow-lg overflow-hidden mt-6">
+          <div className="p-6">
+            <h3 className="text-xl font-semibold text-gray-900 mb-4 flex items-center">
+              <FaCalendarAlt className="mr-2 text-blue-600" />
+              Weekly Schedule
+            </h3>
+
+            <div className="space-y-2">
+              {doctor.schedule?.map((daySchedule) => (
+                <div
+                  key={daySchedule.day}
+                  className="flex justify-between items-center bg-gray-50 hover:bg-gray-100 rounded-lg p-4 transition-colors"
+                >
+                  <span className="font-medium text-gray-700 capitalize">
+                    {daySchedule.day}
+                  </span>
+                  <span className="text-gray-600">
+                    {daySchedule.startTime} - {daySchedule.endTime}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        <ImageGallerySlider />
       </div>
     </div>
   );

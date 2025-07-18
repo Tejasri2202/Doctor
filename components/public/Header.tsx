@@ -258,11 +258,13 @@ export default function Header() {
       const response = await axios.post("/api/doctor-login", loginData);
 
       if (response.data.success) {
+        const doctorData = response.data.doctor;
+        localStorage.setItem("doctorData", JSON.stringify(doctorData));
         toast.success("Login successful!");
         setTimeout(() => {
           setIsLoginModalOpen(false);
           // Redirect or handle successful login
-          window.location.href = "/doctor-dashboard"; // Example redirect
+          window.location.href = "/dashboard"; // Example redirect
         }, 1000);
       }
     } catch (error) {

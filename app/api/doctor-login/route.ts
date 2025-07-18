@@ -29,14 +29,15 @@ export async function POST(request: Request) {
     // Success: return minimal user info
     return NextResponse.json({
       success: true,
-      user: {
-        id: doctor.id,
-        name: `${doctor.firstName} ${doctor.lastName}`,
-        email: doctor.email,
-        gender: doctor.gender,
-        planType: doctor.planType,
-        specialty: doctor.specialty || null,
-      },
+      doctor:doctor
+      // user: {
+      //   id: doctor.id,
+      //   name: `${doctor.firstName} ${doctor.lastName}`,
+      //   email: doctor.email,
+      //   gender: doctor.gender,
+      //   planType: doctor.planType,
+      //   specialty: doctor.specialty || null,
+      // },
     });
   } catch (err) {
     console.error('Login error:', err);

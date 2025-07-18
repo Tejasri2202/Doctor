@@ -12,6 +12,7 @@ import {
   FaTrash,
   FaMapMarkerAlt,
   FaPlus,
+  FaCalendarAlt,
   FaMinus,
   FaSpinner,
   FaInstagram,
@@ -66,6 +67,13 @@ interface FormData {
   experience: number | "";
   qualification: string;
   socials: Socials;
+  schedule: {
+    [day: string]: {
+      isAvailable: boolean;
+      startTime: string;
+      endTime: string;
+    };
+  };
 }
 
 export default function Header() {
@@ -90,6 +98,43 @@ export default function Header() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
+  interface ScheduleDay {
+    isAvailable: boolean;
+    startTime: string;
+    endTime: string;
+  }
+
+  interface Socials {
+    instagram?: string;
+    facebook?: string;
+    linkedin?: string;
+  }
+
+  interface FormData {
+    firstName: string;
+    lastName: string;
+    gender: string;
+    email: string;
+    phone: string;
+    planType: string;
+    specialty: string;
+    bio: string;
+    password: string;
+    image: File | null;
+    experience: string;
+    qualification: string;
+    socials: Socials;
+    schedule: {
+      monday: ScheduleDay;
+      tuesday: ScheduleDay;
+      wednesday: ScheduleDay;
+      thursday: ScheduleDay;
+      friday: ScheduleDay;
+      saturday: ScheduleDay;
+      sunday: ScheduleDay;
+    };
+  }
+
   const [formData, setFormData] = useState<FormData>({
     firstName: "",
     lastName: "",
@@ -104,6 +149,15 @@ export default function Header() {
     experience: "",
     qualification: "",
     socials: {},
+    schedule: {
+      monday: { isAvailable: true, startTime: "9:00AM", endTime: "5:00PM" },
+      tuesday: { isAvailable: true, startTime: "9:00AM", endTime: "5:00PM" },
+      wednesday: { isAvailable: true, startTime: "9:00AM", endTime: "5:00PM" },
+      thursday: { isAvailable: true, startTime: "9:00AM", endTime: "5:00PM" },
+      friday: { isAvailable: true, startTime: "9:00AM", endTime: "5:00PM" },
+      saturday: { isAvailable: false, startTime: "", endTime: "" },
+      sunday: { isAvailable: false, startTime: "", endTime: "" },
+    },
   });
 
   const resetForm = () => {
@@ -121,6 +175,19 @@ export default function Header() {
       experience: "",
       qualification: "",
       socials: {},
+      schedule: {
+        monday: { isAvailable: true, startTime: "9:00AM", endTime: "5:00PM" },
+        tuesday: { isAvailable: true, startTime: "9:00AM", endTime: "5:00PM" },
+        wednesday: {
+          isAvailable: true,
+          startTime: "9:00AM",
+          endTime: "5:00PM",
+        },
+        thursday: { isAvailable: true, startTime: "9:00AM", endTime: "5:00PM" },
+        friday: { isAvailable: true, startTime: "9:00AM", endTime: "5:00PM" },
+        saturday: { isAvailable: false, startTime: "", endTime: "" },
+        sunday: { isAvailable: false, startTime: "", endTime: "" },
+      },
     });
     setLocations([
       { address: "", city: "", state: "", country: "", zipcode: "" },
@@ -128,7 +195,22 @@ export default function Header() {
     setImagePreview(null);
     setCurrentStep(1);
   };
-
+  const handleScheduleChange = (
+    day: keyof FormData["schedule"],
+    field: keyof ScheduleDay,
+    value: any
+  ) => {
+    setFormData((prev) => ({
+      ...prev,
+      schedule: {
+        ...prev.schedule,
+        [day]: {
+          ...prev.schedule[day],
+          [field]: value,
+        },
+      },
+    }));
+  };
   const handleInputChange = (
     e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
   ) => {
@@ -379,8 +461,9 @@ export default function Header() {
               {[
                 { step: 1, title: "Personal" },
                 { step: 2, title: "Professional" },
-                { step: 3, title: "Locations" },
-                { step: 4, title: "Review" },
+                { step: 3, title: "Schedule" },
+                { step: 4, title: "Locations" },
+                { step: 5, title: "Review" },
               ].map((item) => (
                 <div
                   key={item.step}
@@ -720,8 +803,130 @@ export default function Header() {
                   </div>
                 </div>
               )}
-
               {currentStep === 3 && (
+                <div className="space-y-6">
+                  <div className="text-center mb-6">
+                    <h4 className="text-2xl font-bold text-gray-800 mb-2 flex items-center justify-center">
+                      <FaCalendarAlt className="mr-2 text-blue-600" />
+                      Weekly Schedule
+                    </h4>
+                    <p className="text-gray-600">
+                      Set your weekly availability
+                    </p>
+                  </div>
+
+                  <div className="space-y-4">
+                    {[
+                      "monday",
+                      "tuesday",
+                      "wednesday",
+                      "thursday",
+                      "friday",
+                      "saturday",
+                      "sunday",
+                    ].map((day) => (
+                      <div key={day} className="bg-gray-50 p-4 rounded-xl">
+                        <div className="flex items-center justify-between mb-3">
+                          <label className="flex items-center">
+                            <input
+                              type="checkbox"
+                              checked={
+                                formData.schedule[
+                                  day as keyof typeof formData.schedule
+                                ]?.isAvailable ?? false
+                              }
+                              onChange={(e) =>
+                                handleScheduleChange(
+                                  day as keyof typeof formData.schedule,
+                                  "isAvailable",
+                                  e.target.checked
+                                )
+                              }
+                              className="h-4 w-4 text-blue-600 rounded border-gray-300 focus:ring-blue-500"
+                            />
+                            <span className="ml-2 font-medium text-gray-700 capitalize">
+                              {day}
+                            </span>
+                          </label>
+                        </div>
+
+                        {formData.schedule[
+                          day as keyof typeof formData.schedule
+                        ]?.isAvailable && (
+                          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                              <label className="block text-sm font-semibold text-gray-700 mb-2">
+                                Opening Time
+                              </label>
+                              <select
+                                value={
+                                  formData.schedule[
+                                    day as keyof typeof formData.schedule
+                                  ]?.startTime || ""
+                                }
+                                onChange={(e) =>
+                                  handleScheduleChange(
+                                    day as keyof typeof formData.schedule,
+                                    "startTime",
+                                    e.target.value
+                                  )
+                                }
+                                className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all duration-200 bg-gray-50 focus:bg-white"
+                                disabled={isSubmitting}
+                              >
+                                <option value="">Select time</option>
+                                {Array.from({ length: 24 }).map((_, i) => {
+                                  const hour = i % 12 || 12;
+                                  const ampm = i < 12 ? "AM" : "PM";
+                                  return (
+                                    <option key={i} value={`${hour}:00${ampm}`}>
+                                      {`${hour}:00 ${ampm}`}
+                                    </option>
+                                  );
+                                })}
+                              </select>
+                            </div>
+
+                            <div>
+                              <label className="block text-sm font-semibold text-gray-700 mb-2">
+                                Closing Time
+                              </label>
+                              <select
+                                value={
+                                  formData.schedule[
+                                    day as keyof typeof formData.schedule
+                                  ]?.endTime || ""
+                                }
+                                onChange={(e) =>
+                                  handleScheduleChange(
+                                    day as keyof typeof formData.schedule,
+                                    "endTime",
+                                    e.target.value
+                                  )
+                                }
+                                className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all duration-200 bg-gray-50 focus:bg-white"
+                                disabled={isSubmitting}
+                              >
+                                <option value="">Select time</option>
+                                {Array.from({ length: 24 }).map((_, i) => {
+                                  const hour = i % 12 || 12;
+                                  const ampm = i < 12 ? "AM" : "PM";
+                                  return (
+                                    <option key={i} value={`${hour}:00${ampm}`}>
+                                      {`${hour}:00 ${ampm}`}
+                                    </option>
+                                  );
+                                })}
+                              </select>
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+              {currentStep === 4 && (
                 <div className="space-y-6">
                   <div className="text-center mb-6">
                     <h4 className="text-2xl font-bold text-gray-800 mb-2">

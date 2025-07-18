@@ -46,6 +46,7 @@ export async function POST(request: Request) {
 
   try {
     const formData = await request.formData();
+    console.log("Received form data:", formData);
 
     // 1. Validate Required Fields
     const requiredFields = ['firstName', 'lastName', 'gender', 'email', 'phone', 'planType', 'password'];
@@ -129,7 +130,20 @@ export async function POST(request: Request) {
       }
     }
 
-    // 8. Create Doctor
+     // 7. Handle schdule
+    const schedulesJson = formData.get("schedule");
+    if (schedulesJson) {
+      try {
+        doctorData.schedule = JSON.parse(schedulesJson.toString()).map((item: any) => ({
+          ...item,
+          createdAt: new Date()
+        }));
+      } catch (e) {
+        console.error("Error parsing locations:", e);
+      }
+    }
+
+    // 9. Create Doctor
     const doctor = new Doctor(doctorData);
     await doctor.save();
 

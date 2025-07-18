@@ -310,19 +310,23 @@ export default function DoctorProfilePage() {
             </h3>
 
             <div className="space-y-2">
-              {doctor.schedule?.map((daySchedule) => (
-                <div
-                  key={daySchedule.day}
-                  className="flex justify-between items-center bg-gray-50 hover:bg-gray-100 rounded-lg p-4 transition-colors"
-                >
-                  <span className="font-medium text-gray-700 capitalize">
-                    {daySchedule.day}
-                  </span>
-                  <span className="text-gray-600">
-                    {daySchedule.startTime} - {daySchedule.endTime}
-                  </span>
-                </div>
-              ))}
+              {doctor.schedule
+                ?.filter(
+                  (daySchedule) => daySchedule.startTime && daySchedule.endTime
+                )
+                .map((daySchedule) => (
+                  <div
+                    key={daySchedule.day}
+                    className="flex justify-between items-center bg-gray-50 hover:bg-gray-100 rounded-lg p-4 transition-colors"
+                  >
+                    <span className="font-medium text-gray-700 capitalize">
+                      {daySchedule.day}
+                    </span>
+                    <span className="text-gray-600">
+                      {daySchedule.startTime} - {daySchedule.endTime}
+                    </span>
+                  </div>
+                ))}
             </div>
           </div>
         </div>

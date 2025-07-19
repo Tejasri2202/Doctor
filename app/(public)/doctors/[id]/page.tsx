@@ -38,7 +38,11 @@ interface DaySchedule {
   startTime: string;
   endTime: string;
 }
-
+interface GalleryItem {
+  imageUrl: string;
+  title: string;
+  subtitle: string;
+}
 interface Doctor {
   _id: string;
   firstName: string;
@@ -60,6 +64,7 @@ interface Doctor {
   schedule?: DaySchedule[];
   createdAt: string;
   updatedAt: string;
+  gallery: GalleryItem[];
 }
 
 export default function DoctorProfilePage() {
@@ -77,6 +82,7 @@ export default function DoctorProfilePage() {
         setLoading(true);
         const response = await axios.get(`/api/doctors/${doctorId}`);
         setDoctor(response.data);
+        console.log(response.data);
       } catch (err) {
         console.error("Error fetching doctor:", err);
         setError("Failed to load doctor profile");
@@ -331,7 +337,11 @@ export default function DoctorProfilePage() {
           </div>
         </div>
 
-        <ImageGallerySlider />
+        {doctor.gallery && doctor.gallery.length > 0 && (
+          <div className="mt-8">
+            <ImageGallerySlider gal={doctor.gallery} />
+          </div>
+        )}
       </div>
     </div>
   );

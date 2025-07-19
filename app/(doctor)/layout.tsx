@@ -1,36 +1,114 @@
 "use client";
-
-import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
-import DoctorHeader from "@components/doctor/DoctorHeader";
-import DoctorFooter from "@components/doctor/DoctorFooter";
 import "../globals.css";
 
-export default function DoctorLayout({
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { ReactNode, useEffect, useState } from "react";
+
+export default function DoctorDashboardLayout({
   children,
 }: {
-  children: React.ReactNode;
+  children: ReactNode;
 }) {
-  const router = useRouter();
-  const [loading, setLoading] = useState(false);
+  const pathname = usePathname();
+  const [doctorData, setDoctorData] = useState<any>(null);
 
-  if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-blue-500"></div>
-      </div>
-    );
-  }
+  useEffect(() => {
+    const data = localStorage.getItem("doctorData");
+    if (data) {
+      setDoctorData(JSON.parse(data));
+    }
+  }, []);
+
+  const fullName = doctorData
+    ? `${doctorData.firstName || ""} ${doctorData.lastName || ""}`.trim()
+    : "";
+
+  const handleSaveChanges = () => {
+    alert("Changes saved successfully!");
+  };
 
   return (
     <html>
       <body>
-        <div className="min-h-screen flex flex-col bg-gray-50">
-          <DoctorHeader />
+        <div className="min-h-screen bg-gray-100 flex flex-col">
+          {/* Header */}
+          <header className="bg-white shadow-sm">
+            <div className="px-4 py-4 flex items-center justify-between bg-gray-100">
+              <div>
+                <h1 className="text-xl font-bold text-gray-800">
+                  Dr {fullName}'s Dashboard
+                </h1>
+                <p className="text-xs text-gray-500 mt-1">
+                  Manage your profile and schedule.
+                </p>
+              </div>
 
-          <main className="flex-1 p-4 md:p-6">{children}</main>
+              <div className="flex space-x-3">
+                <Link
+                  href="/profile"
+                  className="px-4 py-2 text-sm bg-white hover:bg-gray-200 text-gray-700 rounded-md transition-colors"
+                >
+                  Back to Profile
+                </Link>
+                <button
+                  onClick={handleSaveChanges}
+                  className="px-4 py-2 text-sm bg-cyan-400 hover:bg-cyan-500 text-white rounded-md transition-colors shadow-sm"
+                >
+                  Save Changes
+                </button>
+              </div>
+            </div>
 
-          <DoctorFooter />
+            {/* Navigation */}
+            <nav className="border-t border-gray-200 bg-white">
+              <div className="flex px-4">
+                <Link
+                  href="/dashboard"
+                  className={`px-4 py-3 text-sm font-medium ${
+                    pathname === "/dashboard"
+                      ? "bg-white text-cyan-600 border-b-2 border-cyan-500"
+                      : "text-gray-500 hover:text-gray-700 hover:bg-gray-50"
+                  }`}
+                >
+                  Profile
+                </Link>
+                <Link
+                  href="/dashboard/schedule"
+                  className={`px-4 py-3 text-sm font-medium ${
+                    pathname.startsWith("/dashboard/schedule")
+                      ? "bg-white text-cyan-600 border-b-2 border-cyan-500"
+                      : "text-gray-500 hover:text-gray-700 hover:bg-gray-50"
+                  }`}
+                >
+                  Schedule
+                </Link>
+                <Link
+                  href="/dashboard/gallery"
+                  className={`px-4 py-3 text-sm font-medium ${
+                    pathname.startsWith("/dashboard/gallery")
+                      ? "bg-white text-cyan-600 border-b-2 border-cyan-500"
+                      : "text-gray-500 hover:text-gray-700 hover:bg-gray-50"
+                  }`}
+                >
+                  Gallery
+                </Link>
+                <Link
+                  href="/dashboard/blog"
+                  className={`px-4 py-3 text-sm font-medium ${
+                    pathname.startsWith("/dashboard/blog")
+                      ? "bg-white text-cyan-600 border-b-2 border-cyan-500"
+                      : "text-gray-500 hover:text-gray-700 hover:bg-gray-50"
+                  }`}
+                >
+                  Blog
+                </Link>
+              </div>
+            </nav>
+          </header>
+
+          {/* Main Content */}
+          <main className="flex-grow px-4 py-5 bg-gray-100">{children}</main>
         </div>
       </body>
     </html>

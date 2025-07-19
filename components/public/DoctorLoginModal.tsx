@@ -6,6 +6,7 @@ import { toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import { FaTimes, FaSpinner } from "react-icons/fa";
 import Image from "next/image";
+import Cookies from "js-cookie";
 
 interface DoctorLoginModalProps {
   isOpen: boolean;
@@ -31,7 +32,8 @@ export default function DoctorLoginModal({
 
       if (response.data.success) {
         const doctorData = response.data.doctor;
-        localStorage.setItem("doctorData", JSON.stringify(doctorData));
+        Cookies.set("doctorData", JSON.stringify(doctorData), { expires: 7 }); // Expires in 7 days
+
         toast.success("Login successful!");
         setTimeout(() => {
           onClose();

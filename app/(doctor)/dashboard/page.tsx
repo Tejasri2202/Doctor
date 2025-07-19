@@ -1,86 +1,158 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import {
-  FaStethoscope,
-  FaCalendarAlt,
-  FaComments,
-  FaFileMedical,
-} from "react-icons/fa";
+import { ContactCard } from "@components/doctor/ContactCard";
+import { QualificationsCard } from "@components/doctor/QualificationsCard";
+import { LocationsCard } from "@components/doctor/LocationsCard";
+import { useState } from "react";
+import { SocialMediaCard } from "@components/doctor/SocialMediaCard";
 
-export default function DashboardPage() {
-  const [user, setUser] = useState<any>(null);
-
-  useEffect(() => {
-    const userData = localStorage.getItem("doctorUser");
-    if (userData) {
-      setUser(JSON.parse(userData));
+const ProfileComponent = () => {
+  const [doctorData, setDoctorData] = useState(() => {
+    if (typeof window !== "undefined") {
+      const data = localStorage.getItem("doctorData");
+      return data ? JSON.parse(data) : null;
     }
-  }, []);
+    return null;
+  });
+
+  const specialties = [
+    "Cardiology",
+    "Neurology",
+    "Pediatrics",
+    "Orthopedics",
+    "Dermatology",
+    "Ophthalmology",
+    "Pulmonology",
+    "Gastroenterology",
+    "General Practice",
+  ];
+
+  if (!doctorData)
+    return <div className="p-4 text-center">Loading profile...</div>;
 
   return (
-    <div className="min-h-screen bg-gray-50 p-4 md:p-1">
-      <div className="max-w-7xl mx-auto space-y-8">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100 hover:shadow-md transition-shadow">
-            <div className="flex items-center justify-between mb-4">
-              <div className="p-3 rounded-lg bg-blue-50 text-blue-600">
-                <FaStethoscope className="text-2xl" />
-              </div>
-              <span className="text-sm font-medium text-gray-500">Today</span>
-            </div>
-            <h3 className="text-lg font-semibold text-gray-800 mb-1">
-              Referrals
-            </h3>
-            <p className="text-2xl font-bold text-gray-900 mb-2">3</p>
+    <div className="space-y-6">
+      {/* Basic Information Card */}
+      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+        {/* Header with cyan accent */}
+        <div className="flex items-center mb-6">
+          <div className="w-1 h-8 bg-cyan-500 mr-3 rounded-full"></div>
+          <h2 className="text-xl font-semibold text-gray-800">
+            Basic Information
+          </h2>
+        </div>
+
+        {/* First Row - Full Name, Plan Type, Specialty */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+          {/* Full Name */}
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">
+              Full Name
+            </label>
+            <input
+              type="text"
+              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-cyan-500"
+              value={`Dr. ${doctorData.firstName} ${doctorData.lastName}`}
+              readOnly
+            />
           </div>
 
-          <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100 hover:shadow-md transition-shadow">
-            <div className="flex items-center justify-between mb-4">
-              <div className="p-3 rounded-lg bg-green-50 text-green-600">
-                <FaComments className="text-2xl" />
-              </div>
-              <span className="text-sm font-medium text-gray-500">Unread</span>
-            </div>
-            <h3 className="text-lg font-semibold text-gray-800 mb-1">
-              Messages
-            </h3>
-            <p className="text-2xl font-bold text-gray-900 mb-2">5</p>
+          {/* Plan Type */}
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">
+              Plan Type
+            </label>
+            <select
+              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-cyan-500"
+              value={doctorData.planType}
+              disabled
+            >
+              <option value="general">General</option>
+              <option value="specialist">Specialist</option>
+            </select>
           </div>
 
-          <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100 hover:shadow-md transition-shadow">
-            <div className="flex items-center justify-between mb-4">
-              <div className="p-3 rounded-lg bg-purple-50 text-purple-600">
-                <FaCalendarAlt className="text-2xl" />
-              </div>
-              <span className="text-sm font-medium text-gray-500">
-                Upcoming
-              </span>
-            </div>
-            <h3 className="text-lg font-semibold text-gray-800 mb-1">
-              Appointments
-            </h3>
-            <p className="text-2xl font-bold text-gray-900 mb-2">7</p>
-          </div>
-
-          {/* Reports Card */}
-          <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100 hover:shadow-md transition-shadow">
-            <div className="flex items-center justify-between mb-4">
-              <div className="p-3 rounded-lg bg-amber-50 text-amber-600">
-                <FaFileMedical className="text-2xl" />
-              </div>
-              <span className="text-sm font-medium text-gray-500">Pending</span>
-            </div>
-            <h3 className="text-lg font-semibold text-gray-800 mb-1">
-              Reports
-            </h3>
-            <p className="text-2xl font-bold text-gray-900 mb-2">2</p>
-            <p className="text-sm text-amber-600 font-medium">
-              1 awaiting review
-            </p>
+          {/* Specialty (Conditional) */}
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">
+              Specialty
+            </label>
+            {doctorData.planType === "general" ? (
+              <input
+                type="text"
+                className="w-full px-3 py-2 border border-gray-300 rounded-md bg-gray-100 focus:outline-none"
+                value="General Practice"
+                readOnly
+              />
+            ) : (
+              <select
+                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-cyan-500"
+                value={doctorData.specialty}
+                disabled
+              >
+                {specialties.map((specialty) => (
+                  <option key={specialty} value={specialty}>
+                    {specialty}
+                  </option>
+                ))}
+              </select>
+            )}
           </div>
         </div>
+
+        {/* Second Row - Experience and Location */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+          {/* Years of Experience */}
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">
+              Years of Experience
+            </label>
+            <input
+              type="text"
+              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-cyan-500"
+              value={`${doctorData.experience} years`}
+              readOnly
+            />
+          </div>
+
+          {/* Primary Location */}
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">
+              Primary Location
+            </label>
+            <input
+              type="text"
+              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-cyan-500"
+              value={
+                doctorData.locations[0]
+                  ? `${doctorData.locations[0].address}, ${doctorData.locations[0].city}`
+                  : "No location specified"
+              }
+              readOnly
+            />
+          </div>
+        </div>
+
+        {/* Professional Bio */}
+        <div>
+          <label className="block text-sm font-medium text-gray-700 mb-1">
+            Professional Bio
+          </label>
+          <textarea
+            className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-cyan-500 min-h-[120px]"
+            value={doctorData.bio}
+            readOnly
+          />
+        </div>
       </div>
+
+      {/* Tell me how you want the next cards styled */}
+      <ContactCard email={doctorData.email} phone={doctorData.phone} />
+      <QualificationsCard qualification={doctorData.qualification} />
+      <LocationsCard locations={doctorData.locations} />
+      <SocialMediaCard socials={doctorData.socials} />
     </div>
   );
-}
+};
+
+export default ProfileComponent;

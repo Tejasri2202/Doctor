@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react";
 import axios from "axios";
 import { FiPlus, FiX } from "react-icons/fi";
 import { useDoctorStore } from "@stores/doctorStore";
+import { FaCamera } from "react-icons/fa";
 const GalleryPage = () => {
   const { doctor, updateDoctor } = useDoctorStore();
   const doctorId = doctor?.id ?? ""; // replace with Zustand later
@@ -80,7 +81,10 @@ const GalleryPage = () => {
   return (
     <div className="bg-white p-6 rounded-lg shadow">
       <div className="flex justify-between items-center mb-4">
-        <h2 className="text-lg font-semibold">Gallery Management</h2>
+        <h2 className="text-lg font-semibold flex items-center gap-2">
+          <FaCamera className="text-blue-500" />
+          Image Gallery
+        </h2>
         <button
           className="flex items-center px-3 py-1 bg-white text-black border border-gray-300 rounded shadow-sm hover:bg-gray-100"
           onClick={() => setShowModal(true)}

@@ -1,9 +1,11 @@
 "use client";
 import "../globals.css";
-
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ReactNode, useEffect, useState } from "react";
+import { ReactNode, useEffect } from "react";
+import { useDoctorStore } from "@stores/doctorStore";
+import { useRouter } from "next/navigation";
+import axios from "axios";
 
 export default function DoctorDashboardLayout({
   children,
@@ -11,21 +13,28 @@ export default function DoctorDashboardLayout({
   children: ReactNode;
 }) {
   const pathname = usePathname();
-  const [doctorData, setDoctorData] = useState<any>(null);
+  const router = useRouter();
+  const doctor = useDoctorStore((state) => state.doctor);
+  const fullName = doctor ? `${doctor.firstName} ${doctor.lastName}` : "";
 
-  useEffect(() => {
-    const data = localStorage.getItem("doctorData");
-    if (data) {
-      setDoctorData(JSON.parse(data));
+  if (!doctor) {
+    return <div>No doctor data available</div>;
+  }
+  const handleSaveChanges = async () => {
+    if (!doctor) return;
+
+    try {
+      const response = await axios.put("/api/doctor", doctor);
+
+      if (response.status === 200) {
+        alert("Changes saved successfully!");
+      } else {
+        throw new Error("Save failed");
+      }
+    } catch (error) {
+      console.error("Save error:", error);
+      alert("Failed to save changes");
     }
-  }, []);
-
-  const fullName = doctorData
-    ? `${doctorData.firstName || ""} ${doctorData.lastName || ""}`.trim()
-    : "";
-
-  const handleSaveChanges = () => {
-    alert("Changes saved successfully!");
   };
 
   return (
@@ -37,7 +46,7 @@ export default function DoctorDashboardLayout({
             <div className="px-4 py-4 flex items-center justify-between bg-gray-100">
               <div>
                 <h1 className="text-xl font-bold text-gray-800">
-                  Dr {fullName}'s Dashboard
+                  Dr. {fullName}'s Dashboard
                 </h1>
                 <p className="text-xs text-gray-500 mt-1">
                   Manage your profile and schedule.
@@ -60,8 +69,8 @@ export default function DoctorDashboardLayout({
               </div>
             </div>
 
-            {/* Navigation */}
-            <nav className="border-t border-gray-200 bg-white">
+            {/* Navigation - Complete with all your original links */}
+            <nav className="border-t border-gray-200 bg-gray-100">
               <div className="flex px-4">
                 <Link
                   href="/dashboard"

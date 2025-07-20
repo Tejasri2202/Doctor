@@ -85,6 +85,47 @@ const DoctorSchema = new mongoose.Schema({
     minlength: 4,
     select: false
   },
+gallery: [{
+  imageUrl: {
+    type: String,
+    required: true,
+  },
+  title: {
+    type: String,
+    required: true,
+  },
+  subtitle: {
+    type: String,
+    required: true,
+  },
+  createdAt: {
+    type: Date,
+    default: Date.now,
+  }
+}],
+blog: [{
+  title: {
+    type: String,
+    required: true,
+  },
+  subtitle: {
+    type: String,
+    required: true,
+  },
+  readTime: {
+    type: String, // e.g. "5 mins read"
+    required: true,
+  },
+  tags: {
+    type: [String],
+    default: [],
+  },
+  createdAt: {
+    type: Date,
+    default: Date.now,
+  }
+}],
+
   schedule: [{
     day: {
       type: String,

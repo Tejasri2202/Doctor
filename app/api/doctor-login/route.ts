@@ -15,10 +15,9 @@ export async function POST(request: Request) {
       );
     }
 
-    // Find doctor by email
+    // Fetch doctor with password for verification
     const doctor = await Doctor.findOne({ email }).select('+password');
 
-    // If no doctor found or password doesn't match, return generic error
     if (!doctor || !(await doctor.comparePassword(password))) {
       return NextResponse.json(
         { success: false, error: 'Email or password is incorrect.' },
@@ -26,18 +25,13 @@ export async function POST(request: Request) {
       );
     }
 
-    // Success: return minimal user info
+    // Convert to plain object and remove password
+    const doctorObj = doctor.toObject();
+    delete doctorObj.password;
+
     return NextResponse.json({
       success: true,
-      doctor:doctor
-      // user: {
-      //   id: doctor.id,
-      //   name: `${doctor.firstName} ${doctor.lastName}`,
-      //   email: doctor.email,
-      //   gender: doctor.gender,
-      //   planType: doctor.planType,
-      //   specialty: doctor.specialty || null,
-      // },
+      doctor: doctorObj,
     });
   } catch (err) {
     console.error('Login error:', err);
@@ -47,3 +41,4 @@ export async function POST(request: Request) {
     );
   }
 }
+

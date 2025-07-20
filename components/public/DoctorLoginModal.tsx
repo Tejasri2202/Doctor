@@ -6,8 +6,8 @@ import { toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import { FaTimes, FaSpinner } from "react-icons/fa";
 import Image from "next/image";
-import Cookies from "js-cookie";
-
+import { useDoctorStore } from "@stores/doctorStore";
+import { useRouter } from "next/navigation";
 interface DoctorLoginModalProps {
   isOpen: boolean;
   onClose: () => void;
@@ -18,11 +18,12 @@ export default function DoctorLoginModal({
   onClose,
 }: DoctorLoginModalProps) {
   const [loginData, setLoginData] = useState({
-    email: "",
-    password: "",
+    email: "usmanbeeabubakar@gmail.com",
+    password: "1234doc",
   });
+  const { setDoctor } = useDoctorStore();
+  const router = useRouter();
   const [isLoggingIn, setIsLoggingIn] = useState(false);
-
   const handleLoginSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setIsLoggingIn(true);
@@ -32,23 +33,30 @@ export default function DoctorLoginModal({
 
       if (response.data.success) {
         const doctorData = response.data.doctor;
-        Cookies.set("doctorData", JSON.stringify(doctorData), { expires: 7 }); // Expires in 7 days
 
+        // Clean the data before storing (remove server metadata)
+        const { createdAt, updatedAt, __v, ...cleanDoctorData } = doctorData;
+
+        // Store in Zustand
+        setDoctor(cleanDoctorData);
+        // Verify the store was updated
+        // const currentDoctor = useDoctorStore.getState().doctor;
+        // console.log("Store verification:", currentDoctor !== null); // should be true
+        // return;
         toast.success("Login successful!");
+
         setTimeout(() => {
           onClose();
-          // Redirect or handle successful login
-          window.location.href = "/dashboard"; // Example redirect
-        }, 1000);
+          router.push("/dashboard");
+        }, 300);
+        return; // Move return after all success actions
       }
     } catch (error) {
       console.error("Login failed:", error);
-      toast.error("Login failed. Please check your credentials.");
     } finally {
       setIsLoggingIn(false);
     }
   };
-
   if (!isOpen) return null;
 
   return (

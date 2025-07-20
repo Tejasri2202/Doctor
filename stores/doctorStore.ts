@@ -1,0 +1,65 @@
+import { create } from 'zustand';
+import { persist } from 'zustand/middleware';
+
+type Doctor = {
+  _id?: string;
+  id: string;
+  firstName: string;
+  lastName: string;
+  gender: 'male' | 'female' | 'other';
+  email: string;
+  phone: string;
+  planType: 'general' | 'specialist';
+  specialty?: string;
+  bio: string;
+  qualification: string;
+  experience: number;
+  image: string;
+  socials?: {
+    instagram?: string;
+    facebook?: string;
+    linkedin?: string;
+  };
+  schedule: Array<{
+    day: string;
+    startTime: string;
+    endTime: string;
+    isAvailable: boolean;
+  }>;
+  locations: Array<{
+    address: string;
+    city: string;
+    state: string;
+    country: string;
+    zipcode: string;
+  }>;
+  gallery?: Array<{
+    imageUrl: string;
+    title: string;
+    subtitle: string;
+  }>;
+};
+
+interface DoctorStore {
+  doctor: Doctor | null;
+  setDoctor: (doctor: Doctor) => void;
+  updateDoctor: (updates: Partial<Doctor>) => void;
+  resetDoctor: () => void;
+}
+
+export const useDoctorStore = create<DoctorStore>()(
+  persist(
+    (set) => ({
+      doctor: null,
+      setDoctor: (doctor) => set({ doctor }),
+      updateDoctor: (updates) =>
+        set((state) => ({
+          doctor: state.doctor ? { ...state.doctor, ...updates } : null
+        })),
+      resetDoctor: () => set({ doctor: null }),
+    }),
+    {
+      name: 'doctor-storage', // name of the item in the storage
+    }
+  )
+);

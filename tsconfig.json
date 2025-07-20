@@ -23,6 +23,7 @@
       "@components/*": ["components/*"],
       "@lib/*": ["lib/*"],
        "@models/*": ["models/*"],
+       "@stores/*": ["stores/*"],
       "@styles/*": ["styles/*"],
       "@/": ["./"]
     }

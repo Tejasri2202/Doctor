@@ -25,6 +25,7 @@ type Doctor = {
     startTime: string;
     endTime: string;
     isAvailable: boolean;
+    location: string;
   }>;
   locations: Array<{
     address: string;

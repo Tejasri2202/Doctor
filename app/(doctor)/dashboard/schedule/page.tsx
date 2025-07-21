@@ -1,6 +1,6 @@
 "use client";
 
-import { FiCalendar, FiClock } from "react-icons/fi";
+import { FiCalendar, FiClock, FiMapPin } from "react-icons/fi";
 import { useDoctorStore } from "@stores/doctorStore";
 
 const ScheduleCard = () => {
@@ -24,13 +24,19 @@ const ScheduleCard = () => {
     updateDoctor({ schedule: updatedSchedule });
   };
 
+  const handleLocationChange = (index: number, value: string) => {
+    const updatedSchedule = [...doctor.schedule];
+    updatedSchedule[index] = { ...updatedSchedule[index], location: value };
+    updateDoctor({ schedule: updatedSchedule });
+  };
+
   const toggleAvailability = (index: number) => {
     const updatedSchedule = [...doctor.schedule];
     const newAvailability = !updatedSchedule[index].isAvailable;
     updatedSchedule[index] = {
       ...updatedSchedule[index],
       isAvailable: newAvailability,
-      ...(newAvailability ? {} : { startTime: "", endTime: "" }),
+      ...(newAvailability ? {} : { startTime: "", endTime: "", location: "" }),
     };
     updateDoctor({ schedule: updatedSchedule });
   };
@@ -68,7 +74,7 @@ const ScheduleCard = () => {
                 </span>
               </label>
 
-              {/* Time Inputs (only shown when available) */}
+              {/* Time and Location Inputs (only shown when available) */}
               {daySchedule.isAvailable ? (
                 <div className="flex items-center space-x-3">
                   <div className="relative">
@@ -98,6 +104,20 @@ const ScheduleCard = () => {
                       }
                       className="pl-10 pr-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-blue-500 w-32"
                       placeholder="End time"
+                    />
+                  </div>
+                  <div className="relative">
+                    <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                      <FiMapPin className="text-gray-500" />
+                    </div>
+                    <input
+                      type="text"
+                      value={daySchedule.location || ""}
+                      onChange={(e) =>
+                        handleLocationChange(index, e.target.value)
+                      }
+                      className="pl-10 pr-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-blue-500 w-40"
+                      placeholder="Location"
                     />
                   </div>
                 </div>

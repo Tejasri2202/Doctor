@@ -113,7 +113,7 @@ blog: [{
     required: true,
   },
   readTime: {
-    type: String, // e.g. "5 mins read"
+    type: String,
     required: true,
   },
   tags: {
@@ -143,6 +143,9 @@ blog: [{
     isAvailable: {
       type: Boolean,
       default: true
+    },
+    location: {
+      type: String
     }
   }],
   locations: [{

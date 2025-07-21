@@ -4,7 +4,7 @@ import React, { useEffect, useState } from "react";
 import axios from "axios";
 import { FiPlus, FiX } from "react-icons/fi";
 import { useDoctorStore } from "@stores/doctorStore";
-import { FaCamera } from "react-icons/fa";
+import { FaCamera, FaCameraRetro } from "react-icons/fa";
 const GalleryPage = () => {
   const { doctor, updateDoctor } = useDoctorStore();
   const doctorId = doctor?.id ?? ""; // replace with Zustand later
@@ -100,61 +100,70 @@ const GalleryPage = () => {
 
       {/* Gallery Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-        {gallery.map((item: any, idx: number) => (
-          <div
-            key={idx}
-            className="group bg-white rounded-xl overflow-hidden shadow-sm border border-gray-200 hover:shadow-xl hover:border-gray-300 transition-all duration-300 hover:-translate-y-1 cursor-pointer"
-            onClick={() =>
-              setSelectedImage({
-                imageUrl: item.imageUrl,
-                title: item.title,
-                subtitle: item.subtitle,
-              })
-            }
-          >
-            {/* Image Container */}
-            <div className="relative overflow-hidden">
-              <img
-                src={item.imageUrl}
-                alt={item.title}
-                className="w-full h-56 object-cover group-hover:scale-110 transition-transform duration-500"
-                loading="lazy"
-              />
-
-              {/* Overlay on hover */}
-              <div className="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-
-              {/* Click indicator */}
-              <div className="absolute top-3 right-3 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                <div className="p-2 bg-white/90 backdrop-blur-sm rounded-full shadow-lg">
-                  <svg
-                    className="w-4 h-4 text-gray-700"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth="2"
-                      d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v3m0 0v3m0-3h3m-3 0H7"
-                    />
-                  </svg>
+        {gallery.length > 0 ? (
+          gallery.map((item: any, idx: number) => (
+            <div
+              key={idx}
+              className="group bg-white rounded-xl overflow-hidden shadow-sm border border-gray-200 hover:shadow-xl hover:border-gray-300 transition-all duration-300 hover:-translate-y-1 cursor-pointer"
+              onClick={() =>
+                setSelectedImage({
+                  imageUrl: item.imageUrl,
+                  title: item.title,
+                  subtitle: item.subtitle,
+                })
+              }
+            >
+              {/* Image Container */}
+              <div className="relative overflow-hidden">
+                <img
+                  src={item.imageUrl}
+                  alt={item.title}
+                  className="w-full h-56 object-cover group-hover:scale-110 transition-transform duration-500"
+                  loading="lazy"
+                />
+                {/* Overlay on hover */}
+                <div className="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+                {/* Click indicator */}
+                <div className="absolute top-3 right-3 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                  <div className="p-2 bg-white/90 backdrop-blur-sm rounded-full shadow-lg">
+                    <svg
+                      className="w-4 h-4 text-gray-700"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth="2"
+                        d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v3m0 0v3m0-3h3m-3 0H7"
+                      />
+                    </svg>
+                  </div>
                 </div>
               </div>
-            </div>
 
-            {/* Content */}
-            <div className="p-4">
-              <h3 className="font-semibold text-gray-900 text-lg mb-2 line-clamp-2 group-hover:text-blue-600 transition-colors duration-200">
-                {item.title}
-              </h3>
-              <p className="text-gray-600 text-sm line-clamp-3 leading-relaxed">
-                {item.subtitle}
-              </p>
+              {/* Content */}
+              <div className="p-4">
+                <h3 className="font-semibold text-gray-900 text-lg mb-2 line-clamp-2 group-hover:text-blue-600 transition-colors duration-200">
+                  {item.title}
+                </h3>
+                <p className="text-gray-600 text-sm line-clamp-3 leading-relaxed">
+                  {item.subtitle}
+                </p>
+              </div>
+            </div>
+          ))
+        ) : (
+          <div className="col-span-full flex flex-col items-center justify-center px-8">
+            <div className="bg-white max-w-md w-full text-center">
+              <div className="text-center py-8 text-gray-500">
+                <FaCamera className="mx-auto text-4xl mb-2 opacity-50" />
+                <p>No gallery found. Create your first gallery post!</p>
+              </div>
             </div>
           </div>
-        ))}
+        )}
 
         {/* Image Modal */}
         {selectedImage && (

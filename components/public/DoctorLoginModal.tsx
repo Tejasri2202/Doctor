@@ -18,8 +18,8 @@ export default function DoctorLoginModal({
   onClose,
 }: DoctorLoginModalProps) {
   const [loginData, setLoginData] = useState({
-    email: "usmanbeeabubakar@gmail.com",
-    password: "1234doc",
+    email: "",
+    password: "",
   });
   const { setDoctor } = useDoctorStore();
   const router = useRouter();

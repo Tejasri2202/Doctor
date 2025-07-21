@@ -20,8 +20,10 @@ import {
   FaRoad,
   FaCity,
   FaGlobe,
+  FaBookOpen,
 } from "react-icons/fa";
 import ImageGallerySlider from "@components/public/ImageGallerySlider";
+import BlogList from "@components/common/BlogList";
 
 interface Location {
   address: string;
@@ -32,7 +34,16 @@ interface Location {
   createdAt: string;
   _id: string;
 }
-
+interface BlogItem {
+  _id: string;
+  title: string;
+  subtitle: string;
+  readTime: string;
+  tags?: string[];
+  createdAt?: string;
+  viewCount?: number;
+  doctorId: string;
+}
 interface DaySchedule {
   day: string;
   startTime: string;
@@ -65,6 +76,7 @@ interface Doctor {
   createdAt: string;
   updatedAt: string;
   gallery: GalleryItem[];
+  blog: BlogItem[];
 }
 
 export default function DoctorProfilePage() {
@@ -338,10 +350,19 @@ export default function DoctorProfilePage() {
         </div>
 
         {doctor.gallery && doctor.gallery.length > 0 && (
-          <div className="mt-8">
+          <div className="mt-8 mb-5">
             <ImageGallerySlider gal={doctor.gallery} />
           </div>
         )}
+
+        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+          <h2 className="text-lg font-semibold flex items-center gap-2 mb-6">
+            <FaBookOpen className="text-blue-500" />
+            Medical Blog
+          </h2>
+
+          <BlogList blogs={doctor.blog} />
+        </div>
       </div>
     </div>
   );

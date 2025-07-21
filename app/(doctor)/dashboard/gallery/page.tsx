@@ -16,7 +16,11 @@ const GalleryPage = () => {
   });
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
-
+  const [selectedImage, setSelectedImage] = useState<{
+    imageUrl: string;
+    title: string;
+    subtitle: string;
+  } | null>(null);
   const fetchGallery = async () => {
     try {
       const res = await axios.get(`/api/gallery?doctorId=${doctorId}`);
@@ -95,21 +99,116 @@ const GalleryPage = () => {
       </div>
 
       {/* Gallery Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
         {gallery.map((item: any, idx: number) => (
           <div
             key={idx}
-            className="bg-gray-100 p-3 rounded shadow-sm border border-gray-200"
+            className="group bg-white rounded-xl overflow-hidden shadow-sm border border-gray-200 hover:shadow-xl hover:border-gray-300 transition-all duration-300 hover:-translate-y-1 cursor-pointer"
+            onClick={() =>
+              setSelectedImage({
+                imageUrl: item.imageUrl,
+                title: item.title,
+                subtitle: item.subtitle,
+              })
+            }
           >
-            <img
-              src={item.imageUrl}
-              alt={item.title}
-              className="w-full h-48 object-cover rounded"
-            />
-            <h3 className="mt-2 font-semibold text-gray-800">{item.title}</h3>
-            <p className="text-sm text-gray-600">{item.subtitle}</p>
+            {/* Image Container */}
+            <div className="relative overflow-hidden">
+              <img
+                src={item.imageUrl}
+                alt={item.title}
+                className="w-full h-56 object-cover group-hover:scale-110 transition-transform duration-500"
+                loading="lazy"
+              />
+
+              {/* Overlay on hover */}
+              <div className="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+
+              {/* Click indicator */}
+              <div className="absolute top-3 right-3 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                <div className="p-2 bg-white/90 backdrop-blur-sm rounded-full shadow-lg">
+                  <svg
+                    className="w-4 h-4 text-gray-700"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth="2"
+                      d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v3m0 0v3m0-3h3m-3 0H7"
+                    />
+                  </svg>
+                </div>
+              </div>
+            </div>
+
+            {/* Content */}
+            <div className="p-4">
+              <h3 className="font-semibold text-gray-900 text-lg mb-2 line-clamp-2 group-hover:text-blue-600 transition-colors duration-200">
+                {item.title}
+              </h3>
+              <p className="text-gray-600 text-sm line-clamp-3 leading-relaxed">
+                {item.subtitle}
+              </p>
+            </div>
           </div>
         ))}
+
+        {/* Image Modal */}
+        {selectedImage && (
+          <div
+            className="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4"
+            onClick={() => setSelectedImage(null)}
+          >
+            <div className="relative max-w-4xl max-h-[90vh] w-full">
+              {/* Close button */}
+              <button
+                className="absolute -top-12 right-0 text-white hover:text-gray-300 transition-colors z-10"
+                onClick={() => setSelectedImage(null)}
+              >
+                <svg
+                  className="w-8 h-8"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth="2"
+                    d="M6 18L18 6M6 6l12 12"
+                  />
+                </svg>
+              </button>
+
+              {/* Modal content */}
+              <div
+                className="bg-white rounded-xl overflow-hidden shadow-2xl animate-in zoom-in-95 duration-300"
+                onClick={(e) => e.stopPropagation()}
+              >
+                <div className="relative">
+                  <img
+                    src={selectedImage.imageUrl}
+                    alt={selectedImage.title}
+                    className="w-full max-h-[70vh] object-contain"
+                  />
+                </div>
+
+                {/* Image info */}
+                <div className="p-6">
+                  <h2 className="text-2xl font-semibold text-gray-900 mb-2">
+                    {selectedImage.title}
+                  </h2>
+                  <p className="text-gray-600 leading-relaxed">
+                    {selectedImage.subtitle}
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Compact Modal with Scrolling */}

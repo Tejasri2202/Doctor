@@ -1,9 +1,8 @@
-import { NextResponse } from 'next/server';
-import { writeFile } from 'fs/promises';
-import path from 'path';
-import dbConnect from '@lib/dbConnect';
-import Doctor from '@models/DoctorSchema';
-
+import { NextResponse } from "next/server";
+import { writeFile } from "fs/promises";
+import path from "path";
+import dbConnect from "@lib/dbConnect";
+import Doctor from "@models/DoctorSchema";
 
 const uploadImage = async (
   file: File,
@@ -12,12 +11,12 @@ const uploadImage = async (
 ): Promise<string> => {
   try {
     // Validate file type
-    const validExtensions = ['.jpg', '.jpeg', '.png'];
+    const validExtensions = [".jpg", ".jpeg", ".png"];
     const ext = path.extname(file.name).toLowerCase();
     if (!validExtensions.includes(ext)) {
-      throw new Error('Only image files are allowed (jpg, jpeg, png, webp)');
+      throw new Error("Only image files are allowed (jpg, jpeg, png, webp)");
     }
-    
+
     const bytes = await file.arrayBuffer();
     const buffer = Buffer.from(bytes);
 
@@ -49,12 +48,25 @@ export async function POST(request: Request) {
     console.log("Received form data:", formData);
 
     // 1. Validate Required Fields
-    const requiredFields = ['firstName', 'lastName', 'gender', 'email', 'phone', 'planType', 'password'];
-    const missingFields = requiredFields.filter(field => !formData.get(field));
-    
+    const requiredFields = [
+      "firstName",
+      "lastName",
+      "gender",
+      "email",
+      "phone",
+      "planType",
+      "password",
+    ];
+    const missingFields = requiredFields.filter(
+      (field) => !formData.get(field)
+    );
+
     if (missingFields.length > 0) {
       return NextResponse.json(
-        { success: false, error: `Missing required fields: ${missingFields.join(', ')}` },
+        {
+          success: false,
+          error: `Missing required fields: ${missingFields.join(", ")}`,
+        },
         { status: 400 }
       );
     }
@@ -71,7 +83,7 @@ export async function POST(request: Request) {
 
     // 3. Validate Specialist Requirement
     const planType = formData.get("planType") as string;
-    if (planType === 'specialist' && !formData.get("specialty")) {
+    if (planType === "specialist" && !formData.get("specialty")) {
       return NextResponse.json(
         { success: false, error: "Specialty is required for specialists" },
         { status: 400 }
@@ -80,9 +92,9 @@ export async function POST(request: Request) {
 
     // 4. Handle Socials Conditionally
     const socials: Record<string, string> = {};
-    ['instagram', 'facebook', 'linkedin'].forEach(platform => {
+    ["instagram", "facebook", "linkedin"].forEach((platform) => {
       const value = formData.get(`socials.${platform}`);
-      if (value && typeof value === 'string' && value.trim() !== '') {
+      if (value && typeof value === "string" && value.trim() !== "") {
         socials[platform] = value.trim();
       }
     });
@@ -99,16 +111,18 @@ export async function POST(request: Request) {
       specialty: formData.get("specialty")?.toString(),
       bio: formData.get("bio")?.toString(),
       qualification: formData.get("qualification")?.toString(),
-      experience: formData.get("experience") ? Number(formData.get("experience")) : undefined,
+      experience: formData.get("experience")
+        ? Number(formData.get("experience"))
+        : undefined,
       password: formData.get("password") as string,
       ...(Object.keys(socials).length > 0 && { socials }),
       createdAt: new Date(),
-      updatedAt: new Date()
+      updatedAt: new Date(),
     };
 
     // 6. Handle Image Upload (only after all validations pass)
     const imageFile = formData.get("image") as File | null;
-   // console.log("Image file:", imageFile);
+    // console.log("Image file:", imageFile);
     if (imageFile) {
       doctorData.image = await uploadImage(
         imageFile,
@@ -121,23 +135,27 @@ export async function POST(request: Request) {
     const locationsJson = formData.get("locations");
     if (locationsJson) {
       try {
-        doctorData.locations = JSON.parse(locationsJson.toString()).map((loc: any) => ({
-          ...loc,
-          createdAt: new Date()
-        }));
+        doctorData.locations = JSON.parse(locationsJson.toString()).map(
+          (loc: any) => ({
+            ...loc,
+            createdAt: new Date(),
+          })
+        );
       } catch (e) {
         console.error("Error parsing locations:", e);
       }
     }
 
-     // 7. Handle schdule
+    // 7. Handle schdule
     const schedulesJson = formData.get("schedule");
     if (schedulesJson) {
       try {
-        doctorData.schedule = JSON.parse(schedulesJson.toString()).map((item: any) => ({
-          ...item,
-          createdAt: new Date()
-        }));
+        doctorData.schedule = JSON.parse(schedulesJson.toString()).map(
+          (item: any) => ({
+            ...item,
+            createdAt: new Date(),
+          })
+        );
       } catch (e) {
         console.error("Error parsing locations:", e);
       }
@@ -149,31 +167,29 @@ export async function POST(request: Request) {
 
     // 9. Return Success (without sensitive data)
     return NextResponse.json(
-      { 
-        success: true, 
+      {
+        success: true,
         data: {
           id: doctor.id,
           firstName: doctor.firstName,
           lastName: doctor.lastName,
           email: doctor.email,
-          image: doctor.image
-        } 
+          image: doctor.image,
+        },
       },
       { status: 201 }
     );
-
   } catch (error: any) {
     console.error("Registration error:", error);
     return NextResponse.json(
       {
         success: false,
-        error: error.message || "Registration failed"
+        error: error.message || "Registration failed",
       },
       { status: 500 }
     );
   }
 }
-
 
 export async function GET(req: Request) {
   try {
@@ -187,8 +203,9 @@ export async function GET(req: Request) {
     };
 
     if (type === "specialist" || type === "general") {
-      const doctors = await Doctor.find({ planType: type })
-        .select("id firstName lastName specialty gender image locations");
+      const doctors = await Doctor.find({ planType: type }).select(
+        "id firstName lastName specialty gender image locations"
+      );
 
       return NextResponse.json(
         doctors.map((doc) => ({
@@ -231,5 +248,47 @@ export async function GET(req: Request) {
   } catch (err) {
     console.error(err);
     return NextResponse.json({ error: "Server error" }, { status: 500 });
+  }
+}
+
+export async function PUT(request: Request) {
+  await dbConnect();
+
+  try {
+    // Get the update data from request body including the ID
+    const { id, ...updateData } = await request.json();
+
+    // Validate required fields
+    if (!id) {
+      return NextResponse.json(
+        { success: false, message: "Doctor ID is required" },
+        { status: 400 }
+      );
+    }
+
+    // Find and update the doctor using your custom id field
+    const updatedDoctor = await Doctor.findOneAndUpdate(
+      { id }, // Query by your custom id field
+      { $set: updateData },
+      { new: true, runValidators: true }
+    );
+
+    if (!updatedDoctor) {
+      return NextResponse.json(
+        { success: false, message: "Doctor not found" },
+        { status: 404 }
+      );
+    }
+
+    return NextResponse.json(
+      { success: true, data: updatedDoctor },
+      { status: 200 }
+    );
+  } catch (error) {
+    console.error("Error updating doctor:", error);
+    return NextResponse.json(
+      { success: false, message: "Error updating doctor" },
+      { status: 500 }
+    );
   }
 }

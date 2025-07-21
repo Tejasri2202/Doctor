@@ -1,18 +1,19 @@
-import dbConnect from '@lib/dbConnect';
-import Doctor from '@models/DoctorSchema';
-import { NextResponse } from 'next/server';
+import dbConnect from "@lib/dbConnect";
+import Doctor from "@models/DoctorSchema";
+import { NextResponse } from "next/server";
 
-export async function GET(request: Request) {
+export async function GET(
+  request: Request,
+  { params }: { params: Promise<{ id: string }> }
+) {
   try {
     await dbConnect();
 
-    const url = new URL(request.url);
-    const pathParts = url.pathname.split('/');
-    const id = pathParts[pathParts.length - 1];
+    const { id } = await params; // Await params before destructuring
 
     if (!id) {
       return NextResponse.json(
-        { error: 'Doctor ID is required' },
+        { error: "Doctor ID is required" },
         { status: 400 }
       );
     }
@@ -21,16 +22,14 @@ export async function GET(request: Request) {
     const doctor = await Doctor.findOne({ id });
 
     if (!doctor) {
-      return NextResponse.json(
-        { error: 'Doctor not found' },
-        { status: 404 }
-      );
+      return NextResponse.json({ error: "Doctor not found" }, { status: 404 });
     }
+
     return NextResponse.json(doctor);
   } catch (error) {
-    console.error('Error fetching doctor:', error);
+    console.error("Error fetching doctor:", error);
     return NextResponse.json(
-      { error: 'Internal server error' },
+      { error: "Internal server error" },
       { status: 500 }
     );
   }

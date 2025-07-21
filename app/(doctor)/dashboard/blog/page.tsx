@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react";
 import axios from "axios";
 import { FiPlus, FiX, FiClock, FiTag, FiEdit2, FiTrash2 } from "react-icons/fi";
 import { FaBookOpen } from "react-icons/fa";
+import { useDoctorStore } from "@stores/doctorStore";
 
 // Define the Blog interface
 interface Blog {
@@ -18,7 +19,8 @@ interface Blog {
 }
 
 const BlogPage = () => {
-  const doctorId = "6aup8kh7"; // replace with Zustand later
+  const { doctor } = useDoctorStore();
+  const doctorId = doctor?.id;
 
   // Type the blogs state properly
   const [blogs, setBlogs] = useState<Blog[]>([]);

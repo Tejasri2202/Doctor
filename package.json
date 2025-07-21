@@ -3,8 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev:db": "npm run db:generate && npm run db:push",
-    "dev": "next dev --turbopack & npm run dev:db",
+    "dev": "next dev --turbopack",
     "build": "next build",
     "start": "next start",
     "lint": "next lint"

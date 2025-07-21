@@ -2,10 +2,11 @@
 import "../globals.css";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ReactNode, useEffect } from "react";
+import { ReactNode, useEffect, useState } from "react";
 import { useDoctorStore } from "@stores/doctorStore";
 import { useRouter } from "next/navigation";
 import axios from "axios";
+import { FiPower } from "react-icons/fi"; // Import power icon from react-icons
 
 export default function DoctorDashboardLayout({
   children,
@@ -15,17 +16,24 @@ export default function DoctorDashboardLayout({
   const pathname = usePathname();
   const router = useRouter();
   const doctor = useDoctorStore((state) => state.doctor);
+  const clearDoctor = useDoctorStore((state) => state.resetDoctor);
   const fullName = doctor ? `${doctor.firstName} ${doctor.lastName}` : "";
+  const [isLoading, setIsLoading] = useState(true);
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      if (!doctor) {
+        router.push("/");
+      }
+      setIsLoading(false);
+    }, 100);
 
-  if (!doctor) {
-    return <div>No doctor data available</div>;
-  }
+    return () => clearTimeout(timer);
+  }, [doctor, router]);
   const handleSaveChanges = async () => {
     if (!doctor) return;
 
     try {
-      const response = await axios.put("/api/doctor", doctor);
-
+      const response = await axios.put("/api/doctors", doctor);
       if (response.status === 200) {
         alert("Changes saved successfully!");
       } else {
@@ -35,6 +43,11 @@ export default function DoctorDashboardLayout({
       console.error("Save error:", error);
       alert("Failed to save changes");
     }
+  };
+
+  const handleLogout = () => {
+    clearDoctor(); // Clear the doctor from store
+    router.push("/"); // Redirect to home
   };
 
   return (
@@ -53,9 +66,9 @@ export default function DoctorDashboardLayout({
                 </p>
               </div>
 
-              <div className="flex space-x-3">
+              <div className="flex items-center space-x-3">
                 <Link
-                  href="/profile"
+                  href="/dashboard"
                   className="px-4 py-2 text-sm bg-white hover:bg-gray-200 text-gray-700 rounded-md transition-colors"
                 >
                   Back to Profile
@@ -66,10 +79,19 @@ export default function DoctorDashboardLayout({
                 >
                   Save Changes
                 </button>
+                {/* Logout Button */}
+                <button
+                  onClick={handleLogout}
+                  className="p-2 text-red-500 hover:text-red-700 hover:bg-red-100 rounded-full transition-colors"
+                  title="Logout"
+                  aria-label="Logout"
+                >
+                  <FiPower className="w-5 h-5" />
+                </button>
               </div>
             </div>
 
-            {/* Navigation - Complete with all your original links */}
+            {/* Navigation */}
             <nav className="border-t border-gray-200 bg-gray-100">
               <div className="flex px-4">
                 <Link

@@ -110,12 +110,12 @@ export async function DELETE(
 // GET - Get a specific blog post (optional, for completeness)
 export async function GET(
   request: Request,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
     await dbConnect();
 
-    const { id } = params;
+    const { id } = await params;
 
     // Find the doctor that contains this blog post
     const doctor = await Doctor.findOne({ "blog._id": id });

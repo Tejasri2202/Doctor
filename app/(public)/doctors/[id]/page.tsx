@@ -12,6 +12,7 @@ import {
   FaStethoscope,
   FaArrowLeft,
   FaCalendarAlt,
+  FaClock,
   FaGraduationCap,
   FaBriefcase,
   FaInstagram,
@@ -22,6 +23,7 @@ import {
   FaGlobe,
   FaBookOpen,
 } from "react-icons/fa";
+
 import ImageGallerySlider from "@components/public/ImageGallerySlider";
 import BlogList from "@components/common/BlogList";
 
@@ -48,6 +50,7 @@ interface DaySchedule {
   day: string;
   startTime: string;
   endTime: string;
+  location: string;
 }
 interface GalleryItem {
   imageUrl: string;
@@ -329,20 +332,26 @@ export default function DoctorProfilePage() {
 
             <div className="space-y-2">
               {doctor.schedule
-                ?.filter(
-                  (daySchedule) => daySchedule.startTime && daySchedule.endTime
-                )
+                ?.filter((day) => day.startTime && day.endTime)
                 .map((daySchedule) => (
                   <div
                     key={daySchedule.day}
-                    className="flex justify-between items-center bg-gray-50 hover:bg-gray-100 rounded-lg p-4 transition-colors"
+                    className="flex justify-between items-center bg-gray-50 hover:bg-gray-100 rounded-lg p-4 transition-colors text-sm sm:text-base"
                   >
-                    <span className="font-medium text-gray-700 capitalize">
+                    {/* Day (left) */}
+                    <div className="text-gray-800 font-medium capitalize">
                       {daySchedule.day}
-                    </span>
-                    <span className="text-gray-600">
-                      {daySchedule.startTime} - {daySchedule.endTime}
-                    </span>
+                    </div>
+
+                    {/* Time + Location (right group) */}
+                    <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-4 text-right">
+                      <div className="text-gray-700">
+                        {daySchedule.startTime} - {daySchedule.endTime}
+                      </div>
+                      <div className="text-gray-500 italic">
+                        {daySchedule.location}
+                      </div>
+                    </div>
                   </div>
                 ))}
             </div>

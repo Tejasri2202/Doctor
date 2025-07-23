@@ -36,7 +36,7 @@ export default function Hero() {
         <div className="absolute inset-0 bg-gradient-to-r from-blue-900/80 via-blue-800/70 to-blue-700/60" />
       </div>
 
-      <div className="container mx-auto px-4 md:px-6 relative z-10 py-8 md:py-16">
+      <div className="container mx-auto px-4 md:px-6 relative z-10 py-8 md:py-8">
         <div className="flex flex-col lg:flex-row items-center gap-8 lg:gap-12 max-w-7xl mx-auto">
           {/* Left side - Text and search */}
           <div className="w-full lg:w-3/5 space-y-6 lg:pr-8">
@@ -63,7 +63,7 @@ export default function Hero() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 0.2 }}
-              className="bg-white/95 backdrop-blur-sm p-4 sm:p-6 rounded-xl shadow-2xl border border-white/20"
+              className="bg-white/95 backdrop-blur-sm p-2 sm:p-6 rounded-xl shadow-2xl border border-white/20"
             >
               {/* Search type tabs */}
               <div className="flex mb-4 border-b border-gray-200">

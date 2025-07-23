@@ -12,7 +12,7 @@ const How = () => {
           <div className="relative w-full lg:w-[48%] flex justify-center lg:justify-start">
             <div className="relative">
               <img
-                src="/img/doctor-image.png"
+                src="/img/doctor-image.jpg"
                 alt="Doctor referral"
                 className="w-[900px] h-[515px] object-cover rounded-lg shadow-lg"
                 //className="w-full max-w-[900px] h-auto aspect-square object-cover rounded-lg shadow-lg"

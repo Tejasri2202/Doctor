@@ -56,7 +56,7 @@ export default function Footer() {
               <h3 className="text-xl font-bold bg-gradient-to-r from-white to-gray-300 bg-clip-text text-transparent">
                 Dr Bridge
               </h3>
-              <p className="text-xs text-gray-400">Connecting Healthcare</p>
+              <p className="text-xs text-gray-400">Discover Health</p>
             </div>
           </div>
 

@@ -42,9 +42,9 @@ export default function DoctorsDisplay() {
   return (
     <div id="team" className="bg-gradient-to-b from-white to-blue-100">
       {/* Specialists Section */}
-      <div className="py-6 px-4 sm:px-6 lg:px-8">
+      <div className="py-1 px-4 sm:px-6 lg:px-8">
         <div className="max-w-7xl mx-auto">
-          <div className="text-center mb-12">
+          <div className="text-center mb-6">
             <h2 className="text-3xl font-bold text-gray-900 mb-4">
               Meet Our Specialists
             </h2>
@@ -121,7 +121,7 @@ export default function DoctorsDisplay() {
       </div>
 
       {/* General Doctors Section */}
-      <div className="relative pt-12 pb-24 px-4 sm:px-6 lg:px-8">
+      <div className="relative pt-6 pb-12 px-4 sm:px-6 lg:px-8">
         <div className="absolute bottom-0 left-0 right-0 h-24 bg-gradient-to-t from-blue-100 to-transparent z-0"></div>
 
         <div className="max-w-7xl mx-auto relative z-10">

@@ -27,26 +27,18 @@ export default function Header() {
   return (
     <>
       <header className="bg-white shadow-sm sticky top-0 z-50">
-        <div className="container mx-auto px-4 py-3">
+        <div className="container mx-auto px-4 py-2">
           <div className="flex justify-between items-center">
             {/* Logo */}
             <Link href="/#home" className="flex items-center space-x-3">
-              <div className="bg-blue-100 p-1.5 rounded-full shadow-md">
-                <Image
-                  src="/img/doctor-logo.png"
-                  alt="MedConnect Logo"
-                  width={50}
-                  height={50}
-                  priority
-                  className="rounded-full"
-                />
-              </div>
-              <h1 className="text-xl md:text-2xl font-bold text-gray-800 tracking-tight">
-                <span className="text-blue-600">Dr</span>
-                <span className="ml-1 text-gray-900 font-extrabold">
-                  Bridge
-                </span>
-              </h1>
+              <Image
+                src="/img/doctor-logo.png"
+                alt="MedConnect Logo"
+                width={60}
+                height={60}
+                priority
+              />
+              <h1 className="text-xl font-semibold">DrBridge</h1>
             </Link>
 
             {/* Desktop Navigation */}

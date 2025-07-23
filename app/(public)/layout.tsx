@@ -5,6 +5,7 @@ import Footer from "@components/public/Footer";
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import "../globals.css";
+import ScrollToTop from "@components/public/ScrollToTop";
 const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
@@ -38,6 +39,7 @@ export default function RootLayout({
           />
         </main>
         <Footer />
+        <ScrollToTop />
       </body>
     </html>
   );

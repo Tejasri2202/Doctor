@@ -19,27 +19,42 @@ export default function Hero() {
   };
 
   return (
-    <section id="home" className="relative w-full bg-blue-200 mb-6">
-      {/* Background gradient */}
-      <div className="absolute inset-0 bg-gradient-to-br from-blue-250 to-blue-200 z-0" />
+    <section
+      id="home"
+      className="relative w-full mb-6 min-h-[600px] lg:min-h-[700px]"
+    >
+      {/* Background Image */}
+      <div className="absolute inset-0 z-0">
+        <Image
+          src="/img/doctor-banner2.jpeg"
+          alt="Doctor with patient"
+          fill
+          className="object-cover"
+          priority
+        />
+        {/* Overlay for better text readability */}
+        <div className="absolute inset-0 bg-gradient-to-r from-blue-900/80 via-blue-800/70 to-blue-700/60" />
+      </div>
 
-      <div className="container mx-auto px-4 md:px-6 relative z-10 py-4 md:py-8">
+      <div className="container mx-auto px-4 md:px-6 relative z-10 py-8 md:py-16">
         <div className="flex flex-col lg:flex-row items-center gap-8 lg:gap-12 max-w-7xl mx-auto">
           {/* Left side - Text and search */}
-          <div className="w-full lg:w-1/2 space-y-6 lg:pr-8">
+          <div className="w-full lg:w-3/5 space-y-6 lg:pr-8">
             <motion.div
               initial={{ opacity: 0, x: -20 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ duration: 0.6 }}
               className="space-y-4"
             >
-              <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold text-gray-800 leading-tight text-center lg:text-left">
-                Find the Perfect{" "}
-                <span className="text-blue-600">Healthcare Provider</span>
-              </h1>
-              <p className="text-base sm:text-lg text-gray-700 text-center lg:text-left">
-                Connect with trusted doctors and specialists in your area.
-                Quality care is just a search away.
+              <h3 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold text-white leading-tight text-center lg:text-left drop-shadow-lg">
+                Discover Health: Find Your Trusted{" "}
+                <span className="text-blue-300">Doctors </span> Today{" "}
+              </h3>
+              <p className="text-sm sm:text-base lg:text-lg text-blue-50 text-center lg:text-left drop-shadow-md">
+                Collaborate, exchange insights, and stay ahead in the field with
+                verified peers across specialties. DrBridge makes it easy to
+                build lasting professional relationships, share clinical
+                experiences, and enhance patient outcomes through collaboration.
               </p>
             </motion.div>
 
@@ -48,7 +63,7 @@ export default function Hero() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 0.2 }}
-              className="bg-white p-4 sm:p-6 rounded-xl shadow-lg border border-gray-100"
+              className="bg-white/95 backdrop-blur-sm p-4 sm:p-6 rounded-xl shadow-2xl border border-white/20"
             >
               {/* Search type tabs */}
               <div className="flex mb-4 border-b border-gray-200">
@@ -104,13 +119,13 @@ export default function Hero() {
                         ? "Search by medical specialty"
                         : "Search by city or zip code"
                     }
-                    className="pl-10 pr-4 py-3 w-full rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="pl-10 pr-4 py-3 w-full rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white"
                     onKeyPress={(e) => e.key === "Enter" && handleSearch()}
                   />
                 </div>
                 <button
                   onClick={handleSearch}
-                  className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg font-medium transition-colors shadow-md whitespace-nowrap"
+                  className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg font-medium transition-colors shadow-lg whitespace-nowrap hover:shadow-xl"
                 >
                   Search
                 </button>
@@ -124,45 +139,29 @@ export default function Hero() {
               transition={{ duration: 0.6, delay: 0.4 }}
               className="flex flex-wrap justify-center lg:justify-start gap-4 sm:gap-6"
             >
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-3 bg-white/20 backdrop-blur-sm rounded-lg px-4 py-3">
                 <div className="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center">
                   <FaUserMd className="text-blue-600" />
                 </div>
                 <div>
-                  <p className="font-bold text-gray-800">200+</p>
-                  <p className="text-xs sm:text-sm text-gray-600">
+                  <p className="font-bold text-white text-lg">100+</p>
+                  <p className="text-xs sm:text-sm text-blue-100">
                     Verified Doctors
                   </p>
                 </div>
               </div>
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-3 bg-white/20 backdrop-blur-sm rounded-lg px-4 py-3">
                 <div className="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center">
                   <FaStethoscope className="text-blue-600" />
                 </div>
                 <div>
-                  <p className="font-bold text-gray-800">50+</p>
-                  <p className="text-xs sm:text-sm text-gray-600">
+                  <p className="font-bold text-white text-lg">20+</p>
+                  <p className="text-xs sm:text-sm text-blue-100">
                     Specialties
                   </p>
                 </div>
               </div>
             </motion.div>
-          </div>
-
-          {/* Right side - Image only (hidden on mobile, shown on larger screens) */}
-          <div className="hidden lg:block lg:w-1/2 relative">
-            <div className="relative w-full h-[400px] xl:h-[500px]">
-              {/* Image container */}
-              <div className="w-full h-full overflow-hidden rounded-xl">
-                <Image
-                  src={"/img/doctor-banner2.png"}
-                  alt="Doctor with patient"
-                  fill
-                  className="object-cover"
-                  priority
-                />
-              </div>
-            </div>
           </div>
         </div>
       </div>

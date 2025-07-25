@@ -45,7 +45,6 @@ export async function POST(request: Request) {
 
   try {
     const formData = await request.formData();
-    console.log("Received form data:", formData);
 
     // 1. Validate Required Fields
     const requiredFields = [

@@ -1,7 +1,13 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
-import { FaUser, FaSignInAlt, FaBars, FaTimes } from "react-icons/fa";
+import {
+  FaUser,
+  FaSignInAlt,
+  FaBars,
+  FaTimes,
+  FaStethoscope,
+} from "react-icons/fa";
 import Image from "next/image";
 import DoctorRegistrationModal from "./DoctorRegistrationModal";
 import DoctorLoginModal from "./DoctorLoginModal";
@@ -28,23 +34,19 @@ export default function Header() {
     <>
       <header className="bg-white shadow-sm sticky top-0 z-50">
         <div className="container mx-auto px-4">
-          <div className="flex justify-between items-center">
-            {/* Logo */}
+          <div className="flex justify-between items-center py-4">
+            {/* Logo and Brand Name - Left Side */}
             <Link href="/#home" className="flex items-center space-x-3">
-              <Image
-                src="/img/doctor-logo.png"
-                alt="drbridge Logo"
-                width={100}
-                height={1}
-                priority
-              />
-              {/* <h1 className="text-xl font-semibold">DrBridge</h1> */}
+              <div className="bg-blue-600 p-2 rounded-lg">
+                <FaStethoscope className="text-white text-xl" />
+              </div>
+              <h1 className="text-xl font-semibold text-gray-800">DrBridge</h1>
             </Link>
 
-            {/* Desktop Navigation */}
-            <nav className="hidden lg:flex items-center space-x-6">
+            {/* Desktop Navigation - Middle */}
+            <nav className="hidden lg:flex items-center space-x-8">
               <Link
-                href="/#faqs"
+                href="/#faq"
                 className="text-gray-700 hover:text-blue-600 transition duration-200"
               >
                 FAQ's
@@ -61,23 +63,25 @@ export default function Header() {
               >
                 Contact Us
               </Link>
-              <div className="flex items-center space-x-3 ml-6 pl-6 border-l border-gray-200">
-                <button
-                  onClick={() => setIsModalOpen(true)}
-                  className="flex items-center text-blue-600 hover:text-blue-800 transition duration-200 px-3 py-2 rounded-lg hover:bg-blue-50"
-                >
-                  <FaUser className="mr-2 text-sm" />
-                  Register
-                </button>
-                <button
-                  onClick={() => setIsLoginModalOpen(true)}
-                  className="flex items-center bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition duration-200 shadow-sm"
-                >
-                  <FaSignInAlt className="mr-2 text-sm" />
-                  Login
-                </button>
-              </div>
             </nav>
+
+            {/* Auth Buttons - Right Side */}
+            <div className="hidden lg:flex items-center space-x-3">
+              <button
+                onClick={() => setIsModalOpen(true)}
+                className="flex items-center text-blue-600 hover:text-blue-800 transition duration-200 px-3 py-2 rounded-lg hover:bg-blue-50"
+              >
+                <FaUser className="mr-2 text-sm" />
+                Register
+              </button>
+              <button
+                onClick={() => setIsLoginModalOpen(true)}
+                className="flex items-center bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition duration-200 shadow-sm"
+              >
+                <FaSignInAlt className="mr-2 text-sm" />
+                Login
+              </button>
+            </div>
 
             {/* Mobile Menu Button */}
             <button
@@ -102,7 +106,7 @@ export default function Header() {
             <nav className="pt-4 pb-2 border-t border-gray-100 mt-3">
               <div className="space-y-1">
                 <Link
-                  href="/#faqs"
+                  href="/#faq"
                   onClick={closeMobileMenu}
                   className="block px-4 py-3 text-gray-700 hover:text-blue-600 hover:bg-blue-50 transition duration-200 rounded-lg"
                 >

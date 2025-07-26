@@ -222,11 +222,11 @@ export async function GET(req: Request) {
     const [specialists, generalDoctors] = await Promise.all([
       Doctor.find({ planType: "specialist" })
         .limit(8)
-        .select("id firstName lastName specialty image locations"),
+        .select("id firstName lastName specialty image locations experience"),
 
       Doctor.find({ planType: "general" })
         .limit(8)
-        .select("id firstName lastName image locations"),
+        .select("id firstName lastName image locations experience"),
     ]);
 
     return NextResponse.json({
@@ -235,12 +235,14 @@ export async function GET(req: Request) {
         name: `Dr. ${doc.firstName} ${doc.lastName}`,
         specialty: doc.specialty,
         image: doc.image,
+        experience: doc.experience,
         location: formatLocation(doc),
       })),
       generalDoctors: generalDoctors.map((doc) => ({
         id: doc.id,
         name: `Dr. ${doc.firstName} ${doc.lastName}`,
         image: doc.image,
+        experience: doc.experience,
         location: formatLocation(doc),
       })),
     });

@@ -9,7 +9,6 @@ import {
   FaTrash,
   FaMapMarkerAlt,
   FaPlus,
-  FaCalendarAlt,
   FaMinus,
   FaSpinner,
   FaInstagram,
@@ -51,20 +50,6 @@ interface Location {
   zipcode: string;
 }
 
-interface ScheduleDay {
-  day:
-    | "monday"
-    | "tuesday"
-    | "wednesday"
-    | "thursday"
-    | "friday"
-    | "saturday"
-    | "sunday";
-  startTime: string;
-  endTime: string;
-  isAvailable: boolean;
-}
-
 interface FormData {
   firstName: string;
   lastName: string;
@@ -79,7 +64,6 @@ interface FormData {
   experience: string;
   qualification: string;
   socials: Socials;
-  schedule: ScheduleDay[];
 }
 
 interface DoctorRegistrationModalProps {
@@ -103,6 +87,9 @@ export default function DoctorRegistrationModal({
     },
   ]);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [touchedFields, setTouchedFields] = useState<Record<string, boolean>>(
+    {}
+  );
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [formData, setFormData] = useState<FormData>({
@@ -119,41 +106,27 @@ export default function DoctorRegistrationModal({
     experience: "",
     qualification: "",
     socials: {},
-    schedule: [
-      {
-        day: "monday",
-        isAvailable: true,
-        startTime: "9:00AM",
-        endTime: "5:00PM",
-      },
-      {
-        day: "tuesday",
-        isAvailable: true,
-        startTime: "9:00AM",
-        endTime: "5:00PM",
-      },
-      {
-        day: "wednesday",
-        isAvailable: true,
-        startTime: "9:00AM",
-        endTime: "5:00PM",
-      },
-      {
-        day: "thursday",
-        isAvailable: true,
-        startTime: "9:00AM",
-        endTime: "5:00PM",
-      },
-      {
-        day: "friday",
-        isAvailable: true,
-        startTime: "9:00AM",
-        endTime: "5:00PM",
-      },
-      { day: "saturday", isAvailable: false, startTime: "", endTime: "" },
-      { day: "sunday", isAvailable: false, startTime: "", endTime: "" },
-    ],
   });
+
+  // Required fields for validation
+  const requiredFields = {
+    firstName: true,
+    lastName: true,
+    email: true,
+    phone: true,
+    gender: true,
+    password: true,
+    bio: true,
+    specialty: formData.planType === "specialist",
+  };
+
+  const locationRequiredFields = {
+    address: true,
+    city: true,
+    state: true,
+    country: true,
+    zipcode: true,
+  };
 
   const resetForm = () => {
     setFormData({
@@ -170,66 +143,13 @@ export default function DoctorRegistrationModal({
       experience: "",
       qualification: "",
       socials: {},
-      schedule: [
-        {
-          day: "monday",
-          isAvailable: true,
-          startTime: "9:00AM",
-          endTime: "5:00PM",
-        },
-        {
-          day: "tuesday",
-          isAvailable: true,
-          startTime: "9:00AM",
-          endTime: "5:00PM",
-        },
-        {
-          day: "wednesday",
-          isAvailable: true,
-          startTime: "9:00AM",
-          endTime: "5:00PM",
-        },
-        {
-          day: "thursday",
-          isAvailable: true,
-          startTime: "9:00AM",
-          endTime: "5:00PM",
-        },
-        {
-          day: "friday",
-          isAvailable: true,
-          startTime: "9:00AM",
-          endTime: "5:00PM",
-        },
-        { day: "saturday", isAvailable: false, startTime: "", endTime: "" },
-        { day: "sunday", isAvailable: false, startTime: "", endTime: "" },
-      ],
     });
     setLocations([
       { address: "", city: "", state: "", country: "", zipcode: "" },
     ]);
     setImagePreview(null);
     setCurrentStep(1);
-  };
-
-  const handleScheduleChange = (
-    day:
-      | "monday"
-      | "tuesday"
-      | "wednesday"
-      | "thursday"
-      | "friday"
-      | "saturday"
-      | "sunday",
-    field: keyof Omit<ScheduleDay, "day">,
-    value: any
-  ) => {
-    setFormData((prev) => ({
-      ...prev,
-      schedule: prev.schedule.map((item) =>
-        item.day === day ? { ...item, [field]: value } : item
-      ),
-    }));
+    setTouchedFields({});
   };
 
   const handleInputChange = (
@@ -237,6 +157,7 @@ export default function DoctorRegistrationModal({
   ) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
+    setTouchedFields((prev) => ({ ...prev, [name]: true }));
   };
 
   const handleLocationChange = (
@@ -247,6 +168,10 @@ export default function DoctorRegistrationModal({
     const updatedLocations = [...locations];
     updatedLocations[index][field] = value;
     setLocations(updatedLocations);
+    setTouchedFields((prev) => ({
+      ...prev,
+      [`location-${index}-${field}`]: true,
+    }));
   };
 
   const addLocation = () => {
@@ -289,7 +214,53 @@ export default function DoctorRegistrationModal({
     }
   };
 
-  const nextStep = () => setCurrentStep((prev) => prev + 1);
+  const nextStep = () => {
+    // Validate current step before proceeding
+    let isValid = true;
+
+    if (currentStep === 1) {
+      // Validate personal info
+      Object.keys(requiredFields).forEach((field) => {
+        if (
+          requiredFields[field as keyof typeof requiredFields] &&
+          !formData[field as keyof FormData]
+        ) {
+          isValid = false;
+          setTouchedFields((prev) => ({ ...prev, [field]: true }));
+        }
+      });
+    } else if (currentStep === 2) {
+      // Validate professional info
+      if (formData.planType === "specialist" && !formData.specialty) {
+        isValid = false;
+        setTouchedFields((prev) => ({ ...prev, specialty: true }));
+      }
+      if (!formData.bio) {
+        isValid = false;
+        setTouchedFields((prev) => ({ ...prev, bio: true }));
+      }
+    } else if (currentStep === 3) {
+      // Validate locations
+      for (const location of locations) {
+        for (const field of Object.keys(locationRequiredFields)) {
+          if (!location[field as keyof Location]) {
+            isValid = false;
+            setTouchedFields((prev) => ({
+              ...prev,
+              [`location-${locations.indexOf(location)}-${field}`]: true,
+            }));
+          }
+        }
+      }
+    }
+
+    if (isValid) {
+      setCurrentStep((prev) => prev + 1);
+    } else {
+      toast.error("Please fill in all required fields");
+    }
+  };
+
   const prevStep = () => setCurrentStep((prev) => prev - 1);
 
   const handleSubmit = async (e: FormEvent) => {
@@ -304,7 +275,6 @@ export default function DoctorRegistrationModal({
         if (
           key !== "image" &&
           key !== "socials" &&
-          key !== "schedule" && // Exclude schedule from this loop
           value !== null &&
           value !== ""
         ) {
@@ -327,9 +297,6 @@ export default function DoctorRegistrationModal({
       // Append locations
       formDataToSend.append("locations", JSON.stringify(locations));
 
-      // Append schedule
-      formDataToSend.append("schedule", JSON.stringify(formData.schedule));
-
       const response = await axios.post("/api/doctors", formDataToSend, {
         headers: {
           "Content-Type": "multipart/form-data",
@@ -346,6 +313,34 @@ export default function DoctorRegistrationModal({
     } finally {
       setIsSubmitting(false);
     }
+  };
+
+  const getInputClass = (fieldName: string, isRequired = true) => {
+    const baseClass =
+      "w-full px-4 py-3 border-2 rounded-xl focus:outline-none transition-all duration-200 bg-gray-50 focus:bg-white";
+    const errorClass =
+      "border-red-500 focus:border-red-500 focus:ring-2 focus:ring-red-500/20";
+    const validClass =
+      "border-gray-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20";
+
+    if (!isRequired) return `${baseClass} ${validClass}`;
+
+    const isTouched = touchedFields[fieldName];
+    const isEmpty = fieldName.includes("location")
+      ? locations[parseInt(fieldName.split("-")[1])][
+          fieldName.split("-")[2] as keyof Location
+        ] === ""
+      : formData[fieldName as keyof FormData] === "";
+
+    if (isTouched && isEmpty) {
+      return `${baseClass} ${errorClass}`;
+    }
+    return `${baseClass} ${validClass}`;
+  };
+
+  const renderRequiredStar = (isRequired = true) => {
+    if (!isRequired) return null;
+    return <span className="text-red-500">*</span>;
   };
 
   if (!isOpen) return null;
@@ -372,14 +367,13 @@ export default function DoctorRegistrationModal({
           </button>
         </div>
 
-        {/* Progress Steps */}
+        {/* Progress Steps - Reduced to 4 steps since we removed schedule */}
         <div className="flex border-b bg-gray-50">
           {[
             { step: 1, title: "Personal" },
             { step: 2, title: "Professional" },
-            { step: 3, title: "Schedule" },
-            { step: 4, title: "Locations" },
-            { step: 5, title: "Review" },
+            { step: 3, title: "Locations" },
+            { step: 4, title: "Review" },
           ].map((item) => (
             <div
               key={item.step}
@@ -422,78 +416,112 @@ export default function DoctorRegistrationModal({
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
                   <label className="block text-sm font-semibold text-gray-700 mb-2">
-                    First Name
+                    First Name {renderRequiredStar()}
                   </label>
                   <input
                     type="text"
                     name="firstName"
                     value={formData.firstName}
                     onChange={handleInputChange}
-                    className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all duration-200 bg-gray-50 focus:bg-white"
+                    onBlur={() =>
+                      setTouchedFields((prev) => ({ ...prev, firstName: true }))
+                    }
+                    className={getInputClass("firstName")}
                     placeholder="Enter your first name"
                     required
                     disabled={isSubmitting}
                   />
+                  {touchedFields.firstName && !formData.firstName && (
+                    <p className="mt-1 text-sm text-red-600">
+                      First name is required
+                    </p>
+                  )}
                 </div>
 
                 <div>
                   <label className="block text-sm font-semibold text-gray-700 mb-2">
-                    Last Name
+                    Last Name {renderRequiredStar()}
                   </label>
                   <input
                     type="text"
                     name="lastName"
                     value={formData.lastName}
                     onChange={handleInputChange}
-                    className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all duration-200 bg-gray-50 focus:bg-white"
+                    onBlur={() =>
+                      setTouchedFields((prev) => ({ ...prev, lastName: true }))
+                    }
+                    className={getInputClass("lastName")}
                     placeholder="Enter your last name"
                     required
                     disabled={isSubmitting}
                   />
+                  {touchedFields.lastName && !formData.lastName && (
+                    <p className="mt-1 text-sm text-red-600">
+                      Last name is required
+                    </p>
+                  )}
                 </div>
 
                 <div>
                   <label className="block text-sm font-semibold text-gray-700 mb-2">
-                    Clinic Email Address
+                    Clinic Email Address {renderRequiredStar()}
                   </label>
                   <input
                     type="email"
                     name="email"
                     value={formData.email}
                     onChange={handleInputChange}
-                    className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all duration-200 bg-gray-50 focus:bg-white"
+                    onBlur={() =>
+                      setTouchedFields((prev) => ({ ...prev, email: true }))
+                    }
+                    className={getInputClass("email")}
                     placeholder="Enter clinic email"
                     required
                     disabled={isSubmitting}
                   />
+                  {touchedFields.email && !formData.email && (
+                    <p className="mt-1 text-sm text-red-600">
+                      Email is required
+                    </p>
+                  )}
                 </div>
 
                 <div>
                   <label className="block text-sm font-semibold text-gray-700 mb-2">
-                    Clinic Phone Number
+                    Clinic Phone Number {renderRequiredStar()}
                   </label>
                   <input
                     type="tel"
                     name="phone"
                     value={formData.phone}
                     onChange={handleInputChange}
-                    className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all duration-200 bg-gray-50 focus:bg-white"
+                    onBlur={() =>
+                      setTouchedFields((prev) => ({ ...prev, phone: true }))
+                    }
+                    className={getInputClass("phone")}
                     placeholder="Enter clinic phone number"
                     required
                     disabled={isSubmitting}
                   />
+                  {touchedFields.phone && !formData.phone && (
+                    <p className="mt-1 text-sm text-red-600">
+                      Phone number is required
+                    </p>
+                  )}
                 </div>
 
-                {/* Gender and Password side by side */}
                 <div>
                   <label className="block text-sm font-semibold text-gray-700 mb-2">
-                    Gender
+                    Gender {renderRequiredStar()}
                   </label>
                   <select
                     name="gender"
                     value={formData.gender}
                     onChange={handleInputChange}
-                    className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all duration-200 bg-gray-50 focus:bg-white"
+                    onBlur={() =>
+                      setTouchedFields((prev) => ({ ...prev, gender: true }))
+                    }
+                    className={getInputClass("gender")}
                     required
                     disabled={isSubmitting}
                   >
@@ -502,22 +530,35 @@ export default function DoctorRegistrationModal({
                     <option value="female">Female</option>
                     <option value="other">Other</option>
                   </select>
+                  {touchedFields.gender && !formData.gender && (
+                    <p className="mt-1 text-sm text-red-600">
+                      Gender is required
+                    </p>
+                  )}
                 </div>
 
                 <div>
                   <label className="block text-sm font-semibold text-gray-700 mb-2">
-                    Password
+                    Password {renderRequiredStar()}
                   </label>
                   <input
                     type="password"
                     name="password"
                     value={formData.password}
                     onChange={handleInputChange}
-                    className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all duration-200 bg-gray-50 focus:bg-white"
+                    onBlur={() =>
+                      setTouchedFields((prev) => ({ ...prev, password: true }))
+                    }
+                    className={getInputClass("password")}
                     placeholder="Create a password"
                     required
                     disabled={isSubmitting}
                   />
+                  {touchedFields.password && !formData.password && (
+                    <p className="mt-1 text-sm text-red-600">
+                      Password is required
+                    </p>
+                  )}
                 </div>
               </div>
             </div>
@@ -534,7 +575,7 @@ export default function DoctorRegistrationModal({
 
               <div className="bg-blue-50 p-6 rounded-xl">
                 <label className="block text-sm font-semibold text-gray-700 mb-3">
-                  I am a:
+                  I am a: {renderRequiredStar()}
                 </label>
                 <div className="flex flex-col sm:flex-row gap-4">
                   <label className="flex items-center bg-white p-4 rounded-lg border-2 border-gray-200 hover:border-blue-300 cursor-pointer transition-all duration-200">
@@ -567,14 +608,20 @@ export default function DoctorRegistrationModal({
               {formData.planType === "specialist" && (
                 <div>
                   <label className="block text-sm font-semibold text-gray-700 mb-2">
-                    Specialty
+                    Specialty {renderRequiredStar()}
                   </label>
                   <select
                     name="specialty"
                     value={formData.specialty}
                     onChange={handleInputChange}
-                    className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all duration-200 bg-gray-50 focus:bg-white"
-                    required
+                    onBlur={() =>
+                      setTouchedFields((prev) => ({ ...prev, specialty: true }))
+                    }
+                    className={getInputClass(
+                      "specialty",
+                      formData.planType === "specialist"
+                    )}
+                    required={formData.planType === "specialist"}
                     disabled={isSubmitting}
                   >
                     <option value="">Select Specialty</option>
@@ -584,6 +631,13 @@ export default function DoctorRegistrationModal({
                       </option>
                     ))}
                   </select>
+                  {touchedFields.specialty &&
+                    !formData.specialty &&
+                    formData.planType === "specialist" && (
+                      <p className="mt-1 text-sm text-red-600">
+                        Specialty is required
+                      </p>
+                    )}
                 </div>
               )}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -597,7 +651,7 @@ export default function DoctorRegistrationModal({
                     value={formData.experience}
                     onChange={handleInputChange}
                     min="0"
-                    className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all duration-200 bg-gray-50 focus:bg-white"
+                    className={getInputClass("experience", false)}
                     placeholder="Enter years of experience"
                     disabled={isSubmitting}
                   />
@@ -612,7 +666,7 @@ export default function DoctorRegistrationModal({
                     name="qualification"
                     value={formData.qualification}
                     onChange={handleInputChange}
-                    className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all duration-200 bg-gray-50 focus:bg-white"
+                    className={getInputClass("qualification", false)}
                     placeholder="e.g., MD, MBBS, etc."
                     disabled={isSubmitting}
                   />
@@ -645,7 +699,7 @@ export default function DoctorRegistrationModal({
                             },
                           })
                         }
-                        className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all duration-200 bg-white"
+                        className={getInputClass(`socials.${platform}`, false)}
                         placeholder={`Your ${platform} username`}
                         disabled={isSubmitting}
                       />
@@ -655,18 +709,26 @@ export default function DoctorRegistrationModal({
               </div>
               <div>
                 <label className="block text-sm font-semibold text-gray-700 mb-2">
-                  Biography
+                  Biography {renderRequiredStar()}
                 </label>
                 <textarea
                   name="bio"
                   value={formData.bio}
                   onChange={handleInputChange}
+                  onBlur={() =>
+                    setTouchedFields((prev) => ({ ...prev, bio: true }))
+                  }
                   rows={4}
-                  className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all duration-200 bg-gray-50 focus:bg-white resize-none"
+                  className={getInputClass("bio")}
                   placeholder="Tell us about your medical background and experience..."
                   required
                   disabled={isSubmitting}
                 />
+                {touchedFields.bio && !formData.bio && (
+                  <p className="mt-1 text-sm text-red-600">
+                    Biography is required
+                  </p>
+                )}
               </div>
 
               <div>
@@ -721,109 +783,6 @@ export default function DoctorRegistrationModal({
           {currentStep === 3 && (
             <div className="space-y-6">
               <div className="text-center mb-6">
-                <h4 className="text-2xl font-bold text-gray-800 mb-2 flex items-center justify-center">
-                  <FaCalendarAlt className="mr-2 text-blue-600" />
-                  Weekly Schedule
-                </h4>
-                <p className="text-gray-600">Set your weekly availability</p>
-              </div>
-
-              <div className="space-y-4">
-                {formData.schedule.map((scheduleItem) => (
-                  <div
-                    key={scheduleItem.day}
-                    className="bg-gray-50 p-4 rounded-xl"
-                  >
-                    <div className="flex items-center justify-between mb-3">
-                      <label className="flex items-center">
-                        <input
-                          type="checkbox"
-                          checked={scheduleItem.isAvailable}
-                          onChange={(e) =>
-                            handleScheduleChange(
-                              scheduleItem.day,
-                              "isAvailable",
-                              e.target.checked
-                            )
-                          }
-                          className="h-4 w-4 text-blue-600 rounded border-gray-300 focus:ring-blue-500"
-                        />
-                        <span className="ml-2 font-medium text-gray-700 capitalize">
-                          {scheduleItem.day}
-                        </span>
-                      </label>
-                    </div>
-
-                    {scheduleItem.isAvailable && (
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <div>
-                          <label className="block text-sm font-semibold text-gray-700 mb-2">
-                            Opening Time
-                          </label>
-                          <select
-                            value={scheduleItem.startTime}
-                            onChange={(e) =>
-                              handleScheduleChange(
-                                scheduleItem.day,
-                                "startTime",
-                                e.target.value
-                              )
-                            }
-                            className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all duration-200 bg-gray-50 focus:bg-white"
-                            disabled={isSubmitting}
-                          >
-                            <option value="">Select time</option>
-                            {Array.from({ length: 24 }).map((_, i) => {
-                              const hour = i % 12 || 12;
-                              const ampm = i < 12 ? "AM" : "PM";
-                              return (
-                                <option key={i} value={`${hour}:00${ampm}`}>
-                                  {`${hour}:00 ${ampm}`}
-                                </option>
-                              );
-                            })}
-                          </select>
-                        </div>
-
-                        <div>
-                          <label className="block text-sm font-semibold text-gray-700 mb-2">
-                            Closing Time
-                          </label>
-                          <select
-                            value={scheduleItem.endTime}
-                            onChange={(e) =>
-                              handleScheduleChange(
-                                scheduleItem.day,
-                                "endTime",
-                                e.target.value
-                              )
-                            }
-                            className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all duration-200 bg-gray-50 focus:bg-white"
-                            disabled={isSubmitting}
-                          >
-                            <option value="">Select time</option>
-                            {Array.from({ length: 24 }).map((_, i) => {
-                              const hour = i % 12 || 12;
-                              const ampm = i < 12 ? "AM" : "PM";
-                              return (
-                                <option key={i} value={`${hour}:00${ampm}`}>
-                                  {`${hour}:00 ${ampm}`}
-                                </option>
-                              );
-                            })}
-                          </select>
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {currentStep === 4 && (
-            <div className="space-y-6">
-              <div className="text-center mb-6">
                 <h4 className="text-2xl font-bold text-gray-800 mb-2">
                   Practice Locations
                 </h4>
@@ -854,7 +813,7 @@ export default function DoctorRegistrationModal({
                   <div className="space-y-4">
                     <div>
                       <label className="block text-sm font-semibold text-gray-700 mb-2">
-                        Address
+                        Address {renderRequiredStar()}
                       </label>
                       <input
                         type="text"
@@ -862,17 +821,29 @@ export default function DoctorRegistrationModal({
                         onChange={(e) =>
                           handleLocationChange(index, "address", e.target.value)
                         }
-                        className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all duration-200 bg-white"
+                        onBlur={() =>
+                          setTouchedFields((prev) => ({
+                            ...prev,
+                            [`location-${index}-address`]: true,
+                          }))
+                        }
+                        className={getInputClass(`location-${index}-address`)}
                         placeholder="Enter street address"
                         required
                         disabled={isSubmitting}
                       />
+                      {touchedFields[`location-${index}-address`] &&
+                        !location.address && (
+                          <p className="mt-1 text-sm text-red-600">
+                            Address is required
+                          </p>
+                        )}
                     </div>
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       <div>
                         <label className="block text-sm font-semibold text-gray-700 mb-2">
-                          City
+                          City {renderRequiredStar()}
                         </label>
                         <input
                           type="text"
@@ -880,15 +851,27 @@ export default function DoctorRegistrationModal({
                           onChange={(e) =>
                             handleLocationChange(index, "city", e.target.value)
                           }
-                          className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all duration-200 bg-white"
+                          onBlur={() =>
+                            setTouchedFields((prev) => ({
+                              ...prev,
+                              [`location-${index}-city`]: true,
+                            }))
+                          }
+                          className={getInputClass(`location-${index}-city`)}
                           placeholder="Enter city"
                           required
                           disabled={isSubmitting}
                         />
+                        {touchedFields[`location-${index}-city`] &&
+                          !location.city && (
+                            <p className="mt-1 text-sm text-red-600">
+                              City is required
+                            </p>
+                          )}
                       </div>
                       <div>
                         <label className="block text-sm font-semibold text-gray-700 mb-2">
-                          State
+                          State {renderRequiredStar()}
                         </label>
                         <input
                           type="text"
@@ -896,18 +879,30 @@ export default function DoctorRegistrationModal({
                           onChange={(e) =>
                             handleLocationChange(index, "state", e.target.value)
                           }
-                          className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all duration-200 bg-white"
+                          onBlur={() =>
+                            setTouchedFields((prev) => ({
+                              ...prev,
+                              [`location-${index}-state`]: true,
+                            }))
+                          }
+                          className={getInputClass(`location-${index}-state`)}
                           placeholder="Enter state"
                           required
                           disabled={isSubmitting}
                         />
+                        {touchedFields[`location-${index}-state`] &&
+                          !location.state && (
+                            <p className="mt-1 text-sm text-red-600">
+                              State is required
+                            </p>
+                          )}
                       </div>
                     </div>
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       <div>
                         <label className="block text-sm font-semibold text-gray-700 mb-2">
-                          Country
+                          Country {renderRequiredStar()}
                         </label>
                         <input
                           type="text"
@@ -919,15 +914,27 @@ export default function DoctorRegistrationModal({
                               e.target.value
                             )
                           }
-                          className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all duration-200 bg-white"
+                          onBlur={() =>
+                            setTouchedFields((prev) => ({
+                              ...prev,
+                              [`location-${index}-country`]: true,
+                            }))
+                          }
+                          className={getInputClass(`location-${index}-country`)}
                           placeholder="Enter country"
                           required
                           disabled={isSubmitting}
                         />
+                        {touchedFields[`location-${index}-country`] &&
+                          !location.country && (
+                            <p className="mt-1 text-sm text-red-600">
+                              Country is required
+                            </p>
+                          )}
                       </div>
                       <div>
                         <label className="block text-sm font-semibold text-gray-700 mb-2">
-                          Zip Code
+                          Zip Code {renderRequiredStar()}
                         </label>
                         <input
                           type="text"
@@ -939,11 +946,23 @@ export default function DoctorRegistrationModal({
                               e.target.value
                             )
                           }
-                          className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all duration-200 bg-white"
+                          onBlur={() =>
+                            setTouchedFields((prev) => ({
+                              ...prev,
+                              [`location-${index}-zipcode`]: true,
+                            }))
+                          }
+                          className={getInputClass(`location-${index}-zipcode`)}
                           placeholder="Enter zip code"
                           required
                           disabled={isSubmitting}
                         />
+                        {touchedFields[`location-${index}-zipcode`] &&
+                          !location.zipcode && (
+                            <p className="mt-1 text-sm text-red-600">
+                              Zip code is required
+                            </p>
+                          )}
                       </div>
                     </div>
                   </div>
@@ -961,7 +980,7 @@ export default function DoctorRegistrationModal({
             </div>
           )}
 
-          {currentStep === 5 && (
+          {currentStep === 4 && (
             <div className="space-y-6">
               <div className="text-center mb-8">
                 <h4 className="text-3xl font-bold text-blue-600 mb-2">
@@ -1123,35 +1142,6 @@ export default function DoctorRegistrationModal({
 
               <div className="bg-gradient-to-r from-blue-50 to-white rounded-xl p-6 shadow-lg border border-blue-100">
                 <h5 className="text-xl font-semibold mb-4 text-blue-700 border-b pb-2 border-blue-200">
-                  Weekly Schedule
-                </h5>
-                <div className="space-y-3">
-                  {formData.schedule.map((scheduleItem) => (
-                    <div
-                      key={scheduleItem.day}
-                      className="bg-white p-4 rounded-lg shadow-sm"
-                    >
-                      <div className="flex items-center justify-between">
-                        <span className="font-medium text-gray-800 capitalize">
-                          {scheduleItem.day}
-                        </span>
-                        {scheduleItem.isAvailable ? (
-                          <span className="text-green-600 font-medium">
-                            {scheduleItem.startTime} - {scheduleItem.endTime}
-                          </span>
-                        ) : (
-                          <span className="text-red-500 font-medium">
-                            Not Available
-                          </span>
-                        )}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              <div className="bg-gradient-to-r from-blue-50 to-white rounded-xl p-6 shadow-lg border border-blue-100">
-                <h5 className="text-xl font-semibold mb-4 text-blue-700 border-b pb-2 border-blue-200">
                   Practice Locations
                 </h5>
                 <div className="space-y-4">
@@ -1246,7 +1236,7 @@ export default function DoctorRegistrationModal({
               <div></div>
             )}
 
-            {currentStep < 5 ? (
+            {currentStep < 4 ? (
               <button
                 type="button"
                 onClick={nextStep}

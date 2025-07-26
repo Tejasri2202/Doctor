@@ -1,7 +1,13 @@
 "use client";
 
 import Image from "next/image";
-import { FaMapMarkerAlt, FaArrowRight, FaStar, FaHeart } from "react-icons/fa";
+import {
+  FaMapMarkerAlt,
+  FaArrowRight,
+  FaStar,
+  FaHeart,
+  FaCheck,
+} from "react-icons/fa";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import axios from "axios";
@@ -10,6 +16,7 @@ interface Specialist {
   id: number;
   name: string;
   specialty: string;
+  experience: string;
   location: string;
   image: string;
 }
@@ -17,6 +24,7 @@ interface Specialist {
 interface GeneralDoctor {
   id: number;
   name: string;
+  experience: string;
   location: string;
   image: string;
 }
@@ -44,17 +52,15 @@ export default function DoctorsDisplay() {
       {/* Specialists Section */}
       <div className="py-12 px-4 sm:px-6 lg:px-8">
         <div className="max-w-7xl mx-auto">
-          {/* Modified Header with left alignment and right-aligned button */}
+          {/* Header remains the same */}
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-end mb-8 gap-4">
             <div className="space-y-2">
-              {/* Blue badge */}
               <div className="bg-orange-50 border border-orange-200 rounded-full px-4 py-2 inline-flex items-center gap-2 w-max">
                 <FaStar className="text-orange-600" />
                 <span className="text-orange-600 font-medium">
                   Top Rated Specialists
                 </span>
               </div>
-              {/* Title and subtitle */}
               <h2 className="text-3xl font-bold text-gray-900">
                 Meet Our Leading Specialists
               </h2>
@@ -63,7 +69,6 @@ export default function DoctorsDisplay() {
                 fields.
               </p>
             </div>
-            {/* View All button - outline style */}
             <Link
               href="/doctors/type/specialist"
               className="border-2 border-blue-600 text-blue-600 px-6 py-2 rounded-lg font-medium hover:bg-blue-50 transition whitespace-nowrap"
@@ -73,55 +78,72 @@ export default function DoctorsDisplay() {
           </div>
 
           {specialists.length > 0 ? (
-            <>
-              {/* Grid layout - adjust gap and columns as needed */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-                {specialists.map((specialist) => (
-                  <div
-                    key={specialist.id}
-                    className="bg-white rounded-xl shadow-sm overflow-hidden hover:shadow-md transition-all duration-300 flex flex-col border border-gray-100"
-                  >
-                    {/* Image with specialty badge */}
-                    <div className="relative h-60 w-full">
-                      <Image
-                        src={specialist.image}
-                        alt={`${specialist.name}, ${specialist.specialty}`}
-                        fill
-                        className="object-cover"
-                        sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                      />
-                      <div className="absolute bottom-4 left-4">
-                        <span className="bg-blue-600 text-white text-xs font-semibold px-2.5 py-1 rounded-full">
-                          {specialist.specialty}
-                        </span>
-                      </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+              {specialists.map((specialist) => (
+                <div
+                  key={specialist.id}
+                  className="bg-white rounded-xl shadow-sm overflow-hidden hover:shadow-md transition-all duration-300 flex flex-col border border-gray-100"
+                >
+                  {/* Image with floating badges */}
+                  <div className="relative h-60 w-full">
+                    <Image
+                      src={specialist.image}
+                      alt={`${specialist.name}, ${specialist.specialty}`}
+                      fill
+                      className="object-cover"
+                      sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                    />
+                    {/* Specialty badge top left */}
+                    <div className="absolute top-3 left-3 bg-blue-600 text-white text-xs font-semibold px-2.5 py-1 rounded-full">
+                      {specialist.specialty}
                     </div>
-
-                    {/* Content */}
-                    <div className="p-5 flex-grow space-y-2">
-                      <h3 className="text-lg font-bold text-gray-900">
-                        {specialist.name}
-                      </h3>
-                      <div className="flex items-center text-sm text-gray-600">
-                        <FaMapMarkerAlt className="mr-2 text-blue-500 text-xs" />
-                        <span>{specialist.location}</span>
-                      </div>
-                    </div>
-
-                    {/* Footer with link */}
-                    <div className="px-5 pb-5">
-                      <Link
-                        href={`/doctors/${specialist.id}`}
-                        className="inline-flex items-center text-blue-600 hover:text-blue-800 text-sm font-medium group"
-                      >
-                        View Profile
-                        <FaArrowRight className="ml-2 transition-transform group-hover:translate-x-1" />
-                      </Link>
+                    {/* Verified check top right */}
+                    <div className="absolute top-3 right-3 bg-green-500 text-white p-1.5 rounded-full">
+                      <FaCheck className="text-xs" />
                     </div>
                   </div>
-                ))}
-              </div>
-            </>
+
+                  {/* Card content */}
+                  <div className="p-4 flex-grow space-y-3">
+                    {/* Doctor name */}
+                    <h3 className="text-lg font-bold text-gray-900">
+                      {specialist.name}
+                    </h3>
+
+                    {/* Location */}
+                    <div className="flex items-center text-sm text-gray-600">
+                      <FaMapMarkerAlt className="mr-2 text-gray-800" />
+                      <span>{specialist.location}</span>
+                    </div>
+
+                    {/* Rating and welcome badge */}
+                    <div className="flex justify-between items-center">
+                      <div className="flex items-center">
+                        <FaStar className="text-yellow-400 mr-1" />
+                        <span className="text-sm font-medium text-gray-700">
+                          {/* {specialist.rating || '4.8'} */}
+                          {"4.8"}
+                        </span>
+                      </div>
+                      <span className="bg-gray-100 text-gray-600 text-xs px-2 py-1 rounded">
+                        {specialist.experience}+ years
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Full-width button */}
+                  <div className="px-4 pb-4">
+                    <Link
+                      href={`/doctors/${specialist.id}`}
+                      className="w-full bg-blue-600 hover:bg-blue-700 text-white py-2 px-4 rounded-lg font-medium flex items-center justify-center transition"
+                    >
+                      Know More
+                      {/* <FaArrowRight className="ml-2" /> */}
+                    </Link>
+                  </div>
+                </div>
+              ))}
+            </div>
           ) : (
             <div className="text-center mt-8 bg-white shadow-sm p-8 rounded-lg border border-gray-200">
               <h3 className="text-xl font-semibold text-gray-800 mb-2">
@@ -138,7 +160,7 @@ export default function DoctorsDisplay() {
       {/* General Doctors Section */}
       <div className="py-12 px-4 sm:px-6 lg:px-8 bg-white">
         <div className="max-w-7xl mx-auto">
-          {/* Consistent header style */}
+          {/* Header remains the same */}
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-end mb-8 gap-4">
             <div className="space-y-2">
               <div className="bg-green-50 border border-green-200 rounded-full px-4 py-2 inline-flex items-center gap-2 w-max">
@@ -151,7 +173,7 @@ export default function DoctorsDisplay() {
                 Trusted General Doctors
               </h2>
               <p className="text-lg text-gray-600 max-w-2xl">
-                Your first line of defense for comprehensive healtcare needs.
+                Your first line of defense for comprehensive healthcare needs.
               </p>
             </div>
             <Link
@@ -163,47 +185,70 @@ export default function DoctorsDisplay() {
           </div>
 
           {generalDoctors.length > 0 ? (
-            <>
-              {/* Grid layout - adjust columns as needed */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-                {generalDoctors.map((doctor) => (
-                  <div
-                    key={doctor.id}
-                    className="bg-white rounded-xl shadow-sm overflow-hidden hover:shadow-md transition-all duration-300 flex flex-col border border-gray-100"
-                  >
-                    <div className="relative h-60 w-full">
-                      <Image
-                        src={doctor.image}
-                        alt={doctor.name}
-                        fill
-                        className="object-cover"
-                        sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                      />
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+              {generalDoctors.map((doctor) => (
+                <div
+                  key={doctor.id}
+                  className="bg-white rounded-xl shadow-sm overflow-hidden hover:shadow-md transition-all duration-300 flex flex-col border border-gray-100"
+                >
+                  {/* Image with floating badges */}
+                  <div className="relative h-60 w-full">
+                    <Image
+                      src={doctor.image}
+                      alt={doctor.name}
+                      fill
+                      className="object-cover"
+                      sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                    />
+                    {/* General Practice badge top left */}
+                    <div className="absolute top-3 left-3 bg-green-600 text-white text-xs font-semibold px-2.5 py-1 rounded-full">
+                      General Practice
                     </div>
-
-                    <div className="p-5 flex-grow space-y-2">
-                      <h3 className="text-lg font-bold text-gray-900">
-                        {doctor.name}
-                      </h3>
-                      <div className="flex items-center text-sm text-gray-600">
-                        <FaMapMarkerAlt className="mr-2 text-blue-500 text-xs" />
-                        <span>{doctor.location}</span>
-                      </div>
-                    </div>
-
-                    <div className="px-5 pb-5">
-                      <Link
-                        href={`/doctors/${doctor.id}`}
-                        className="inline-flex items-center text-blue-600 hover:text-blue-800 text-sm font-medium group"
-                      >
-                        View Profile
-                        <FaArrowRight className="ml-2 transition-transform group-hover:translate-x-1" />
-                      </Link>
+                    {/* Verified check top right */}
+                    <div className="absolute top-3 right-3 bg-green-500 text-white p-1.5 rounded-full">
+                      <FaCheck className="text-xs" />
                     </div>
                   </div>
-                ))}
-              </div>
-            </>
+
+                  {/* Card content */}
+                  <div className="p-4 flex-grow space-y-3">
+                    {/* Doctor name */}
+                    <h3 className="text-lg font-bold text-gray-900">
+                      {doctor.name}
+                    </h3>
+
+                    {/* Location */}
+                    <div className="flex items-center text-sm text-gray-600">
+                      <FaMapMarkerAlt className="mr-2 text-gray-800" />
+                      <span>{doctor.location}</span>
+                    </div>
+
+                    {/* Rating and welcome badge */}
+                    <div className="flex justify-between items-center">
+                      <div className="flex items-center">
+                        <FaStar className="text-yellow-400 mr-1" />
+                        <span className="text-sm font-medium text-gray-700">
+                          {"4.8"}
+                        </span>
+                      </div>
+                      <span className="bg-gray-100 text-gray-600 text-xs px-2 py-1 rounded">
+                        {doctor.experience}+ years
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Full-width button */}
+                  <div className="px-4 pb-4">
+                    <Link
+                      href={`/doctors/${doctor.id}`}
+                      className="w-full bg-green-600 hover:bg-blue-700 text-white py-2 px-4 rounded-lg font-medium flex items-center justify-center transition"
+                    >
+                      Know More
+                    </Link>
+                  </div>
+                </div>
+              ))}
+            </div>
           ) : (
             <div className="text-center mt-8 bg-white shadow-sm p-8 rounded-lg border border-gray-200">
               <h3 className="text-xl font-semibold text-gray-800 mb-2">

@@ -50,49 +50,34 @@ export default function FAQ() {
       <div className="absolute top-0 left-0 w-full h-4 bg-gradient-to-b from-white to-[#ebf5ff] pointer-events-none z-0" />
 
       <div className="px-4 sm:px-6 md:px-10 max-w-screen-2xl mx-auto relative z-10">
-        <div className="flex flex-col md:flex-row gap-6">
-          {/* Image Section - reduced width with proper margins */}
-          <div className="md:w-[40%] relative ml-4 md:ml-0">
-            <div className="relative w-full max-w-2xl aspect-[4/3] min-h-[400px] md:min-h-[500px] lg:min-h-[550px]">
-              <Image
-                src="/img/faq.jpg"
-                alt="Doctor illustration"
-                fill
-                className="object-contain"
-              />
-            </div>
-          </div>
+        <div className="flex flex-col items-center text-center gap-6 max-w-3xl mx-auto">
+          <h2 className="text-3xl font-bold text-gray-900 mb-6">
+            Frequently Asked Questions
+          </h2>
 
-          {/* FAQ Section - increased width and moved closer to right edge */}
-          <div className="flex-1 ml-2 md:ml-0 mr-0 md:mr-2">
-            <h2 className="text-3xl font-bold text-gray-900 mb-6">
-              Frequently Asked Questions
-            </h2>
-
-            <div className="space-y-4">
-              {faqs.map((faq, index) => (
-                <div key={index} className="bg-white p-5 rounded-lg shadow-sm">
-                  <button
-                    onClick={() => toggleFAQ(index)}
-                    className="w-full flex justify-between items-start text-left gap-4"
-                  >
-                    <h3 className="text-lg font-semibold text-gray-800 flex-1 leading-snug">
-                      {faq.question}
-                    </h3>
-                    <FiChevronDown
-                      className={`w-5 h-5 text-gray-500 transition-transform duration-300 flex-shrink-0 mt-0.5 ${
-                        openIndex === index ? "rotate-180" : ""
-                      }`}
-                    />
-                  </button>
-                  {openIndex === index && (
-                    <p className="mt-3 text-gray-700 leading-relaxed">
-                      {faq.answer}
-                    </p>
-                  )}
-                </div>
-              ))}
-            </div>
+          <div className="space-y-4 w-full">
+            {faqs.map((faq, index) => (
+              <div key={index} className="bg-white p-5 rounded-lg shadow-sm">
+                <button
+                  onClick={() => toggleFAQ(index)}
+                  className="w-full flex justify-between items-start text-left gap-4"
+                >
+                  <h3 className="text-lg font-semibold text-gray-800 flex-1 leading-snug">
+                    {faq.question}
+                  </h3>
+                  <FiChevronDown
+                    className={`w-5 h-5 text-gray-500 transition-transform duration-300 flex-shrink-0 mt-0.5 ${
+                      openIndex === index ? "rotate-180" : ""
+                    }`}
+                  />
+                </button>
+                {openIndex === index && (
+                  <p className="mt-3 text-gray-700 leading-relaxed">
+                    {faq.answer}
+                  </p>
+                )}
+              </div>
+            ))}
           </div>
         </div>
       </div>

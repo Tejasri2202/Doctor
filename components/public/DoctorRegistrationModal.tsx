@@ -217,42 +217,54 @@ export default function DoctorRegistrationModal({
   const nextStep = () => {
     // Validate current step before proceeding
     let isValid = true;
+    const newTouchedFields = { ...touchedFields };
 
     if (currentStep === 1) {
       // Validate personal info
-      Object.keys(requiredFields).forEach((field) => {
-        if (
-          requiredFields[field as keyof typeof requiredFields] &&
-          !formData[field as keyof FormData]
-        ) {
+      const personalFields = [
+        "firstName",
+        "lastName",
+        "email",
+        "phone",
+        "gender",
+        "password",
+      ];
+      personalFields.forEach((field) => {
+        if (!formData[field as keyof FormData]) {
           isValid = false;
-          setTouchedFields((prev) => ({ ...prev, [field]: true }));
+          newTouchedFields[field] = true;
         }
       });
     } else if (currentStep === 2) {
       // Validate professional info
       if (formData.planType === "specialist" && !formData.specialty) {
         isValid = false;
-        setTouchedFields((prev) => ({ ...prev, specialty: true }));
+        newTouchedFields["specialty"] = true;
       }
       if (!formData.bio) {
         isValid = false;
-        setTouchedFields((prev) => ({ ...prev, bio: true }));
+        newTouchedFields["bio"] = true;
       }
     } else if (currentStep === 3) {
       // Validate locations
-      for (const location of locations) {
-        for (const field of Object.keys(locationRequiredFields)) {
-          if (!location[field as keyof Location]) {
+      for (let i = 0; i < locations.length; i++) {
+        const locationFields = [
+          "address",
+          "city",
+          "state",
+          "country",
+          "zipcode",
+        ];
+        locationFields.forEach((field) => {
+          if (!locations[i][field as keyof Location]) {
             isValid = false;
-            setTouchedFields((prev) => ({
-              ...prev,
-              [`location-${locations.indexOf(location)}-${field}`]: true,
-            }));
+            newTouchedFields[`location-${i}-${field}`] = true;
           }
-        }
+        });
       }
     }
+
+    setTouchedFields(newTouchedFields);
 
     if (isValid) {
       setCurrentStep((prev) => prev + 1);

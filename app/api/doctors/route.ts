@@ -12,10 +12,10 @@ const uploadImage = async (
 ): Promise<string> => {
   try {
     // Validate file type
-    const validExtensions = [".jpg", ".jpeg", ".png"];
+    const validExtensions = [".jpg", ".jpeg", ".png", ".avif"];
     const ext = path.extname(file.name).toLowerCase();
     if (!validExtensions.includes(ext)) {
-      throw new Error("Only image files are allowed (jpg, jpeg, png, webp)");
+      throw new Error("Only image files are allowed (jpg, jpeg, png, avif)");
     }
 
     const bytes = await file.arrayBuffer();

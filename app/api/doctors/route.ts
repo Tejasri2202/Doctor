@@ -34,7 +34,7 @@ const uploadImage = async (
     // const filePath = path.join(uploadDir, filename);
     // await writeFile(filePath, buffer);
     //return `/uploads/doctors/${filename}`;
-    const imageUrl = await uploadToImageKit(buffer, filename);
+    const imageUrl = await uploadToImageKit(buffer, filename, "doctors");
     return imageUrl;
   } catch (error) {
     console.error("Error uploading image:", error);

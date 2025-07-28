@@ -9,7 +9,7 @@ const imagekit = new ImageKit({
 export const uploadToImageKit = async (
   fileBuffer: Buffer,
   fileName: string,
-  folder = "doctors"
+  folder: string
 ): Promise<string> => {
   try {
     const response = await imagekit.upload({

@@ -1,36 +1,43 @@
-import { NextResponse } from 'next/server';
-import dbConnect from '@lib/dbConnect';
-import Doctor from '@models/DoctorSchema';
-import path from 'path';
-import fs from 'fs/promises';
+import { NextResponse } from "next/server";
+import dbConnect from "@lib/dbConnect";
+import Doctor from "@models/DoctorSchema";
+import path from "path";
+import fs from "fs/promises";
+import { uploadToImageKit } from "@lib/imagekit";
 
 // Format date as MM/DD/YYYY
 const formatDate = (date: Date) => {
-  return new Intl.DateTimeFormat('en-US').format(new Date(date));
+  return new Intl.DateTimeFormat("en-US").format(new Date(date));
 };
 
 // POST: Add gallery item
 function getExtension(filename: string) {
-  return filename.substring(filename.lastIndexOf('.'));
+  return filename.substring(filename.lastIndexOf("."));
 }
 
 function formatTimestamp() {
   const now = new Date();
-  return now.toISOString().replace(/[-:T.Z]/g, '').slice(0, 14);
+  return now
+    .toISOString()
+    .replace(/[-:T.Z]/g, "")
+    .slice(0, 14);
 }
 
 export async function POST(req: Request) {
   await dbConnect();
 
   const formData = await req.formData();
-  const doctorId = formData.get('doctorId') as string;
-  const title = formData.get('title') as string;
-  const subtitle = formData.get('subtitle') as string;
-  const file = formData.get('image') as File;
+  const doctorId = formData.get("doctorId") as string;
+  const title = formData.get("title") as string;
+  const subtitle = formData.get("subtitle") as string;
+  const file = formData.get("image") as File;
 
   if (!doctorId || !title || !subtitle || !file) {
     return NextResponse.json(
-      { success: false, message: 'All fields (doctorId, title, subtitle, image) are required' },
+      {
+        success: false,
+        message: "All fields (doctorId, title, subtitle, image) are required",
+      },
       { status: 400 }
     );
   }
@@ -38,18 +45,21 @@ export async function POST(req: Request) {
   try {
     const buffer = Buffer.from(await file.arrayBuffer());
     const extension = getExtension(file.name);
-    const shortTitle = title.replace(/\s+/g, '-').slice(0, 8);
+    const shortTitle = title.replace(/\s+/g, "-").slice(0, 8);
     const fileName = `${doctorId}_${shortTitle}_${formatTimestamp()}${extension}`;
-    const filePath = path.join(process.cwd(), 'public/uploads/gallery', fileName);
-
-    await fs.mkdir(path.dirname(filePath), { recursive: true });
-    await fs.writeFile(filePath, buffer);
-
-    const imageUrl = `/uploads/gallery/${fileName}`;
-
+    const imageUrl = await uploadToImageKit(buffer, fileName, "gallery");
+    if (!imageUrl) {
+      return NextResponse.json(
+        { success: false, message: "Image upload failed" },
+        { status: 500 }
+      );
+    }
     const doctor = await Doctor.findOne({ id: doctorId });
     if (!doctor) {
-      return NextResponse.json({ success: false, message: 'Doctor not found' }, { status: 404 });
+      return NextResponse.json(
+        { success: false, message: "Doctor not found" },
+        { status: 404 }
+      );
     }
 
     const newGalleryItem = {
@@ -64,8 +74,11 @@ export async function POST(req: Request) {
 
     return NextResponse.json({ success: true, gallery: doctor.gallery });
   } catch (error) {
-    console.error('Error uploading image:', error);
-    return NextResponse.json({ success: false, message: 'Internal server error' }, { status: 500 });
+    console.error("Error uploading image:", error);
+    return NextResponse.json(
+      { success: false, message: "Internal server error" },
+      { status: 500 }
+    );
   }
 }
 
@@ -75,19 +88,19 @@ export async function GET(req: Request) {
 
   try {
     const { searchParams } = new URL(req.url);
-    const doctorId = searchParams.get('doctorId');
+    const doctorId = searchParams.get("doctorId");
 
     if (!doctorId) {
       return NextResponse.json(
-        { success: false, message: 'doctorId is required in query params' },
+        { success: false, message: "doctorId is required in query params" },
         { status: 400 }
       );
     }
 
-    const doctor = await Doctor.findOne({ id: doctorId }).select('gallery');
+    const doctor = await Doctor.findOne({ id: doctorId }).select("gallery");
     if (!doctor) {
       return NextResponse.json(
-        { success: false, message: 'Doctor not found' },
+        { success: false, message: "Doctor not found" },
         { status: 404 }
       );
     }
@@ -99,11 +112,10 @@ export async function GET(req: Request) {
 
     return NextResponse.json({ success: true, gallery: formattedGallery });
   } catch (error) {
-    console.error('Error fetching gallery:', error);
+    console.error("Error fetching gallery:", error);
     return NextResponse.json(
-      { success: false, message: 'Internal server error' },
+      { success: false, message: "Internal server error" },
       { status: 500 }
     );
   }
 }
-

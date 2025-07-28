@@ -3,6 +3,7 @@ import { writeFile } from "fs/promises";
 import path from "path";
 import dbConnect from "@lib/dbConnect";
 import Doctor from "@models/DoctorSchema";
+import { uploadToImageKit } from "@lib/imagekit";
 
 const uploadImage = async (
   file: File,
@@ -25,15 +26,16 @@ const uploadImage = async (
     const cleanLast = lastName.toLowerCase().replace(/\s+/g, "_");
 
     const filename = `${cleanFirst}_${cleanLast}_${timestamp}${ext}`;
-    const uploadDir = path.join(process.cwd(), "public/uploads/doctors");
+    // const uploadDir = path.join(process.cwd(), "public/uploads/doctors");
 
-    // Create directory if it doesn't exist
-    //await mkdir(uploadDir, { recursive: true });
+    // // Create directory if it doesn't exist
+    // //await mkdir(uploadDir, { recursive: true });
 
-    const filePath = path.join(uploadDir, filename);
-    await writeFile(filePath, buffer);
-
-    return `/uploads/doctors/${filename}`;
+    // const filePath = path.join(uploadDir, filename);
+    // await writeFile(filePath, buffer);
+    //return `/uploads/doctors/${filename}`;
+    const imageUrl = await uploadToImageKit(buffer, filename);
+    return imageUrl;
   } catch (error) {
     console.error("Error uploading image:", error);
     throw new Error("Image upload failed");

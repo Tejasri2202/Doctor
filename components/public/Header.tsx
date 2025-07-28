@@ -7,15 +7,21 @@ import {
   FaBars,
   FaTimes,
   FaStethoscope,
+  FaChevronDown,
+  FaSignOutAlt,
 } from "react-icons/fa";
 import Image from "next/image";
 import DoctorRegistrationModal from "./DoctorRegistrationModal";
 import DoctorLoginModal from "./DoctorLoginModal";
+import { useDoctorStore } from "@stores/doctorStore";
 
 export default function Header() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [isProfileDropdownOpen, setIsProfileDropdownOpen] = useState(false);
+  const doctor = useDoctorStore((state) => state.doctor);
+  const logout = useDoctorStore((state) => state.resetDoctor);
 
   const closeMobileMenu = () => {
     setIsMobileMenuOpen(false);
@@ -30,6 +36,12 @@ export default function Header() {
     }
   };
 
+  const handleLogout = () => {
+    logout();
+    setIsProfileDropdownOpen(false);
+    closeMobileMenu();
+  };
+
   return (
     <>
       <header className="bg-white shadow-sm sticky top-0 z-50">
@@ -40,7 +52,9 @@ export default function Header() {
               <div className="bg-blue-600 p-2 rounded-lg">
                 <FaStethoscope className="text-white text-xl" />
               </div>
-              <h1 className="text-xl font-semibold text-gray-800">DrBridge</h1>
+              <h1 className="text-xl font-semibold text-gray-800">
+                Dr. Bridge
+              </h1>
             </Link>
 
             {/* Desktop Navigation - Middle */}
@@ -67,20 +81,65 @@ export default function Header() {
 
             {/* Auth Buttons - Right Side */}
             <div className="hidden lg:flex items-center space-x-3">
-              <button
-                onClick={() => setIsModalOpen(true)}
-                className="flex items-center text-blue-600 hover:text-blue-800 transition duration-200 px-3 py-2 rounded-lg hover:bg-blue-50"
-              >
-                <FaUser className="mr-2 text-sm" />
-                Register
-              </button>
-              <button
-                onClick={() => setIsLoginModalOpen(true)}
-                className="flex items-center bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition duration-200 shadow-sm"
-              >
-                <FaSignInAlt className="mr-2 text-sm" />
-                Login
-              </button>
+              {doctor ? (
+                <div className="relative">
+                  <button
+                    onClick={() =>
+                      setIsProfileDropdownOpen(!isProfileDropdownOpen)
+                    }
+                    className="flex items-center space-x-2 px-3 py-2 rounded-lg hover:bg-gray-50 transition duration-200"
+                  >
+                    <div className="w-8 h-8 rounded-full bg-blue-600 flex items-center justify-center text-white font-medium">
+                      {doctor.firstName.charAt(0)}
+                    </div>
+                    {/* <span className="text-gray-700">Dr {doctor.firstName}</span> */}
+                    <FaChevronDown
+                      className={`text-gray-500 text-xs transition-transform ${
+                        isProfileDropdownOpen ? "transform rotate-180" : ""
+                      }`}
+                    />
+                  </button>
+
+                  {isProfileDropdownOpen && (
+                    <div className="absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg py-1 z-50">
+                      {/* <span className="block px-4 py-2 hover:bg-gray-100 text-gray-700">
+                        Dr {doctor.firstName} {doctor.lastName}
+                      </span> */}
+                      <Link
+                        href="/dashboard"
+                        onClick={() => setIsProfileDropdownOpen(false)}
+                        className="block px-4 py-2 text-gray-700 hover:bg-gray-100"
+                      >
+                        View Profile
+                      </Link>
+                      <button
+                        onClick={handleLogout}
+                        className="w-full text-left px-4 py-2 text-gray-700 hover:bg-gray-100 flex items-center"
+                      >
+                        <FaSignOutAlt className="mr-2" />
+                        Logout
+                      </button>
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <>
+                  <button
+                    onClick={() => setIsModalOpen(true)}
+                    className="flex items-center text-blue-600 hover:text-blue-800 transition duration-200 px-3 py-2 rounded-lg hover:bg-blue-50"
+                  >
+                    <FaUser className="mr-2 text-sm" />
+                    Register
+                  </button>
+                  <button
+                    onClick={() => setIsLoginModalOpen(true)}
+                    className="flex items-center bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition duration-200 shadow-sm"
+                  >
+                    <FaSignInAlt className="mr-2 text-sm" />
+                    Login
+                  </button>
+                </>
+              )}
             </div>
 
             {/* Mobile Menu Button */}
@@ -130,20 +189,44 @@ export default function Header() {
 
               {/* Mobile Auth Buttons */}
               <div className="pt-4 mt-4 border-t border-gray-100 space-y-3">
-                <button
-                  onClick={() => handleModalOpen("register")}
-                  className="w-full flex items-center justify-center text-blue-600 hover:text-blue-800 hover:bg-blue-50 transition duration-200 px-4 py-3 rounded-lg border border-blue-200"
-                >
-                  <FaUser className="mr-2 text-sm" />
-                  Register
-                </button>
-                <button
-                  onClick={() => handleModalOpen("login")}
-                  className="w-full flex items-center justify-center bg-blue-600 text-white px-4 py-3 rounded-lg hover:bg-blue-700 transition duration-200 shadow-sm"
-                >
-                  <FaSignInAlt className="mr-2 text-sm" />
-                  Login
-                </button>
+                {doctor ? (
+                  <>
+                    <Link
+                      href="/dashboard"
+                      onClick={closeMobileMenu}
+                      className="w-full flex items-center justify-center text-blue-600 hover:text-blue-800 hover:bg-blue-50 transition duration-200 px-4 py-3 rounded-lg border border-blue-200"
+                    >
+                      {/* <div className="w-6 h-6 rounded-full bg-blue-600 flex items-center justify-center text-white font-medium mr-2">
+                        {doctor.firstName.charAt(0)}
+                      </div> */}
+                      My Profile
+                    </Link>
+                    <button
+                      onClick={handleLogout}
+                      className="w-full flex items-center justify-center bg-blue-600 text-white px-4 py-3 rounded-lg hover:bg-blue-700 transition duration-200 shadow-sm"
+                    >
+                      <FaSignOutAlt className="mr-2 text-sm" />
+                      Logout
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <button
+                      onClick={() => handleModalOpen("register")}
+                      className="w-full flex items-center justify-center text-blue-600 hover:text-blue-800 hover:bg-blue-50 transition duration-200 px-4 py-3 rounded-lg border border-blue-200"
+                    >
+                      <FaUser className="mr-2 text-sm" />
+                      Register
+                    </button>
+                    <button
+                      onClick={() => handleModalOpen("login")}
+                      className="w-full flex items-center justify-center bg-blue-600 text-white px-4 py-3 rounded-lg hover:bg-blue-700 transition duration-200 shadow-sm"
+                    >
+                      <FaSignInAlt className="mr-2 text-sm" />
+                      Login
+                    </button>
+                  </>
+                )}
               </div>
             </nav>
           </div>

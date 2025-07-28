@@ -655,7 +655,7 @@ export default function DoctorRegistrationModal({
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
                   <label className="block text-sm font-semibold text-gray-700 mb-2">
-                    Years of Experience
+                    Years of Experience {renderRequiredStar()}
                   </label>
                   <input
                     type="number"
@@ -671,7 +671,7 @@ export default function DoctorRegistrationModal({
 
                 <div>
                   <label className="block text-sm font-semibold text-gray-700 mb-2">
-                    Qualification
+                    Qualification {renderRequiredStar()}
                   </label>
                   <input
                     type="text"
@@ -745,7 +745,7 @@ export default function DoctorRegistrationModal({
 
               <div>
                 <label className="block text-sm font-semibold text-gray-700 mb-2">
-                  Profile Image
+                  Profile Image {renderRequiredStar()}
                 </label>
                 {imagePreview ? (
                   <div className="flex items-center space-x-6 bg-gray-50 p-4 rounded-xl">

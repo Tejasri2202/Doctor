@@ -43,9 +43,11 @@ const BlogList: React.FC<BlogListProps> = ({
   return (
     <div className="space-y-4">
       {blogs.length === 0 ? (
-        <div className="text-center py-8 text-gray-500">
-          <FaBookOpen className="mx-auto text-4xl mb-2 opacity-50" />
-          <p>No blogs found. Create your first blog post!</p>
+        <div className="flex flex-col items-center justify-center bg-gray-50 border border-dashed border-gray-200 rounded-lg py-12 px-6 text-center shadow-sm">
+          <FaBookOpen className="text-5xl text-gray-400 mb-4" />
+          <h2 className="text-lg font-semibold text-gray-700 mb-1">
+            No Blogs Available
+          </h2>
         </div>
       ) : (
         blogs.map((item: Blog, idx: number) => (
@@ -73,7 +75,7 @@ const BlogList: React.FC<BlogListProps> = ({
               </div>
             )}
 
-            {/* Title - Adjust padding based on actions visibility */}
+            {/* Title */}
             <h3
               className={`font-semibold text-gray-900 text-lg mb-2 line-clamp-2 ${
                 showActions ? "pr-20" : "pr-0"

@@ -155,13 +155,11 @@ const GalleryPage = () => {
             </div>
           ))
         ) : (
-          <div className="col-span-full flex flex-col items-center justify-center px-8">
-            <div className="bg-white max-w-md w-full text-center">
-              <div className="text-center py-8 text-gray-500">
-                <FaCamera className="mx-auto text-4xl mb-2 opacity-50" />
-                <p>No gallery found. Create your first gallery post!</p>
-              </div>
-            </div>
+          <div className="col-span-full flex flex-col items-center justify-center bg-gray-50 border border-dashed border-gray-200 rounded-lg py-12 px-6 text-center shadow-sm">
+            <FaCamera className="text-5xl text-gray-400 mb-4" />
+            <h2 className="text-lg font-semibold text-gray-700 mb-1">
+              No Gallery Available
+            </h2>
           </div>
         )}
 

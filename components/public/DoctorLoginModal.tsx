@@ -24,8 +24,48 @@ export default function DoctorLoginModal({
   const { setDoctor } = useDoctorStore();
   const router = useRouter();
   const [isLoggingIn, setIsLoggingIn] = useState(false);
+  const [touched, setTouched] = useState({
+    email: false,
+    password: false,
+  });
+
+  const [errors, setErrors] = useState({
+    email: "",
+    password: "",
+  });
+
+  const validate = () => {
+    let valid = true;
+    const newErrors = { email: "", password: "" };
+
+    if (!loginData.email) {
+      newErrors.email = "Email is required";
+      valid = false;
+    } else if (!/\S+@\S+\.\S+/.test(loginData.email)) {
+      newErrors.email = "Enter a valid email address";
+      valid = false;
+    }
+
+    if (!loginData.password) {
+      newErrors.password = "Password is required";
+      valid = false;
+    } else if (loginData.password.length < 4) {
+      newErrors.password = "Password must be at least 4 characters";
+      valid = false;
+    }
+
+    setErrors(newErrors);
+    return valid;
+  };
+
+  const handleBlur = (e: React.FocusEvent<HTMLInputElement>) => {
+    setTouched({ ...touched, [e.target.name]: true });
+    validate();
+  };
+
   const handleLoginSubmit = async (e: FormEvent) => {
     e.preventDefault();
+    if (!validate()) return;
     setIsLoggingIn(true);
 
     try {
@@ -47,12 +87,13 @@ export default function DoctorLoginModal({
 
         setTimeout(() => {
           onClose();
-          router.push("/dashboard");
+          //window.open("/dashboard", "_blank", "noopener,noreferrer");
+          //router.push("/dashboard");
         }, 300);
         return; // Move return after all success actions
       }
     } catch (error) {
-      console.error("Login failed:", error);
+      toast.error("Login failed. Please try again.");
     } finally {
       setIsLoggingIn(false);
     }
@@ -101,16 +142,22 @@ export default function DoctorLoginModal({
             {/* Email field */}
             <div className="space-y-2">
               <label className="block text-sm font-semibold text-gray-700">
-                Email Address
+                Email Address <span className="text-red-500">*</span>
               </label>
               <div className="relative">
                 <input
                   type="email"
+                  name="email"
                   value={loginData.email}
                   onChange={(e) =>
                     setLoginData({ ...loginData, email: e.target.value })
                   }
-                  className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all duration-200 bg-gray-50 focus:bg-white"
+                  onBlur={handleBlur}
+                  className={`w-full px-4 py-3 border-2 rounded-xl transition-all duration-200 bg-gray-50 focus:bg-white ${
+                    errors.email && touched.email
+                      ? "border-red-500 focus:border-red-500 focus:ring-red-400/30"
+                      : "border-gray-200 focus:border-blue-500 focus:ring-blue-500/20"
+                  }`}
                   placeholder="Enter your email"
                   required
                   disabled={isLoggingIn}
@@ -126,21 +173,30 @@ export default function DoctorLoginModal({
                   </svg>
                 </div>
               </div>
+              {errors.email && touched.email && (
+                <p className="text-sm text-red-600">{errors.email}</p>
+              )}
             </div>
 
             {/* Password field */}
             <div className="space-y-2">
               <label className="block text-sm font-semibold text-gray-700">
-                Password
+                Password <span className="text-red-500">*</span>
               </label>
               <div className="relative">
                 <input
                   type="password"
+                  name="password"
                   value={loginData.password}
                   onChange={(e) =>
                     setLoginData({ ...loginData, password: e.target.value })
                   }
-                  className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all duration-200 bg-gray-50 focus:bg-white"
+                  onBlur={handleBlur}
+                  className={`w-full px-4 py-3 border-2 rounded-xl transition-all duration-200 bg-gray-50 focus:bg-white ${
+                    errors.password && touched.password
+                      ? "border-red-500 focus:border-red-500 focus:ring-red-400/30"
+                      : "border-gray-200 focus:border-blue-500 focus:ring-blue-500/20"
+                  }`}
                   placeholder="Enter your password"
                   required
                   disabled={isLoggingIn}
@@ -159,6 +215,9 @@ export default function DoctorLoginModal({
                   </svg>
                 </div>
               </div>
+              {errors.password && touched.password && (
+                <p className="text-sm text-red-600">{errors.password}</p>
+              )}
             </div>
 
             {/* Login button */}

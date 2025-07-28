@@ -331,29 +331,41 @@ export default function DoctorProfilePage() {
             </h3>
 
             <div className="space-y-2">
-              {doctor.schedule
-                ?.filter((day) => day.startTime && day.endTime)
-                .map((daySchedule) => (
-                  <div
-                    key={daySchedule.day}
-                    className="flex justify-between items-center bg-gray-50 hover:bg-gray-100 rounded-lg p-4 transition-colors text-sm sm:text-base"
-                  >
-                    {/* Day (left) */}
-                    <div className="text-gray-800 font-medium capitalize">
-                      {daySchedule.day}
-                    </div>
+              {doctor.schedule?.some((day) => day.startTime && day.endTime) ? (
+                doctor.schedule
+                  .filter((day) => day.startTime && day.endTime)
+                  .map((daySchedule) => (
+                    <div
+                      key={daySchedule.day}
+                      className="flex justify-between items-center bg-gray-50 hover:bg-gray-100 rounded-lg p-4 transition-colors text-sm sm:text-base"
+                    >
+                      {/* Day (left) */}
+                      <div className="text-gray-800 font-medium capitalize">
+                        {daySchedule.day}
+                      </div>
 
-                    {/* Time + Location (right group) */}
-                    <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-4 text-right">
-                      <div className="text-gray-700">
-                        {daySchedule.startTime} - {daySchedule.endTime}
-                      </div>
-                      <div className="text-gray-500 italic">
-                        {daySchedule.location}
+                      {/* Time + Location (right group) */}
+                      <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-4 text-right">
+                        <div className="text-gray-700">
+                          {daySchedule.startTime} - {daySchedule.endTime}
+                        </div>
+                        <div className="text-gray-500 italic">
+                          {daySchedule.location}
+                        </div>
                       </div>
                     </div>
-                  </div>
-                ))}
+                  ))
+              ) : (
+                <div className="bg-yellow-50 text-yellow-800 border border-yellow-200 rounded-lg p-6 text-center shadow-sm">
+                  <p className="text-base font-semibold mb-1">
+                    No Weekly Schedule Assigned
+                  </p>
+                  <p className="text-sm text-yellow-700">
+                    This doctor has not added their availability yet. Please
+                    check back later.
+                  </p>
+                </div>
+              )}
             </div>
           </div>
         </div>
@@ -364,8 +376,8 @@ export default function DoctorProfilePage() {
           </div>
         )}
 
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
-          <h2 className="text-lg font-semibold flex items-center gap-2 mb-6">
+        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6 mt-4 box-shadow">
+          <h2 className="text-lg font-semibold flex items-center gap-2 mb-2">
             <FaBookOpen className="text-blue-500" />
             Medical Blog
           </h2>

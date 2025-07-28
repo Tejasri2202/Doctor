@@ -23,16 +23,14 @@ export default function ContactSection() {
                   <p className="text-gray-600">+234 901 111 1111</p>
                 </div>
               </div>
-
               {/* Email */}
               <div className="flex items-start space-x-4">
                 <FaEnvelope className="text-blue-600 text-xl mt-1" />
                 <div>
                   <h3 className="text-lg font-semibold text-gray-900">Email</h3>
-                  <p className="text-gray-600">support@medconnect.com</p>
+                  <p className="text-gray-600">support@drbridge.com</p>
                 </div>
               </div>
-
               {/* Address */}
               <div className="flex items-start space-x-4">
                 <FaMapMarkerAlt className="text-blue-600 text-xl mt-1" />

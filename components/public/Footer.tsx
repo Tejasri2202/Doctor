@@ -75,7 +75,7 @@ export default function Footer() {
                 <div>
                   <p className="text-blue-100 text-sm">123 Healthcare Blvd</p>
                   <p className="text-blue-100 text-sm">
-                    Medical District, MD 12345
+                    Medical District, NY 10001
                   </p>
                 </div>
               </div>

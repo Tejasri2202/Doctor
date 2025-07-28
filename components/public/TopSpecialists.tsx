@@ -90,6 +90,7 @@ export default function DoctorsDisplay() {
                       src={specialist.image}
                       alt={`${specialist.name}, ${specialist.specialty}`}
                       fill
+                      unoptimized={true}
                       className="object-cover"
                       sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                     />
@@ -197,6 +198,7 @@ export default function DoctorsDisplay() {
                       src={doctor.image}
                       alt={doctor.name}
                       fill
+                      unoptimized={true}
                       className="object-cover"
                       sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                     />

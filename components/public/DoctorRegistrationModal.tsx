@@ -774,7 +774,7 @@ export default function DoctorRegistrationModal({
                           Click to upload profile image
                         </p>
                         <p className="text-xs text-blue-500">
-                          JPEG, JPG, PNG, AVIF supported (Max. 5MB)
+                          Only JPEG, JPG, PNG, AVIF are supported (Max. 5MB)
                         </p>
                       </div>
                       <input

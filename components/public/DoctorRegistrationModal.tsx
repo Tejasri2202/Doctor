@@ -774,13 +774,13 @@ export default function DoctorRegistrationModal({
                           Click to upload profile image
                         </p>
                         <p className="text-xs text-blue-500">
-                          PNG, JPG (MAX. 5MB)
+                          JPEG, JPG, PNG, AVIF allowed (Max. 5MB)
                         </p>
                       </div>
                       <input
                         ref={fileInputRef}
                         type="file"
-                        accept="image/*"
+                        accept="image/jpeg,image/jpg,image/avif"
                         onChange={handleFileChange}
                         className="hidden"
                         disabled={isSubmitting}

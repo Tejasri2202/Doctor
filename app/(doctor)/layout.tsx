@@ -95,6 +95,26 @@ export default function DoctorDashboardLayout({
             <nav className="border-t border-gray-200 bg-gray-100">
               <div className="flex px-4">
                 <Link
+                  href="/dashboard/account"
+                  className={`px-4 py-3 text-sm font-medium ${
+                    pathname.startsWith("/dashboard/account")
+                      ? "bg-white text-cyan-600 border-b-2 border-cyan-500"
+                      : "text-gray-500 hover:text-gray-700 hover:bg-gray-50"
+                  }`}
+                >
+                  Account
+                </Link>
+                <Link
+                  href="/dashboard/referrals"
+                  className={`px-4 py-3 text-sm font-medium ${
+                    pathname.startsWith("/dashboard/referrals")
+                      ? "bg-white text-cyan-600 border-b-2 border-cyan-500"
+                      : "text-gray-500 hover:text-gray-700 hover:bg-gray-50"
+                  }`}
+                >
+                  Referrals
+                </Link>
+                <Link
                   href="/dashboard"
                   className={`px-4 py-3 text-sm font-medium ${
                     pathname === "/dashboard"

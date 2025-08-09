@@ -106,7 +106,7 @@ export default function Header() {
                         Dr {doctor.firstName} {doctor.lastName}
                       </span> */}
                       <Link
-                        href="/dashboard"
+                        href="/dashboard/account"
                         onClick={() => setIsProfileDropdownOpen(false)}
                         className="block px-4 py-2 text-gray-700 hover:bg-gray-100"
                       >
@@ -192,7 +192,7 @@ export default function Header() {
                 {doctor ? (
                   <>
                     <Link
-                      href="/dashboard"
+                      href="/dashboard/account"
                       onClick={closeMobileMenu}
                       className="w-full flex items-center justify-center text-blue-600 hover:text-blue-800 hover:bg-blue-50 transition duration-200 px-4 py-3 rounded-lg border border-blue-200"
                     >

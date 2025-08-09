@@ -104,7 +104,7 @@ export default function DoctorDashboardLayout({
                 >
                   Account
                 </Link>
-                <Link
+                {/* <Link
                   href="/dashboard/referrals"
                   className={`px-4 py-3 text-sm font-medium ${
                     pathname.startsWith("/dashboard/referrals")
@@ -113,7 +113,7 @@ export default function DoctorDashboardLayout({
                   }`}
                 >
                   Referrals
-                </Link>
+                </Link> */}
                 <Link
                   href="/dashboard"
                   className={`px-4 py-3 text-sm font-medium ${

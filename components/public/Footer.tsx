@@ -50,7 +50,8 @@ export default function Footer() {
                 Contact
               </Link>
               <Link
-                href="/privacy-policy"
+                href="/terms_and_conditions.docx"
+                download
                 className="block text-blue-100 hover:text-white transition-colors duration-300 text-sm hover:translate-x-1 transform transition-transform"
               >
                 Privacy Policy

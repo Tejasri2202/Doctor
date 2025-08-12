@@ -1215,18 +1215,21 @@ export default function DoctorRegistrationModal({
                     I certify that all information provided is accurate and
                     agree to the{" "}
                     <a
-                      href="#"
+                      href="/terms_and_conditions.docx"
+                      download
                       className="text-blue-600 hover:text-blue-800 underline"
                     >
                       Terms of Service
                     </a>{" "}
                     and{" "}
                     <a
-                      href="#"
+                      href="/terms_and_conditions.docx"
+                      download
                       className="text-blue-600 hover:text-blue-800 underline"
                     >
                       Privacy Policy
                     </a>
+                    .
                   </span>
                 </label>
               </div>

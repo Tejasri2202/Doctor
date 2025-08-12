@@ -104,7 +104,7 @@ export default function DoctorDashboardLayout({
                 >
                   Account
                 </Link>
-                {/* <Link
+                <Link
                   href="/dashboard/referrals"
                   className={`px-4 py-3 text-sm font-medium ${
                     pathname.startsWith("/dashboard/referrals")
@@ -113,7 +113,7 @@ export default function DoctorDashboardLayout({
                   }`}
                 >
                   Referrals
-                </Link> */}
+                </Link>
                 <Link
                   href="/dashboard"
                   className={`px-4 py-3 text-sm font-medium ${
@@ -153,6 +153,16 @@ export default function DoctorDashboardLayout({
                   }`}
                 >
                   Blog
+                </Link>
+                <Link
+                  href="/dashboard/chat"
+                  className={`px-4 py-3 text-sm font-medium ${
+                    pathname.startsWith("/dashboard/chat")
+                      ? "bg-white text-cyan-600 border-b-2 border-cyan-500"
+                      : "text-gray-500 hover:text-gray-700 hover:bg-gray-50"
+                  }`}
+                >
+                  Chat
                 </Link>
               </div>
             </nav>

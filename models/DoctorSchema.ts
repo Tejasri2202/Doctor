@@ -49,20 +49,21 @@ const DoctorSchema = new mongoose.Schema({
   },
   bio: {
     type: String,
-       required: true,
+    required: true,
   },
   qualification: {
     type: String,
-       required: true,
+    required: true,
     maxlength: 150
   },
   experience: {
     type: Number,
-       required: true,
+    required: true,
     min: 0
   },
   image: {
-    type: String,   required: true,
+    type: String,
+    required: true,
   },
   socials: {
     instagram: {
@@ -85,47 +86,46 @@ const DoctorSchema = new mongoose.Schema({
     minlength: 4,
     select: false
   },
-gallery: [{
-  imageUrl: {
-    type: String,
-    required: true,
-  },
-  title: {
-    type: String,
-    required: true,
-  },
-  subtitle: {
-    type: String,
-    required: true,
-  },
-  createdAt: {
-    type: Date,
-    default: Date.now,
-  }
-}],
-blog: [{
-  title: {
-    type: String,
-    required: true,
-  },
-  subtitle: {
-    type: String,
-    required: true,
-  },
-  readTime: {
-    type: String,
-    required: true,
-  },
-  tags: {
-    type: [String],
-    default: [],
-  },
-  createdAt: {
-    type: Date,
-    default: Date.now,
-  }
-}],
-
+  gallery: [{
+    imageUrl: {
+      type: String,
+      required: true,
+    },
+    title: {
+      type: String,
+      required: true,
+    },
+    subtitle: {
+      type: String,
+      required: true,
+    },
+    createdAt: {
+      type: Date,
+      default: Date.now,
+    }
+  }],
+  blog: [{
+    title: {
+      type: String,
+      required: true,
+    },
+    subtitle: {
+      type: String,
+      required: true,
+    },
+    readTime: {
+      type: String,
+      required: true,
+    },
+    tags: {
+      type: [String],
+      default: [],
+    },
+    createdAt: {
+      type: Date,
+      default: Date.now,
+    }
+  }],
   schedule: [{
     day: {
       type: String,
@@ -173,6 +173,41 @@ blog: [{
       type: String,
       required: true,
       maxlength: 20
+    },
+    createdAt: {
+      type: Date,
+      default: Date.now
+    }
+  }],
+  // New referrals field
+  referrals: [{
+    patientFullName: {
+      type: String,
+      required: true,
+      maxlength: 200
+    },
+    description: {
+      type: String,
+      required: true
+    },
+    images: {
+      type: [String],
+      validate: {
+        validator: function (images: string[]) {
+          return images.length <= 3; // Maximum of 3 images
+        },
+        message: 'Cannot have more than 3 images per referral'
+      }
+    },
+    referredTo: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'Doctor',
+      required: true
+    },
+    status: {
+      type: String,
+      enum: ['pending', 'accepted', 'rejected'],
+      default: 'pending'
     },
     createdAt: {
       type: Date,

@@ -26,6 +26,7 @@ import {
 
 import ImageGallerySlider from "@components/public/ImageGallerySlider";
 import BlogList from "@components/common/BlogList";
+import ReferPatientModal from "@components/common/ReferPatientModal";
 
 interface Location {
   address: string;
@@ -86,7 +87,7 @@ export default function DoctorProfilePage() {
   const params = useParams();
   const router = useRouter();
   const doctorId = params.id as string;
-
+  const [isReferModalOpen, setIsReferModalOpen] = useState(false);
   const [doctor, setDoctor] = useState<Doctor | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -222,7 +223,7 @@ export default function DoctorProfilePage() {
 
               {/* Refer Button */}
               <button
-                disabled={true}
+                onClick={() => setIsReferModalOpen(true)}
                 className="flex-1 bg-blue-600 text-white py-3 px-6 rounded-lg font-medium hover:bg-blue-700 transition duration-200 flex items-center justify-center"
               >
                 <FaCalendarAlt className="mr-2" />
@@ -385,6 +386,13 @@ export default function DoctorProfilePage() {
           <BlogList blogs={doctor.blog} />
         </div>
       </div>
+      {isReferModalOpen && (
+        <ReferPatientModal
+          isOpen={isReferModalOpen}
+          onClose={() => setIsReferModalOpen(false)}
+          senderId={doctor._id} // The current doctor's ID
+        />
+      )}
     </div>
   );
 }

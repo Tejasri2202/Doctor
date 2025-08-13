@@ -240,7 +240,7 @@ const ChatScreen: React.FC = () => {
             </div>
 
             {/* Messages Area */}
-            {/* <div className="flex-1 overflow-y-auto p-6 space-y-4 bg-gray-50">
+            <div className="flex-1 overflow-y-auto p-6 space-y-4 bg-gray-50">
               {sampleMessages.map((msg) => (
                 <div
                   key={msg.id}
@@ -266,10 +266,10 @@ const ChatScreen: React.FC = () => {
                   </div>
                 </div>
               ))}
-            </div> */}
+            </div>
 
             {/* Message Input */}
-            {/* <div className="bg-white border-t border-gray-200 px-6 py-4">
+            <div className="bg-white border-t border-gray-200 px-6 py-4">
               <div className="flex items-center space-x-4">
                 <FaPaperclip className="w-5 h-5 text-gray-600 hover:text-blue-500 cursor-pointer" />
                 <div className="flex-1 relative">
@@ -292,7 +292,7 @@ const ChatScreen: React.FC = () => {
                   <FaPaperPlane className="w-4 h-4" />
                 </button>
               </div>
-            </div> */}
+            </div>
           </>
         ) : (
           /* No Chat Selected */

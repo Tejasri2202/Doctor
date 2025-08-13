@@ -39,6 +39,7 @@ type Doctor = {
     title: string;
     subtitle: string;
   }>;
+  
 };
 
 interface DoctorStore {

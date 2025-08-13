@@ -200,8 +200,15 @@ const DoctorSchema = new mongoose.Schema({
       }
     },
     referredTo: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: 'Doctor',
+       type: String,
+      required: true
+    },
+     referredToName: {
+       type: String,
+      required: true
+    },
+     referredToSpecialty: {
+       type: String,
       required: true
     },
     status: {

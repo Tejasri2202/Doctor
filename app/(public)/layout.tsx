@@ -6,6 +6,7 @@ import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import "../globals.css";
 import ScrollToTop from "@components/public/ScrollToTop";
+import ChatWidget from "@components/common/ChatWidget";
 const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
@@ -40,6 +41,7 @@ export default function RootLayout({
         </main>
         <Footer />
         <ScrollToTop />
+        <ChatWidget />
       </body>
     </html>
   );

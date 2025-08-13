@@ -18,10 +18,10 @@ export default function DoctorLoginModal({
   onClose,
 }: DoctorLoginModalProps) {
   const [loginData, setLoginData] = useState({
-    // email: "samantha@gmail.com",
-    // password: "1234",
-    email: "",
-    password: "",
+    email: "samantha@gmail.com",
+    password: "1234",
+    // email: "",
+    //password: "",
   });
   const { setDoctor } = useDoctorStore();
   const router = useRouter();
@@ -81,6 +81,13 @@ export default function DoctorLoginModal({
 
         // Store in Zustand
         setDoctor(cleanDoctorData);
+        // console.log(cleanDoctorData.referrals);
+        // const matchingReferralsCount = cleanDoctorData.referrals.filter(
+        //   (ref: any) => ref.referredTo === cleanDoctorData.id
+        // ).length;
+
+        // console.log(matchingReferralsCount);
+        //console.log(cleanDoctorData);
         // Verify the store was updated
         // const currentDoctor = useDoctorStore.getState().doctor;
         // console.log("Store verification:", currentDoctor !== null); // should be true

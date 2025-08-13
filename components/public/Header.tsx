@@ -60,6 +60,12 @@ export default function Header() {
             {/* Desktop Navigation - Middle */}
             <nav className="hidden lg:flex items-center space-x-8">
               <Link
+                href="/#team"
+                className="text-gray-700 hover:text-blue-600 transition duration-200"
+              >
+                Doctors
+              </Link>
+              <Link
                 href="/#faq"
                 className="text-gray-700 hover:text-blue-600 transition duration-200"
               >
@@ -164,6 +170,13 @@ export default function Header() {
           >
             <nav className="pt-4 pb-2 border-t border-gray-100 mt-3">
               <div className="space-y-1">
+                <Link
+                  href="/#team"
+                  onClick={closeMobileMenu}
+                  className="block px-4 py-3 text-gray-700 hover:text-blue-600 hover:bg-blue-50 transition duration-200 rounded-lg"
+                >
+                  Doctors
+                </Link>
                 <Link
                   href="/#faq"
                   onClick={closeMobileMenu}

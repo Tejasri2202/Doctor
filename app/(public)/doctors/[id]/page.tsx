@@ -27,6 +27,8 @@ import {
 import ImageGallerySlider from "@components/public/ImageGallerySlider";
 import BlogList from "@components/common/BlogList";
 import ReferPatientModal from "@components/common/ReferPatientModal";
+import DirectReferModal from "@components/common/DirectReferModal";
+import { useDoctorStore } from "@stores/doctorStore";
 
 interface Location {
   address: string;
@@ -91,7 +93,7 @@ export default function DoctorProfilePage() {
   const [doctor, setDoctor] = useState<Doctor | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-
+  const doctorLoggedIn = useDoctorStore((state) => state.doctor);
   useEffect(() => {
     const fetchDoctor = async () => {
       try {
@@ -213,17 +215,24 @@ export default function DoctorProfilePage() {
             {/*  Button */}
             <div className="mt-6 flex gap-4">
               {/* Message Button */}
-              <button
+              {/* <button
                 disabled={true}
                 className="flex-1 bg-green-600 text-white py-3 px-6 rounded-lg font-medium hover:bg-green-700 transition duration-200 flex items-center justify-center"
               >
                 <FaEnvelope className="mr-2" />
                 Message
-              </button>
+              </button> */}
 
               {/* Refer Button */}
               <button
-                onClick={() => setIsReferModalOpen(true)}
+                onClick={() => {
+                  if (!doctorLoggedIn) {
+                    alert("Please log in to send referrals");
+                    router.push("/login"); // Optional: redirect to login
+                    return;
+                  }
+                  setIsReferModalOpen(true);
+                }}
                 className="flex-1 bg-blue-600 text-white py-3 px-6 rounded-lg font-medium hover:bg-blue-700 transition duration-200 flex items-center justify-center"
               >
                 <FaCalendarAlt className="mr-2" />
@@ -387,10 +396,16 @@ export default function DoctorProfilePage() {
         </div>
       </div>
       {isReferModalOpen && (
-        <ReferPatientModal
+        // In your calling component:
+        <DirectReferModal
           isOpen={isReferModalOpen}
           onClose={() => setIsReferModalOpen(false)}
-          senderId={doctor._id} // The current doctor's ID
+          senderId={doctorLoggedIn?.id || ""}
+          recipient={{
+            id: doctorId,
+            name: `Dr ${doctor.firstName} ${doctor.lastName}`,
+            specialty: doctor.specialty || "General Practitioner",
+          }}
         />
       )}
     </div>

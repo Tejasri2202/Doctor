@@ -25,6 +25,7 @@
        "@models/*": ["models/*"],
        "@stores/*": ["stores/*"],
       "@styles/*": ["styles/*"],
+      "@actions/*": ["actions/*"],
       "@/": ["./"]
     }
   },

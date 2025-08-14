@@ -419,8 +419,8 @@ const TermsAndConditions = () => {
               <div className="text-gray-700 space-y-1">
                 <p>Grievance Officer: [Insert Name]</p>
                 <p>Email: _________________@doctorbridge.in</p>
-                <p>Phone: +91-XXXXXXXXXX</p>
-                <p>Address: [Insert Registered Office Address]</p>
+                <p>Phone: +91 74157 98511</p>
+                <p>Address: 15/E dongre nagar ratlam 457001</p>
               </div>
             </section>
           </div>
@@ -867,8 +867,8 @@ const TermsAndConditions = () => {
               </p>
               <div className="text-gray-700 space-y-1 mb-4">
                 <p>Email: ______________@doctorbridge.co.in</p>
-                <p>Phone: +91-______________</p>
-                <p>Address: _________________________________</p>
+                <p>Phone: +91 74157 98511</p>
+                <p>Address: 15/E dongre nagar ratlam 457001</p>
               </div>
               <p className="text-gray-700">
                 We will assess the concern in good faith and take necessary

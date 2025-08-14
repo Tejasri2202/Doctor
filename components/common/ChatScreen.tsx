@@ -1,5 +1,5 @@
 "use client";
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   FiSearch,
   FiSend,
@@ -13,11 +13,8 @@ interface Contact {
   id: number;
   name: string;
   specialty: string;
-  lastMessage: string;
-  time: string;
-  avatar: string;
+  image: string;
   online: boolean;
-  unread: number;
 }
 
 interface Message {
@@ -29,103 +26,59 @@ interface Message {
 }
 
 const ChatScreen = () => {
-  const [selectedContact, setSelectedContact] = useState<number | null>(1);
+  const [selectedContact, setSelectedContact] = useState<number | null>(null);
   const [searchTerm, setSearchTerm] = useState("");
   const [message, setMessage] = useState("");
-  const [activeTab, setActiveTab] = useState<"messages" | "doctors">(
-    "messages"
-  );
+  const [activeTab, setActiveTab] = useState<"messages" | "doctors">("doctors");
+  const [contacts, setContacts] = useState<Contact[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
-  const contacts: Contact[] = [
-    {
-      id: 1,
-      name: "Dr. Sarah Johnson",
-      specialty: "Cardiology",
-      lastMessage: "The test results look normal",
-      time: "2:30 PM",
-      avatar: "https://randomuser.me/api/portraits/women/44.jpg",
-      online: true,
-      unread: 2,
-    },
-    {
-      id: 2,
-      name: "Dr. Michael Chen",
-      specialty: "Neurology",
-      lastMessage: "Let's discuss the treatment plan",
-      time: "Yesterday",
-      avatar: "https://randomuser.me/api/portraits/men/32.jpg",
-      online: false,
-      unread: 0,
-    },
-    {
-      id: 3,
-      name: "Dr. Emily Wilson",
-      specialty: "Pediatrics",
-      lastMessage: "The prescription is ready",
-      time: "Monday",
-      avatar: "https://randomuser.me/api/portraits/women/68.jpg",
-      online: true,
-      unread: 5,
-    },
-  ];
-
+  // Mock messages data - you'll want to replace this with real API calls too
   const messages: Record<number, Message[]> = {
-    1: [
-      {
-        id: 1,
-        text: "Hello Dr. Johnson, I had some questions about my test results.",
-        sender: "me",
-        time: "10:30 AM",
-        status: "read",
-      },
-      {
-        id: 2,
-        text: "Hello! Yes, I have your results here. Everything looks normal.",
-        sender: "them",
-        time: "10:32 AM",
-        status: "sent",
-      },
-      {
-        id: 3,
-        text: "That's great to hear. Should I still come in for the follow-up?",
-        sender: "me",
-        time: "10:35 AM",
-        status: "delivered",
-      },
-      {
-        id: 4,
-        text: "Yes, let's keep the appointment to discuss prevention strategies.",
-        sender: "them",
-        time: "10:38 AM",
-        status: "sent",
-      },
-    ],
-    2: [
-      {
-        id: 1,
-        text: "Dr. Chen, about the MRI results...",
-        sender: "me",
-        time: "9:15 AM",
-        status: "read",
-      },
-      {
-        id: 2,
-        text: "We should discuss them in person. Can you come tomorrow?",
-        sender: "them",
-        time: "9:20 AM",
-        status: "sent",
-      },
-    ],
-    3: [
-      {
-        id: 1,
-        text: "The medicine you prescribed worked great!",
-        sender: "me",
-        time: "3:45 PM",
-        status: "read",
-      },
-    ],
+    // This would be populated from your messages API
   };
+
+  // Fetch contacts from API
+  useEffect(() => {
+    const fetchContacts = async () => {
+      try {
+        setLoading(true);
+        const response = await fetch("/api/contacts");
+
+        if (!response.ok) {
+          throw new Error("Failed to fetch contacts");
+        }
+
+        const data = await response.json();
+
+        // Transform the data to match our Contact interface
+        const transformedContacts: Contact[] = data.map((doc: any) => ({
+          id: doc.id,
+          name: doc.name,
+          specialty: doc.specialty,
+          image: doc.image,
+          online: true, // Set all doctors as online
+        }));
+
+        setContacts(transformedContacts);
+      } catch (err) {
+        setError(err instanceof Error ? err.message : "An error occurred");
+        console.error("Error fetching contacts:", err);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchContacts();
+  }, []);
+
+  // Filter contacts based on search term
+  const filteredContacts = contacts.filter(
+    (contact) =>
+      contact.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      contact.specialty.toLowerCase().includes(searchTerm.toLowerCase())
+  );
 
   const handleSendMessage = () => {
     if (message.trim() && selectedContact) {
@@ -134,6 +87,61 @@ const ChatScreen = () => {
       setMessage("");
     }
   };
+
+  const handleContactSelect = (contactId: number) => {
+    setSelectedContact(contactId);
+    setActiveTab("messages");
+  };
+
+  // Loading state
+  if (loading) {
+    return (
+      <div className="flex flex-col h-full">
+        <div className="flex border-b">
+          <div className="flex-1 py-3 font-medium text-gray-500 text-center">
+            Messages
+          </div>
+          <div className="flex-1 py-3 font-medium text-blue-600 border-b-2 border-blue-600 text-center">
+            Doctors
+          </div>
+        </div>
+        <div className="flex-1 flex items-center justify-center">
+          <div className="text-center">
+            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto mb-2"></div>
+            <p className="text-gray-500">Loading doctors...</p>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // Error state
+  if (error) {
+    return (
+      <div className="flex flex-col h-full">
+        <div className="flex border-b">
+          <div className="flex-1 py-3 font-medium text-gray-500 text-center">
+            Messages
+          </div>
+          <div className="flex-1 py-3 font-medium text-blue-600 border-b-2 border-blue-600 text-center">
+            Doctors
+          </div>
+        </div>
+        <div className="flex-1 flex items-center justify-center">
+          <div className="text-center">
+            <p className="text-red-500 mb-2">Error loading doctors</p>
+            <p className="text-gray-500 text-sm">{error}</p>
+            <button
+              onClick={() => window.location.reload()}
+              className="mt-4 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+            >
+              Retry
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="flex flex-col h-full">
@@ -175,50 +183,53 @@ const ChatScreen = () => {
               />
             </div>
           </div>
-          <div className="divide-y">
-            {contacts.map((contact) => (
-              <div
-                key={contact.id}
-                className={`flex items-center p-3 cursor-pointer hover:bg-gray-50 ${
-                  selectedContact === contact.id ? "bg-blue-50" : ""
-                }`}
-                onClick={() => {
-                  setSelectedContact(contact.id);
-                  setActiveTab("messages");
-                }}
-              >
-                <div className="relative mr-3">
-                  <img
-                    src={contact.avatar}
-                    className="w-12 h-12 rounded-full object-cover"
-                    alt={contact.name}
-                  />
-                  {contact.online && (
-                    <div className="absolute bottom-0 right-0 w-3 h-3 bg-green-500 rounded-full border-2 border-white"></div>
-                  )}
+
+          {filteredContacts.length === 0 ? (
+            <div className="flex flex-col items-center justify-center p-6 text-center">
+              <FiMessageSquare className="text-4xl text-gray-300 mb-4" />
+              <p className="text-gray-500">
+                {searchTerm
+                  ? "No doctors found matching your search"
+                  : "No doctors available"}
+              </p>
+            </div>
+          ) : (
+            <div className="divide-y max-h-96 overflow-y-auto">
+              {filteredContacts.map((contact) => (
+                <div
+                  key={contact.id}
+                  className={`flex items-center p-3 cursor-pointer hover:bg-gray-50 ${
+                    selectedContact === contact.id ? "bg-blue-50" : ""
+                  }`}
+                  onClick={() => handleContactSelect(contact.id)}
+                >
+                  <div className="relative mr-3">
+                    <img
+                      src={contact.image || "/default-doctor-avatar.png"} // Fallback image
+                      className="w-12 h-12 rounded-full object-cover bg-gray-200"
+                      alt={contact.name}
+                      onError={(e) => {
+                        // Handle broken images
+                        const target = e.target as HTMLImageElement;
+                        target.src = "/default-doctor-avatar.png";
+                      }}
+                    />
+                    {contact.online && (
+                      <div className="absolute bottom-0 right-0 w-3 h-3 bg-green-500 rounded-full border-2 border-white"></div>
+                    )}
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <h4 className="font-medium text-gray-900 truncate">
+                      {contact.name}
+                    </h4>
+                    <p className="text-sm text-gray-500 truncate">
+                      {contact.specialty || "General Practice"}
+                    </p>
+                  </div>
                 </div>
-                <div className="flex-1 min-w-0">
-                  <h4 className="font-medium text-gray-900 truncate">
-                    {contact.name}
-                  </h4>
-                  <p className="text-sm text-gray-500 truncate">
-                    {contact.specialty}
-                  </p>
-                  <p className="text-xs text-gray-400 mt-1 truncate">
-                    {contact.lastMessage}
-                  </p>
-                </div>
-                <div className="flex flex-col items-end ml-2">
-                  <span className="text-xs text-gray-400">{contact.time}</span>
-                  {contact.unread > 0 && (
-                    <span className="bg-blue-600 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center mt-1">
-                      {contact.unread}
-                    </span>
-                  )}
-                </div>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          )}
         </div>
       ) : selectedContact ? (
         <>
@@ -227,10 +238,15 @@ const ChatScreen = () => {
             <div className="relative mr-3">
               <img
                 src={
-                  contacts.find((c) => c.id === selectedContact)?.avatar || ""
+                  contacts.find((c) => c.id === selectedContact)?.image ||
+                  "/default-doctor-avatar.png"
                 }
-                className="w-10 h-10 rounded-full object-cover"
+                className="w-10 h-10 rounded-full object-cover bg-gray-200"
                 alt="Doctor"
+                onError={(e) => {
+                  const target = e.target as HTMLImageElement;
+                  target.src = "/default-doctor-avatar.png";
+                }}
               />
               {contacts.find((c) => c.id === selectedContact)?.online && (
                 <div className="absolute bottom-0 right-0 w-2.5 h-2.5 bg-green-500 rounded-full border-2 border-white"></div>
@@ -250,40 +266,53 @@ const ChatScreen = () => {
 
           {/* Messages */}
           <div className="flex-1 overflow-y-auto p-4 bg-gray-50">
-            <div className="space-y-3">
-              {messages[selectedContact]?.map((msg) => (
-                <div
-                  key={msg.id}
-                  className={`flex ${
-                    msg.sender === "me" ? "justify-end" : "justify-start"
-                  }`}
-                >
+            {messages[selectedContact]?.length ? (
+              <div className="space-y-3">
+                {messages[selectedContact].map((msg) => (
                   <div
-                    className={`max-w-[80%] rounded-lg px-4 py-2 ${
-                      msg.sender === "me"
-                        ? "bg-blue-600 text-white rounded-br-none"
-                        : "bg-white text-gray-800 rounded-bl-none shadow-sm"
+                    key={msg.id}
+                    className={`flex ${
+                      msg.sender === "me" ? "justify-end" : "justify-start"
                     }`}
                   >
-                    <p>{msg.text}</p>
                     <div
-                      className={`flex items-center justify-end mt-1 space-x-1 text-xs ${
-                        msg.sender === "me" ? "text-blue-200" : "text-gray-400"
+                      className={`max-w-[80%] rounded-lg px-4 py-2 ${
+                        msg.sender === "me"
+                          ? "bg-blue-600 text-white rounded-br-none"
+                          : "bg-white text-gray-800 rounded-bl-none shadow-sm"
                       }`}
                     >
-                      <span>{msg.time}</span>
-                      {msg.sender === "me" && (
-                        <IoCheckmarkDone
-                          className={
-                            msg.status === "read" ? "text-blue-300" : ""
-                          }
-                        />
-                      )}
+                      <p>{msg.text}</p>
+                      <div
+                        className={`flex items-center justify-end mt-1 space-x-1 text-xs ${
+                          msg.sender === "me"
+                            ? "text-blue-200"
+                            : "text-gray-400"
+                        }`}
+                      >
+                        <span>{msg.time}</span>
+                        {msg.sender === "me" && (
+                          <IoCheckmarkDone
+                            className={
+                              msg.status === "read" ? "text-blue-300" : ""
+                            }
+                          />
+                        )}
+                      </div>
                     </div>
                   </div>
-                </div>
-              ))}
-            </div>
+                ))}
+              </div>
+            ) : (
+              <div className="flex flex-col items-center justify-center h-full text-center">
+                <FiMessageSquare className="text-4xl text-gray-300 mb-4" />
+                <p className="text-gray-500 mb-2">Start a conversation</p>
+                <p className="text-sm text-gray-400">
+                  Send a message to{" "}
+                  {contacts.find((c) => c.id === selectedContact)?.name}
+                </p>
+              </div>
+            )}
           </div>
 
           {/* Message Input */}

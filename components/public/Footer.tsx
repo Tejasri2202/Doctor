@@ -65,7 +65,7 @@ export default function Footer() {
             </h4>
             <div className="space-y-4">
               <div className="flex items-start space-x-3">
-                <p className="text-blue-100 text-sm">+1 (555) 123-4567</p>
+                <p className="text-blue-100 text-sm">+91 74157 98511</p>
               </div>
 
               <div className="flex items-center space-x-3">
@@ -73,9 +73,8 @@ export default function Footer() {
               </div>
               <div className="flex items-center space-x-3">
                 <div>
-                  <p className="text-blue-100 text-sm">123 Healthcare Blvd</p>
                   <p className="text-blue-100 text-sm">
-                    Medical District, NY 10001
+                    15/E dongre nagar ratlam 457001
                   </p>
                 </div>
               </div>

@@ -1,5 +1,6 @@
 import dbConnect from '@lib/dbConnect';
 import Doctor from '@models/DoctorSchema';
+import { on } from 'events';
 import { NextResponse } from 'next/server';
 
 
@@ -13,7 +14,8 @@ export async function GET() {
       id: doc.id,
       name: `${doc.firstName} ${doc.lastName}`,
       specialty: doc.specialty || '',
-      image: doc.image || ''
+      image: doc.image || '',
+      online: true,
     }));
 
     return NextResponse.json(formattedDoctors);

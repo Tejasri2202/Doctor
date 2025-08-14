@@ -1,20 +1,61 @@
-import { NextResponse } from 'next/server';
-import MessageSchema from '@models/MessageSchema';
+import { NextRequest, NextResponse } from 'next/server';
+import Pusher from 'pusher';
 import dbConnect from '@lib/dbConnect';
+import MessageSchema from '@models/MessageSchema';
 
-export async function GET(req: Request) {
+const pusher = new Pusher({
+  appId: process.env.PUSHER_APP_ID!,
+  key: process.env.NEXT_PUBLIC_PUSHER_KEY!,
+  secret: process.env.PUSHER_SECRET!,
+  cluster: process.env.NEXT_PUBLIC_PUSHER_CLUSTER!,
+  useTLS: true,
+});
+
+export async function POST(req: NextRequest) {
   await dbConnect();
-  
+  const { senderId, receiverId, content } = await req.json();
+
+  try {
+    const message = new MessageSchema({
+      senderId,
+      receiverId,
+      content,
+      status: 'sent'
+    });
+    await message.save();
+
+    // Trigger Pusher event
+    const roomId = [senderId, receiverId].sort().join('-');
+    await pusher.trigger(`chat-${roomId}`, 'new-message', message);
+
+    return NextResponse.json(message);
+  } catch (error) {
+    return NextResponse.json(
+      { error: 'Failed to send message' },
+      { status: 500 }
+    );
+  }
+}
+
+export async function GET(req: NextRequest) {
+  await dbConnect();
   const { searchParams } = new URL(req.url);
-  const user1 = searchParams.get('user1');
-  const user2 = searchParams.get('user2');
+  const userId = searchParams.get('userId');
+  const doctorId = searchParams.get('doctorId');
 
-  const messages = await MessageSchema.find({
-    $or: [
-      { senderId: user1, receiverId: user2 },
-      { senderId: user2, receiverId: user1 }
-    ]
-  }).sort({ timestamp: 1 });
+  try {
+    const messages = await MessageSchema.find({
+      $or: [
+        { senderId: userId, receiverId: doctorId },
+        { senderId: doctorId, receiverId: userId }
+      ]
+    }).sort('createdAt');
 
-  return NextResponse.json(messages);
+    return NextResponse.json(messages);
+  } catch (error) {
+    return NextResponse.json(
+      { error: 'Failed to fetch messages' },
+      { status: 500 }
+    );
+  }
 }

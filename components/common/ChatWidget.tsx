@@ -43,10 +43,13 @@ const ChatWidget = () => {
         </div>
       )}
 
-      {/* Login Modal */}
       <DoctorLoginModal
         isOpen={showLoginModal}
         onClose={() => setShowLoginModal(false)}
+        // onSuccess={() => {
+        //   setShowLoginModal(false);
+        //   setIsOpen(true);
+        // }}
       />
     </div>
   );

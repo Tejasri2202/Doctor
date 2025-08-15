@@ -64,6 +64,7 @@ const DoctorSchema = new mongoose.Schema({
   image: {
     type: String,
     required: true,
+    default: '/img/doctor-default-avatar.png'
   },
   socials: {
     instagram: {

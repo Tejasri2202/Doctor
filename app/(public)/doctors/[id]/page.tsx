@@ -224,20 +224,21 @@ export default function DoctorProfilePage() {
               </button> */}
 
               {/* Refer Button */}
-              <button
-                onClick={() => {
-                  if (!doctorLoggedIn) {
-                    alert("Please log in to send referrals");
-                    router.push("/login"); // Optional: redirect to login
-                    return;
-                  }
-                  setIsReferModalOpen(true);
-                }}
-                className="flex-1 bg-blue-600 text-white py-3 px-6 rounded-lg font-medium hover:bg-blue-700 transition duration-200 flex items-center justify-center"
-              >
-                <FaCalendarAlt className="mr-2" />
-                Refer Patient
-              </button>
+              {doctor?.specialty && (
+                <button
+                  onClick={() => {
+                    if (!doctorLoggedIn) {
+                      alert("Please log in to send referrals");
+                      return;
+                    }
+                    setIsReferModalOpen(true);
+                  }}
+                  className="flex-1 bg-blue-600 text-white py-3 px-6 rounded-lg font-medium hover:bg-blue-700 transition duration-200 flex items-center justify-center"
+                >
+                  <FaCalendarAlt className="mr-2" />
+                  Refer Patient
+                </button>
+              )}
             </div>
             <p className="text-sm text-gray-500 mt-2 text-center">
               You can message this doctor or refer a patient for further

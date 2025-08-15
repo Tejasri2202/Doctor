@@ -5,8 +5,6 @@ import {
   FaTimes,
   FaChevronRight,
   FaChevronLeft,
-  FaImage,
-  FaTrash,
   FaMapMarkerAlt,
   FaPlus,
   FaMinus,
@@ -18,7 +16,6 @@ import {
 import axios from "axios";
 import { toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
-import Image from "next/image";
 
 const specialties = [
   "Cardiology",
@@ -60,7 +57,7 @@ interface FormData {
   specialty: Specialty | "";
   bio: string;
   password: string;
-  image: File | null;
+  image: string;
   experience: string;
   qualification: string;
   socials: Socials;
@@ -76,7 +73,6 @@ export default function DoctorRegistrationModal({
   onClose,
 }: DoctorRegistrationModalProps) {
   const [currentStep, setCurrentStep] = useState(1);
-  const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [locations, setLocations] = useState<Location[]>([
     {
       address: "",
@@ -90,7 +86,6 @@ export default function DoctorRegistrationModal({
   const [touchedFields, setTouchedFields] = useState<Record<string, boolean>>(
     {}
   );
-  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [formData, setFormData] = useState<FormData>({
     firstName: "",
@@ -102,7 +97,7 @@ export default function DoctorRegistrationModal({
     specialty: "",
     bio: "",
     password: "",
-    image: null,
+    image: "",
     experience: "",
     qualification: "",
     socials: {},
@@ -139,7 +134,7 @@ export default function DoctorRegistrationModal({
       planType: "general",
       specialty: "",
       bio: "",
-      image: null,
+      image: "",
       experience: "",
       qualification: "",
       socials: {},
@@ -147,7 +142,6 @@ export default function DoctorRegistrationModal({
     setLocations([
       { address: "", city: "", state: "", country: "", zipcode: "" },
     ]);
-    setImagePreview(null);
     setCurrentStep(1);
     setTouchedFields({});
   };
@@ -191,26 +185,6 @@ export default function DoctorRegistrationModal({
     if (locations.length > 1) {
       const updatedLocations = locations.filter((_, i) => i !== index);
       setLocations(updatedLocations);
-    }
-  };
-
-  const handleFileChange = (e: ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      setFormData((prev) => ({ ...prev, image: file }));
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        setImagePreview(reader.result as string);
-      };
-      reader.readAsDataURL(file);
-    }
-  };
-
-  const removeImage = () => {
-    setFormData((prev) => ({ ...prev, image: null }));
-    setImagePreview(null);
-    if (fileInputRef.current) {
-      fileInputRef.current.value = "";
     }
   };
 
@@ -282,22 +256,12 @@ export default function DoctorRegistrationModal({
     try {
       const formDataToSend = new FormData();
 
-      // Append all form data except image and socials
+      // Append all form data except socials
       Object.entries(formData).forEach(([key, value]) => {
-        if (
-          key !== "image" &&
-          key !== "socials" &&
-          value !== null &&
-          value !== ""
-        ) {
+        if (key !== "socials" && value !== null && value !== "") {
           formDataToSend.append(key, value.toString());
         }
       });
-
-      // Handle image separately (append the actual File object)
-      if (formData.image instanceof File) {
-        formDataToSend.append("image", formData.image);
-      }
 
       // Handle socials object
       Object.entries(formData.socials).forEach(([socialKey, socialValue]) => {
@@ -316,7 +280,9 @@ export default function DoctorRegistrationModal({
       });
 
       if (response.data.success) {
-        toast.success("Registration successful!");
+        toast.success(
+          "Registration successful!\nYou can now log in and update your image and other details."
+        );
         resetForm();
         setTimeout(() => onClose(), 2000);
       }
@@ -742,53 +708,6 @@ export default function DoctorRegistrationModal({
                   </p>
                 )}
               </div>
-
-              <div>
-                <label className="block text-sm font-semibold text-gray-700 mb-2">
-                  Profile Image {renderRequiredStar()}
-                </label>
-                {imagePreview ? (
-                  <div className="flex items-center space-x-6 bg-gray-50 p-4 rounded-xl">
-                    <div className="relative w-24 h-24 rounded-xl overflow-hidden border-2 border-gray-200">
-                      <img
-                        src={imagePreview}
-                        alt="Preview"
-                        className="w-full h-full object-cover"
-                      />
-                    </div>
-                    <button
-                      type="button"
-                      onClick={removeImage}
-                      className="flex items-center text-red-500 hover:text-red-700 bg-red-50 hover:bg-red-100 px-4 py-2 rounded-lg transition-colors duration-200"
-                      disabled={isSubmitting}
-                    >
-                      <FaTrash className="mr-2" /> Remove Image
-                    </button>
-                  </div>
-                ) : (
-                  <div className="flex items-center justify-center w-full">
-                    <label className="flex flex-col items-center justify-center w-full h-40 border-2 border-blue-300 border-dashed rounded-xl cursor-pointer bg-blue-50 hover:bg-blue-100 transition-colors duration-200">
-                      <div className="flex flex-col items-center justify-center pt-5 pb-6">
-                        <FaImage className="w-10 h-10 mb-3 text-blue-400" />
-                        <p className="mb-2 text-sm text-blue-600 font-medium">
-                          Click to upload profile image
-                        </p>
-                        <p className="text-xs text-blue-500">
-                          Only JPEG, JPG, PNG, AVIF are supported (Max. 5MB)
-                        </p>
-                      </div>
-                      <input
-                        ref={fileInputRef}
-                        type="file"
-                        accept="image/jpeg,image/jpg,image/avif"
-                        onChange={handleFileChange}
-                        className="hidden"
-                        disabled={isSubmitting}
-                      />
-                    </label>
-                  </div>
-                )}
-              </div>
             </div>
           )}
 
@@ -1133,22 +1052,6 @@ export default function DoctorRegistrationModal({
                       {formData.bio || "No biography provided"}
                     </p>
                   </div>
-
-                  {/* Profile Image */}
-                  {imagePreview && (
-                    <div className="md:col-span-2 bg-white p-4 rounded-lg shadow-sm">
-                      <p className="text-sm text-gray-500">Profile Image</p>
-                      <div className="flex justify-center mt-2">
-                        <div className="w-32 h-32 rounded-lg overflow-hidden border border-gray-200">
-                          <img
-                            src={imagePreview}
-                            alt="Preview"
-                            className="w-full h-full object-cover"
-                          />
-                        </div>
-                      </div>
-                    </div>
-                  )}
                 </div>
               </div>
 

@@ -122,15 +122,15 @@ export async function POST(request: Request) {
     };
 
     // 6. Handle Image Upload (only after all validations pass)
-    const imageFile = formData.get("image") as File | null;
-    // console.log("Image file:", imageFile);
-    if (imageFile) {
-      doctorData.image = await uploadImage(
-        imageFile,
-        doctorData.firstName,
-        doctorData.lastName
-      );
-    }
+    // const imageFile = formData.get("image") as File | null;
+    // // console.log("Image file:", imageFile);
+    // if (imageFile) {
+    //   doctorData.image = await uploadImage(
+    //     imageFile,
+    //     doctorData.firstName,
+    //     doctorData.lastName
+    //   );
+    // }
 
     // 7. Handle Locations
     const locationsJson = formData.get("locations");

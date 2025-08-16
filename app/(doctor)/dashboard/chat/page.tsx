@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import {
   FaSearch,
   FaPaperPlane,
@@ -10,130 +10,166 @@ import {
   FaSmile,
   FaPaperclip,
 } from "react-icons/fa";
+import { IoCheckmarkDone } from "react-icons/io5";
+import { pusherClient } from "@lib/pusher";
+import { useDoctorStore } from "@stores/doctorStore";
 
 interface Contact {
-  id: number;
+  id: string;
   name: string;
-  lastMessage: string;
-  time: string;
-  avatar: string;
+  specialty: string;
+  image: string;
   online: boolean;
-  unread: number;
+  lastMessage?: string;
+  time?: string;
+  unread?: number;
 }
 
 interface Message {
-  id: number;
-  text: string;
-  sender: "me" | "them";
-  time: string;
+  id: string;
+  senderId: string;
+  receiverId: string;
+  content: string;
+  status: "sent" | "delivered" | "read";
+  createdAt: string;
+  readAt?: string;
 }
 
 const ChatScreen: React.FC = () => {
+  const doctor = useDoctorStore((state) => state.doctor);
+  const [contacts, setContacts] = useState<Contact[]>([]);
   const [selectedContact, setSelectedContact] = useState<Contact | null>(null);
+  const [messages, setMessages] = useState<Message[]>([]);
   const [searchTerm, setSearchTerm] = useState<string>("");
   const [message, setMessage] = useState<string>("");
+  const [loading, setLoading] = useState(true);
+  const messagesEndRef = useRef<HTMLDivElement>(null);
 
-  // Sample contacts data
-  const contacts: Contact[] = [
-    {
-      id: 1,
-      name: "Dr. Sarah Johnson",
-      lastMessage: "The patient's report looks good",
-      time: "2:30 PM",
-      avatar:
-        "https://images.unsplash.com/photo-1559839734-2b71ea197ec2?w=150&h=150&fit=crop&crop=face",
-      online: true,
-      unread: 2,
-    },
-    {
-      id: 2,
-      name: "Dr. Michael Chen",
-      lastMessage: "Can we schedule a consultation?",
-      time: "1:45 PM",
-      avatar:
-        "https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?w=150&h=150&fit=crop&crop=face",
-      online: false,
-      unread: 0,
-    },
-    {
-      id: 3,
-      name: "Dr. Lisa Rodriguez",
-      lastMessage: "Patient update attached",
-      time: "12:20 PM",
-      avatar:
-        "https://images.unsplash.com/photo-1594824502624-c60a0672bb7f?w=150&h=150&fit=crop&crop=face",
-      online: true,
-      unread: 1,
-    },
-    {
-      id: 4,
-      name: "Dr. James Parker",
-      lastMessage: "Thanks for the referral",
-      time: "11:30 AM",
-      avatar:
-        "https://images.unsplash.com/photo-1582750433449-648ed127bb54?w=150&h=150&fit=crop&crop=face",
-      online: false,
-      unread: 0,
-    },
-    {
-      id: 5,
-      name: "Dr. Emily Watson",
-      lastMessage: "Lab results are ready",
-      time: "10:15 AM",
-      avatar:
-        "https://images.unsplash.com/photo-1559757148-5c350d0d3c56?w=150&h=150&fit=crop&crop=face",
-      online: true,
-      unread: 3,
-    },
-  ];
+  useEffect(() => {
+    const fetchContacts = async () => {
+      try {
+        const response = await fetch("/api/contacts");
+        const data = await response.json();
+        const filteredContacts = data.filter(
+          (contact: any) => contact.id !== doctor?.id
+        );
+        setContacts(filteredContacts);
+      } catch (error) {
+        console.error("Error fetching contacts:", error);
+      } finally {
+        setLoading(false);
+      }
+    };
 
-  // Sample messages for selected contact
-  const sampleMessages: Message[] = [
-    {
-      id: 1,
-      text: "Hello! How are you doing today?",
-      sender: "them",
-      time: "10:30 AM",
-    },
-    {
-      id: 2,
-      text: "Hi there! I'm doing well, thanks for asking.",
-      sender: "me",
-      time: "10:32 AM",
-    },
-    {
-      id: 3,
-      text: "I wanted to discuss the patient case we talked about yesterday.",
-      sender: "them",
-      time: "10:35 AM",
-    },
-    {
-      id: 4,
-      text: "Of course! I have the reports ready. Should I send them over?",
-      sender: "me",
-      time: "10:37 AM",
-    },
-    {
-      id: 5,
-      text: "Yes, that would be great. Also, can we schedule a follow-up meeting?",
-      sender: "them",
-      time: "10:40 AM",
-    },
-  ];
+    if (doctor?.id) {
+      fetchContacts();
+    }
+  }, [doctor]);
 
-  const filteredContacts = contacts.filter((contact) =>
-    contact.name.toLowerCase().includes(searchTerm.toLowerCase())
-  );
+  useEffect(() => {
+    if (selectedContact && doctor?.id) {
+      fetchMessages(doctor.id, selectedContact.id);
+      setupPusherSubscription(doctor.id, selectedContact.id);
+    }
 
-  const handleSendMessage = (
+    return () => {
+      if (selectedContact && doctor?.id) {
+        const roomId = [doctor.id, selectedContact.id].sort().join("-");
+        pusherClient.unsubscribe(`chat-${roomId}`);
+      }
+    };
+  }, [selectedContact, doctor]);
+
+  const fetchMessages = async (doctorId: string, userId: string) => {
+    try {
+      const response = await fetch(
+        `/api/messages?doctorId=${doctorId}&userId=${userId}`
+      );
+      const data = await response.json();
+      setMessages(data);
+      scrollToBottom();
+    } catch (error) {
+      console.error("Error fetching messages:", error);
+    }
+  };
+
+  const setupPusherSubscription = (doctorId: string, userId: string) => {
+    const roomId = [doctorId, userId].sort().join("-");
+    const channel = pusherClient.subscribe(`chat-${roomId}`);
+
+    channel.bind("new-message", (newMessage: Message) => {
+      setMessages((prev) => [...prev, newMessage]);
+      scrollToBottom();
+
+      if (newMessage.senderId === doctorId) {
+        markAsDelivered(newMessage.id);
+      }
+    });
+  };
+
+  const scrollToBottom = () => {
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  };
+
+  const handleSendMessage = async (
     e:
       | React.MouseEvent<HTMLButtonElement>
       | React.KeyboardEvent<HTMLInputElement>
   ) => {
     e.preventDefault();
-    if (message.trim()) {
-      console.log("Sending message:", message);
-      setMessage("");
+    if (message.trim() && selectedContact && doctor?.id) {
+      try {
+        const response = await fetch("/api/messages", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            senderId: doctor.id,
+            receiverId: selectedContact.id,
+            content: message,
+          }),
+        });
+
+        if (response.ok) {
+          setMessage("");
+        }
+      } catch (error) {
+        console.error("Error sending message:", error);
+      }
+    }
+  };
+
+  const markAsDelivered = async (messageId: string) => {
+    try {
+      await fetch(`/api/messages/${messageId}`, {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          status: "delivered",
+        }),
+      });
+    } catch (error) {
+      console.error("Error marking message as delivered:", error);
+    }
+  };
+
+  const markAsRead = async (messageId: string) => {
+    try {
+      await fetch(`/api/messages/${messageId}`, {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          status: "read",
+          readAt: new Date().toISOString(),
+        }),
+      });
+    } catch (error) {
+      console.error("Error marking message as read:", error);
     }
   };
 
@@ -142,6 +178,28 @@ const ChatScreen: React.FC = () => {
       handleSendMessage(e);
     }
   };
+
+  const filteredContacts = contacts.filter((contact) =>
+    contact.name.toLowerCase().includes(searchTerm.toLowerCase())
+  );
+
+  const formatTime = (dateString: string) => {
+    return new Date(dateString).toLocaleTimeString([], {
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+  };
+
+  if (loading) {
+    return (
+      <div className="flex h-screen bg-gray-100 items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-500 mx-auto mb-4"></div>
+          <p className="text-gray-600">Loading contacts...</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="flex h-screen bg-gray-100">
@@ -175,9 +233,13 @@ const ChatScreen: React.FC = () => {
             >
               <div className="relative">
                 <img
-                  src={contact.avatar}
+                  src={contact.image || "/default-avatar.png"}
                   alt={contact.name}
                   className="w-12 h-12 rounded-full object-cover"
+                  onError={(e) => {
+                    const target = e.target as HTMLImageElement;
+                    target.src = "/default-avatar.png";
+                  }}
                 />
                 {contact.online && (
                   <div className="absolute bottom-0 right-0 w-3 h-3 bg-green-500 border-2 border-white rounded-full"></div>
@@ -192,9 +254,9 @@ const ChatScreen: React.FC = () => {
                 </div>
                 <div className="flex justify-between items-center mt-1">
                   <p className="text-sm text-gray-600 truncate">
-                    {contact.lastMessage}
+                    {contact.specialty}
                   </p>
-                  {contact.unread > 0 && (
+                  {contact.unread && contact.unread > 0 && (
                     <span className="bg-blue-500 text-white text-xs rounded-full px-2 py-1 min-w-[20px] text-center">
                       {contact.unread}
                     </span>
@@ -215,9 +277,13 @@ const ChatScreen: React.FC = () => {
               <div className="flex items-center">
                 <div className="relative">
                   <img
-                    src={selectedContact.avatar}
+                    src={selectedContact.image || "/default-avatar.png"}
                     alt={selectedContact.name}
                     className="w-10 h-10 rounded-full object-cover"
+                    onError={(e) => {
+                      const target = e.target as HTMLImageElement;
+                      target.src = "/default-avatar.png";
+                    }}
                   />
                   {selectedContact.online && (
                     <div className="absolute bottom-0 right-0 w-3 h-3 bg-green-500 border-2 border-white rounded-full"></div>
@@ -228,10 +294,15 @@ const ChatScreen: React.FC = () => {
                     {selectedContact.name}
                   </h3>
                   <p className="text-sm text-gray-500">
-                    {selectedContact.online ? "Online" : "Last seen recently"}
+                    {selectedContact.online ? (
+                      <span className="text-green-500">Online</span>
+                    ) : (
+                      "Last seen recently"
+                    )}
                   </p>
                 </div>
               </div>
+              {/* Uncomment if you want call/video features */}
               {/* <div className="flex items-center space-x-4">
                 <FaPhone className="w-5 h-5 text-gray-600 hover:text-blue-500 cursor-pointer" />
                 <FaVideo className="w-5 h-5 text-gray-600 hover:text-blue-500 cursor-pointer" />
@@ -241,53 +312,72 @@ const ChatScreen: React.FC = () => {
 
             {/* Messages Area */}
             <div className="flex-1 overflow-y-auto p-6 space-y-4 bg-gray-50">
-              {sampleMessages.map((msg) => (
+              {messages.map((msg) => (
                 <div
                   key={msg.id}
                   className={`flex ${
-                    msg.sender === "me" ? "justify-end" : "justify-start"
+                    msg.senderId === doctor?.id
+                      ? "justify-end"
+                      : "justify-start"
                   }`}
                 >
                   <div
                     className={`max-w-xs lg:max-w-md px-4 py-2 rounded-lg ${
-                      msg.sender === "me"
+                      msg.senderId === doctor?.id
                         ? "bg-blue-500 text-white"
                         : "bg-white text-gray-900 border border-gray-200"
                     }`}
                   >
-                    <p className="text-sm">{msg.text}</p>
-                    <p
-                      className={`text-xs mt-1 ${
-                        msg.sender === "me" ? "text-blue-100" : "text-gray-500"
-                      }`}
-                    >
-                      {msg.time}
-                    </p>
+                    <p className="text-sm">{msg.content}</p>
+                    <div className="flex items-center justify-between mt-1">
+                      <p
+                        className={`text-xs ${
+                          msg.senderId === doctor?.id
+                            ? "text-blue-100"
+                            : "text-gray-500"
+                        }`}
+                      >
+                        {formatTime(msg.createdAt)}
+                      </p>
+                      {msg.senderId === doctor?.id && (
+                        <IoCheckmarkDone
+                          className={`ml-2 text-xs ${
+                            msg.status === "read"
+                              ? "text-blue-200"
+                              : "text-blue-300"
+                          }`}
+                        />
+                      )}
+                    </div>
                   </div>
                 </div>
               ))}
+              <div ref={messagesEndRef} />
             </div>
 
             {/* Message Input */}
             <div className="bg-white border-t border-gray-200 px-6 py-4">
               <div className="flex items-center space-x-4">
-                <FaPaperclip className="w-5 h-5 text-gray-600 hover:text-blue-500 cursor-pointer" />
+                {/* <FaPaperclip className="w-5 h-5 text-gray-600 hover:text-blue-500 cursor-pointer" /> */}
                 <div className="flex-1 relative">
                   <input
                     type="text"
                     value={message}
                     onChange={(e) => setMessage(e.target.value)}
-                    onKeyPress={(e) =>
-                      e.key === "Enter" && handleSendMessage(e)
-                    }
+                    onKeyPress={handleKeyPress}
                     placeholder="Type a message..."
                     className="w-full px-4 py-2 pr-12 border border-gray-300 rounded-full focus:outline-none focus:border-blue-500"
                   />
-                  <FaSmile className="absolute right-4 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-600 hover:text-blue-500 cursor-pointer" />
+                  {/* <FaSmile className="absolute right-4 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-600 hover:text-blue-500 cursor-pointer" /> */}
                 </div>
                 <button
                   onClick={handleSendMessage}
-                  className="bg-blue-500 hover:bg-blue-600 text-white rounded-full p-3 transition-colors"
+                  disabled={!message.trim()}
+                  className={`rounded-full p-3 transition-colors ${
+                    message.trim()
+                      ? "bg-blue-500 hover:bg-blue-600 text-white"
+                      : "bg-gray-300 text-gray-500 cursor-not-allowed"
+                  }`}
                 >
                   <FaPaperPlane className="w-4 h-4" />
                 </button>

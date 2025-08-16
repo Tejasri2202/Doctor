@@ -3,8 +3,11 @@ import Image from "next/image";
 import { FaFacebook, FaTwitter, FaLinkedin, FaInstagram } from "react-icons/fa";
 import {
   COMPANY_ADDRESS,
+  COPYRIGHT,
   SUPPORT_EMAIL,
   SUPPORT_PHONE,
+  WEB_CORNER_NAME,
+  WEB_CORNER_URL,
 } from "@constants/common";
 
 export default function Footer() {
@@ -113,8 +116,17 @@ export default function Footer() {
         {/* Copyright Section */}
         <div className="border-t border-blue-600/30 mt-12 pt-8">
           <div className="text-center">
-            <p className="text-blue-200 text-sm flex items-center justify-center space-x-1">
-              <span>© 2025 Dr Bridge. All rights reserved.</span>
+            <p className="text-blue-200 text-sm flex flex-col sm:flex-row items-center justify-center space-x-1">
+              <span>{COPYRIGHT}</span>
+              <span className="hidden sm:inline">|</span>
+              <a
+                href={WEB_CORNER_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-blue-400 hover:underline mt-1 sm:mt-0"
+              >
+                Made by {WEB_CORNER_NAME}
+              </a>
             </p>
           </div>
         </div>

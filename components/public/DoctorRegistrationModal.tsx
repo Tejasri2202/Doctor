@@ -285,10 +285,8 @@ export default function DoctorRegistrationModal({
           title: "Registration Successful",
           html: `
           <div style="text-align: left;">
-            <p style="margin-bottom: 8px;">
-              You can now log in to your account and:
-            </p>
             <ul style="margin: 0; padding-left: 18px;">
+              <li>You can now log in to your account and:</li>
               <li>Upload or update your profile image</li>
               <li>Add and manage your availability schedule</li>
               <li>Edit your personal and professional details</li>
@@ -1158,12 +1156,12 @@ export default function DoctorRegistrationModal({
           )}
 
           {/* Navigation Buttons */}
-          <div className="flex justify-between mt-8 pt-6 border-t border-gray-200">
+          <div className="flex flex-col sm:flex-row justify-between gap-4 mt-8 pt-6 border-t border-gray-200">
             {currentStep > 1 ? (
               <button
                 type="button"
                 onClick={prevStep}
-                className="flex items-center px-6 py-3 border-2 border-gray-300 rounded-xl text-gray-700 hover:bg-gray-50 hover:border-gray-400 transition-all duration-200 font-medium"
+                className="flex items-center justify-center px-6 py-3 border-2 border-gray-300 rounded-xl text-gray-700 hover:bg-gray-50 hover:border-gray-400 transition-all duration-200 font-medium w-full sm:w-auto"
                 disabled={isSubmitting}
               >
                 <FaChevronLeft className="mr-2" /> Previous
@@ -1176,7 +1174,7 @@ export default function DoctorRegistrationModal({
               <button
                 type="button"
                 onClick={nextStep}
-                className="flex items-center px-6 py-3 bg-gradient-to-r from-blue-500 to-blue-700 text-white rounded-xl hover:from-blue-600 hover:to-blue-800 transition-all duration-200 font-medium transform hover:scale-105"
+                className="flex items-center justify-center px-6 py-3 bg-gradient-to-r from-blue-500 to-blue-700 text-white rounded-xl hover:from-blue-600 hover:to-blue-800 transition-all duration-200 font-medium transform hover:scale-105 w-full sm:w-auto"
                 disabled={isSubmitting}
               >
                 Next <FaChevronRight className="ml-2" />
@@ -1184,7 +1182,7 @@ export default function DoctorRegistrationModal({
             ) : (
               <button
                 type="submit"
-                className="px-8 py-4 bg-gradient-to-r from-blue-500 to-blue-700 text-white rounded-xl hover:from-blue-600 hover:to-blue-800 font-semibold text-lg shadow-lg flex items-center justify-center transition-all duration-200 transform hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none"
+                className="px-8 py-4 bg-gradient-to-r from-blue-500 to-blue-700 text-white rounded-xl hover:from-blue-600 hover:to-blue-800 font-semibold text-lg shadow-lg flex items-center justify-center transition-all duration-200 transform hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none w-full sm:w-auto"
                 disabled={isSubmitting}
               >
                 {isSubmitting ? (

@@ -215,13 +215,13 @@ export default function DoctorProfilePage() {
             {/*  Button */}
             <div className="mt-6 flex gap-4">
               {/* Message Button */}
-              {/* <button
+              <button
                 disabled={true}
                 className="flex-1 bg-green-600 text-white py-3 px-6 rounded-lg font-medium hover:bg-green-700 transition duration-200 flex items-center justify-center"
               >
                 <FaEnvelope className="mr-2" />
                 Message
-              </button> */}
+              </button>
 
               {/* Refer Button */}
               {doctor?.specialty && (
@@ -241,8 +241,8 @@ export default function DoctorProfilePage() {
               )}
             </div>
             <p className="text-sm text-gray-500 mt-2 text-center">
-              You can message this doctor or refer a patient for further
-              treatment
+              You can message this doctor{" "}
+              {doctor?.specialty && "or refer a patient for further treatment"}
             </p>
           </div>
         </div>

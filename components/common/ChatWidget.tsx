@@ -26,7 +26,8 @@ const ChatWidget = () => {
           className="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white font-medium py-3 px-5 rounded-full shadow-lg transition-all hover:shadow-xl"
         >
           <FiMessageSquare className="text-lg" />
-          <span>Send Message</span>
+          {/* Show text only on medium+ screens */}
+          <span className="hidden sm:inline">Send Message</span>
         </button>
       ) : (
         <div className="w-[360px] h-[580px] bg-white rounded-xl shadow-2xl overflow-hidden border border-gray-100 flex flex-col animate-fade-in">
@@ -46,10 +47,6 @@ const ChatWidget = () => {
       <DoctorLoginModal
         isOpen={showLoginModal}
         onClose={() => setShowLoginModal(false)}
-        // onSuccess={() => {
-        //   setShowLoginModal(false);
-        //   setIsOpen(true);
-        // }}
       />
     </div>
   );

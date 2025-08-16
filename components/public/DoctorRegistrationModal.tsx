@@ -1,5 +1,5 @@
 "use client";
-
+import Swal from "sweetalert2";
 import { useState, useRef, ChangeEvent, FormEvent } from "react";
 import {
   FaTimes,
@@ -280,9 +280,25 @@ export default function DoctorRegistrationModal({
       });
 
       if (response.data.success) {
-        toast.success(
-          "Registration successful!\nYou can now log in and update your image and other details."
-        );
+        Swal.fire({
+          icon: "success",
+          title: "Registration Successful",
+          html: `
+          <div style="text-align: left;">
+            <p style="margin-bottom: 8px;">
+              You can now log in to your account and:
+            </p>
+            <ul style="margin: 0; padding-left: 18px;">
+              <li>Upload or update your profile image</li>
+              <li>Add and manage your availability schedule</li>
+              <li>Edit your personal and professional details</li>
+            </ul>
+          </div>
+  `,
+          confirmButtonText: "Got it!",
+          confirmButtonColor: "#2563eb",
+        });
+
         resetForm();
         setTimeout(() => onClose(), 2000);
       }

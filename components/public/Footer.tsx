@@ -1,6 +1,11 @@
 import Link from "next/link";
 import Image from "next/image";
 import { FaFacebook, FaTwitter, FaLinkedin, FaInstagram } from "react-icons/fa";
+import {
+  COMPANY_ADDRESS,
+  SUPPORT_EMAIL,
+  SUPPORT_PHONE,
+} from "@constants/common";
 
 export default function Footer() {
   return (
@@ -44,13 +49,13 @@ export default function Footer() {
                 Specialists
               </Link>
               <Link
-                href="/#contact"
+                href="/terms"
                 className="block text-blue-100 hover:text-white transition-colors duration-300 text-sm hover:translate-x-1 transform transition-transform"
               >
-                Contact
+                Terms of Service
               </Link>
               <Link
-                href="/terms"
+                href="/privacy"
                 className="block text-blue-100 hover:text-white transition-colors duration-300 text-sm hover:translate-x-1 transform transition-transform"
               >
                 Privacy Policy
@@ -65,17 +70,15 @@ export default function Footer() {
             </h4>
             <div className="space-y-4">
               <div className="flex items-start space-x-3">
-                <p className="text-blue-100 text-sm">+91 74157 98511</p>
+                <p className="text-blue-100 text-sm">{SUPPORT_PHONE}</p>
               </div>
 
               <div className="flex items-center space-x-3">
-                <p className="text-blue-100 text-sm">contact@drbridge.com</p>
+                <p className="text-blue-100 text-sm">{SUPPORT_EMAIL}</p>
               </div>
               <div className="flex items-center space-x-3">
                 <div>
-                  <p className="text-blue-100 text-sm">
-                    15/E dongre nagar ratlam 457001
-                  </p>
+                  <p className="text-blue-100 text-sm">{COMPANY_ADDRESS}</p>
                 </div>
               </div>
             </div>

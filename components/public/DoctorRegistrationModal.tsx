@@ -1119,14 +1119,17 @@ export default function DoctorRegistrationModal({
                     agree to the{" "}
                     <a
                       href="terms"
+                      target="_blank"
+                      rel="noopener noreferrer"
                       className="text-blue-600 hover:text-blue-800 underline"
                     >
                       Terms of Service
                     </a>{" "}
                     and{" "}
                     <a
-                      href="/terms_and_conditions.docx"
-                      download
+                      href="/privacy"
+                      target="_blank"
+                      rel="noopener noreferrer"
                       className="text-blue-600 hover:text-blue-800 underline"
                     >
                       Privacy Policy

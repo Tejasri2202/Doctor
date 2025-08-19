@@ -219,7 +219,7 @@ const ChatScreen = () => {
             </div>
           </div>
 
-          <div className="divide-y">
+          <div className="divide-y divide-gray-200">
             {contacts.map((contact) => (
               <div
                 key={contact.id}

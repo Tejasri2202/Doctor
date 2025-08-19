@@ -144,16 +144,19 @@ export default function DoctorDashboardLayout({
                 >
                   Gallery
                 </Link>
-                <Link
-                  href="/dashboard/blog"
-                  className={`px-4 py-3 text-sm font-medium ${
-                    pathname.startsWith("/dashboard/blog")
-                      ? "bg-white text-cyan-600 border-b-2 border-cyan-500"
-                      : "text-gray-500 hover:text-gray-700 hover:bg-gray-50"
-                  }`}
-                >
-                  Blog
-                </Link>
+                {doctor?.specialty && (
+                  <Link
+                    href="/dashboard/blog"
+                    className={`px-4 py-3 text-sm font-medium ${
+                      pathname.startsWith("/dashboard/blog")
+                        ? "bg-white text-cyan-600 border-b-2 border-cyan-500"
+                        : "text-gray-500 hover:text-gray-700 hover:bg-gray-50"
+                    }`}
+                  >
+                    Blog
+                  </Link>
+                )}
+
                 <Link
                   href="/dashboard/chat"
                   className={`px-4 py-3 text-sm font-medium ${

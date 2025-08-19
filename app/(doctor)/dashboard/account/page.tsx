@@ -114,17 +114,16 @@ const page = () => {
         <div className="space-y-2">
           {[
             {
-              title: "Government ID",
-              description: "Upload your valid government-issued identification",
+              title: "Practice License",
+              description: "Upload your valid practice license",
             },
             {
-              title: "Proof of Address",
-              description:
-                "Utility bill or bank statement not older than 3 months",
+              title: "Medical Certificate",
+              description: "Submit your recent medical certificate",
             },
             {
-              title: "Bank Statement",
-              description: "Recent bank statement showing your account details",
+              title: "Identity Proof",
+              description: "Upload a valid government-issued identity proof",
             },
           ].map((doc, index) => (
             <div
@@ -144,7 +143,7 @@ const page = () => {
             </div>
           ))}
           <p className="text-gray-600 text-xs">
-            Your document are undr review. This usually takes up to 48 hours.
+            Your documents are under review. This usually takes up to 48 hours.
           </p>
         </div>
       </div>

@@ -240,10 +240,10 @@ export default function DoctorProfilePage() {
                 </button>
               )}
             </div>
-            <p className="text-sm text-gray-500 mt-2 text-center">
+            {/* <p className="text-sm text-gray-500 mt-2 text-center">
               You can message this doctor{" "}
               {doctor?.specialty && "or refer a patient for further treatment"}
-            </p>
+            </p> */}
           </div>
         </div>
 
@@ -381,20 +381,24 @@ export default function DoctorProfilePage() {
           </div>
         </div>
 
-        {doctor.gallery && doctor.gallery.length > 0 && (
-          <div className="mt-8 mb-5">
-            <ImageGallerySlider gal={doctor.gallery} />
-          </div>
+        {doctor?.specialty && (
+          <>
+            {doctor.gallery && doctor.gallery.length > 0 && (
+              <div className="mt-8 mb-5">
+                <ImageGallerySlider gal={doctor.gallery} />
+              </div>
+            )}
+
+            <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6 mt-4 box-shadow">
+              <h2 className="text-lg font-semibold flex items-center gap-2 mb-2">
+                <FaBookOpen className="text-blue-500" />
+                Medical Blog
+              </h2>
+
+              <BlogList blogs={doctor.blog} />
+            </div>
+          </>
         )}
-
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6 mt-4 box-shadow">
-          <h2 className="text-lg font-semibold flex items-center gap-2 mb-2">
-            <FaBookOpen className="text-blue-500" />
-            Medical Blog
-          </h2>
-
-          <BlogList blogs={doctor.blog} />
-        </div>
       </div>
       {isReferModalOpen && (
         // In your calling component:

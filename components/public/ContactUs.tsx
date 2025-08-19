@@ -1,3 +1,8 @@
+import {
+  COMPANY_ADDRESS,
+  SUPPORT_EMAIL,
+  SUPPORT_PHONE,
+} from "@constants/common";
 import React from "react";
 import { FaPhone, FaEnvelope, FaMapMarkerAlt, FaClock } from "react-icons/fa";
 
@@ -20,7 +25,7 @@ export default function ContactSection() {
                 <FaPhone className="text-blue-600 text-xl mt-1" />
                 <div>
                   <h3 className="text-lg font-semibold text-gray-900">Phone</h3>
-                  <p className="text-gray-600">+234 901 111 1111</p>
+                  <p className="text-gray-600">{SUPPORT_PHONE}</p>
                 </div>
               </div>
               {/* Email */}
@@ -28,7 +33,7 @@ export default function ContactSection() {
                 <FaEnvelope className="text-blue-600 text-xl mt-1" />
                 <div>
                   <h3 className="text-lg font-semibold text-gray-900">Email</h3>
-                  <p className="text-gray-600">support@drbridge.com</p>
+                  <p className="text-gray-600">{SUPPORT_EMAIL}</p>
                 </div>
               </div>
               {/* Address */}
@@ -38,9 +43,7 @@ export default function ContactSection() {
                   <h3 className="text-lg font-semibold text-gray-900">
                     Address
                   </h3>
-                  <p className="text-gray-600">
-                    123 Medical Drive, Health City, Abuja, Nigeria
-                  </p>
+                  <p className="text-gray-600">{COMPANY_ADDRESS}</p>
                 </div>
               </div>
             </div>

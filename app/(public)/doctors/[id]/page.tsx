@@ -22,6 +22,7 @@ import {
   FaCity,
   FaGlobe,
   FaBookOpen,
+  FaTimes,
 } from "react-icons/fa";
 
 import ImageGallerySlider from "@components/public/ImageGallerySlider";
@@ -29,6 +30,8 @@ import BlogList from "@components/common/BlogList";
 import ReferPatientModal from "@components/common/ReferPatientModal";
 import DirectReferModal from "@components/common/DirectReferModal";
 import { useDoctorStore } from "@stores/doctorStore";
+import ChatScreen from "@components/common/ChatScreen";
+import DoctorLoginModal from "@components/public/DoctorLoginModal";
 
 interface Location {
   address: string;
@@ -90,10 +93,13 @@ export default function DoctorProfilePage() {
   const router = useRouter();
   const doctorId = params.id as string;
   const [isReferModalOpen, setIsReferModalOpen] = useState(false);
+  const [isChatModalOpen, setIsChatModalOpen] = useState(false);
+  const [showLoginModal, setShowLoginModal] = useState(false);
   const [doctor, setDoctor] = useState<Doctor | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const doctorLoggedIn = useDoctorStore((state) => state.doctor);
+
   useEffect(() => {
     const fetchDoctor = async () => {
       try {
@@ -113,6 +119,28 @@ export default function DoctorProfilePage() {
       fetchDoctor();
     }
   }, [doctorId]);
+
+  const handleMessageClick = () => {
+    if (!doctorLoggedIn) {
+      setShowLoginModal(true);
+      return;
+    }
+    setIsChatModalOpen(true);
+  };
+
+  const handleReferClick = () => {
+    if (!doctorLoggedIn) {
+      setShowLoginModal(true);
+      return;
+    }
+    setIsReferModalOpen(true);
+  };
+
+  const handleLoginSuccess = () => {
+    setShowLoginModal(false);
+    // After successful login, open the chat modal
+    setIsChatModalOpen(true);
+  };
 
   if (loading) {
     return (
@@ -212,11 +240,11 @@ export default function DoctorProfilePage() {
                 )}
             </div>
 
-            {/*  Button */}
+            {/* Buttons */}
             <div className="mt-6 flex gap-4">
               {/* Message Button */}
               <button
-                disabled={true}
+                onClick={handleMessageClick}
                 className="flex-1 bg-green-600 text-white py-3 px-6 rounded-lg font-medium hover:bg-green-700 transition duration-200 flex items-center justify-center"
               >
                 <FaEnvelope className="mr-2" />
@@ -226,13 +254,7 @@ export default function DoctorProfilePage() {
               {/* Refer Button */}
               {doctor?.specialty && (
                 <button
-                  onClick={() => {
-                    if (!doctorLoggedIn) {
-                      alert("Please log in to send referrals");
-                      return;
-                    }
-                    setIsReferModalOpen(true);
-                  }}
+                  onClick={handleReferClick}
                   className="flex-1 bg-blue-600 text-white py-3 px-6 rounded-lg font-medium hover:bg-blue-700 transition duration-200 flex items-center justify-center"
                 >
                   <FaCalendarAlt className="mr-2" />
@@ -240,10 +262,6 @@ export default function DoctorProfilePage() {
                 </button>
               )}
             </div>
-            {/* <p className="text-sm text-gray-500 mt-2 text-center">
-              You can message this doctor{" "}
-              {doctor?.specialty && "or refer a patient for further treatment"}
-            </p> */}
           </div>
         </div>
 
@@ -400,8 +418,9 @@ export default function DoctorProfilePage() {
           </>
         )}
       </div>
+
+      {/* Modals */}
       {isReferModalOpen && (
-        // In your calling component:
         <DirectReferModal
           isOpen={isReferModalOpen}
           onClose={() => setIsReferModalOpen(false)}
@@ -413,6 +432,34 @@ export default function DoctorProfilePage() {
           }}
         />
       )}
+
+      {/* Chat Modal - Floating on the right side like ChatWidget */}
+      {isChatModalOpen && (
+        <div className="fixed bottom-6 right-6 z-50">
+          <div className="w-[360px] h-[580px] bg-white rounded-xl shadow-2xl overflow-hidden border border-gray-100 flex flex-col animate-fade-in">
+            <div className="flex justify-between items-center bg-blue-600 text-white p-4">
+              <h3 className="font-semibold text-lg">
+                Chat with Dr. {doctor.firstName} {doctor.lastName}
+              </h3>
+              <button
+                onClick={() => setIsChatModalOpen(false)}
+                className="p-1 rounded-full hover:bg-blue-700 transition-colors"
+              >
+                <FaTimes className="text-xl" />
+              </button>
+            </div>
+            <div className="flex-1 overflow-hidden">
+              <ChatScreen doctorId={doctorId} />
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Login Modal */}
+      <DoctorLoginModal
+        isOpen={showLoginModal}
+        onClose={() => setShowLoginModal(false)}
+      />
     </div>
   );
 }

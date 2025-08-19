@@ -23,10 +23,16 @@ interface Message {
   readAt?: string;
 }
 
-const ChatScreen = () => {
+interface ChatScreenProps {
+  doctorId?: string; // Optional prop to automatically select a doctor
+}
+
+const ChatScreen: React.FC<ChatScreenProps> = ({ doctorId }) => {
   const doctor = useDoctorStore((state) => state.doctor);
   const [contacts, setContacts] = useState<Contact[]>([]);
   const [selectedContact, setSelectedContact] = useState<string | null>(null);
+  const [selectedContactData, setSelectedContactData] =
+    useState<Contact | null>(null);
   const [messages, setMessages] = useState<Message[]>([]);
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(true);
@@ -42,6 +48,18 @@ const ChatScreen = () => {
           (contact: any) => contact.id !== doctor?.id
         );
         setContacts(filteredContacts);
+
+        // If doctorId prop is provided, automatically select that doctor
+        if (doctorId) {
+          const contactToSelect = filteredContacts.find(
+            (contact: Contact) => contact.id === doctorId
+          );
+          if (contactToSelect) {
+            setSelectedContact(doctorId);
+            setSelectedContactData(contactToSelect);
+            setActiveTab("messages");
+          }
+        }
       } catch (error) {
         console.error("Error fetching contacts:", error);
       } finally {
@@ -50,7 +68,7 @@ const ChatScreen = () => {
     };
 
     fetchContacts();
-  }, []);
+  }, [doctorId, doctor?.id]);
 
   useEffect(() => {
     if (selectedContact && doctor?.id) {
@@ -155,31 +173,132 @@ const ChatScreen = () => {
   };
 
   const handleContactSelect = (contactId: string) => {
-    setSelectedContact(contactId);
-    setActiveTab("messages");
+    const contact = contacts.find((c) => c.id === contactId);
+    if (contact) {
+      setSelectedContact(contactId);
+      setSelectedContactData(contact);
+      setActiveTab("messages");
+    }
   };
 
   if (loading) {
     return (
       <div className="flex flex-col h-full">
-        <div className="flex border-b">
-          <div className="flex-1 py-3 font-medium text-gray-500 text-center">
-            Messages
-          </div>
-          <div className="flex-1 py-3 font-medium text-blue-600 border-b-2 border-blue-600 text-center">
-            Doctors
-          </div>
-        </div>
         <div className="flex-1 flex items-center justify-center">
           <div className="text-center">
             <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto mb-2"></div>
-            <p className="text-gray-500">Loading doctors...</p>
+            <p className="text-gray-500">Loading chat...</p>
           </div>
         </div>
       </div>
     );
   }
 
+  // If doctorId is provided, directly show the chat interface
+  if (doctorId && selectedContact && selectedContactData) {
+    return (
+      <div className="flex flex-col h-full">
+        {/* Chat Header */}
+        <div className="flex items-center p-3 border-b">
+          <div className="relative mr-3">
+            <img
+              src={selectedContactData.image || "/default-avatar.png"}
+              className="w-10 h-10 rounded-full object-cover"
+              alt={selectedContactData.name}
+              onError={(e) => {
+                const target = e.target as HTMLImageElement;
+                target.src = "/default-avatar.png";
+              }}
+            />
+            {selectedContactData.online && (
+              <div className="absolute bottom-0 right-0 w-3 h-3 bg-green-500 rounded-full border-2 border-white"></div>
+            )}
+          </div>
+          <div>
+            <h4 className="font-medium">{selectedContactData.name}</h4>
+            <p className="text-xs text-gray-500">
+              {selectedContactData.online ? (
+                <span className="text-green-500">Online</span>
+              ) : (
+                <span>Offline</span>
+              )}
+            </p>
+          </div>
+        </div>
+
+        {/* Messages */}
+        <div className="flex-1 overflow-y-auto p-4 bg-gray-50">
+          <div className="space-y-3">
+            {messages.map((msg) => (
+              <div
+                key={msg.id}
+                className={`flex ${
+                  msg.senderId === doctor?.id ? "justify-end" : "justify-start"
+                }`}
+              >
+                <div
+                  className={`max-w-[80%] rounded-lg px-4 py-2 ${
+                    msg.senderId === doctor?.id
+                      ? "bg-blue-600 text-white rounded-br-none"
+                      : "bg-white text-gray-800 rounded-bl-none shadow-sm"
+                  }`}
+                >
+                  <p>{msg.content}</p>
+                  <div
+                    className={`flex items-center justify-end mt-1 space-x-1 text-xs ${
+                      msg.senderId === doctor?.id
+                        ? "text-blue-200"
+                        : "text-gray-400"
+                    }`}
+                  >
+                    <span>
+                      {new Date(msg.createdAt).toLocaleTimeString([], {
+                        hour: "2-digit",
+                        minute: "2-digit",
+                      })}
+                    </span>
+                    {msg.senderId === doctor?.id && (
+                      <IoCheckmarkDone
+                        className={msg.status === "read" ? "text-blue-300" : ""}
+                      />
+                    )}
+                  </div>
+                </div>
+              </div>
+            ))}
+            <div ref={messagesEndRef} />
+          </div>
+        </div>
+
+        {/* Message Input */}
+        <div className="p-3 border-t bg-white">
+          <div className="flex items-center gap-2">
+            <input
+              type="text"
+              value={message}
+              onChange={(e) => setMessage(e.target.value)}
+              onKeyPress={(e) => e.key === "Enter" && handleSendMessage()}
+              placeholder="Type your message..."
+              className="flex-1 border-0 bg-gray-100 rounded-full px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            />
+            <button
+              onClick={handleSendMessage}
+              disabled={!message.trim()}
+              className={`p-2 rounded-full ${
+                message.trim()
+                  ? "bg-blue-600 text-white hover:bg-blue-700"
+                  : "text-gray-400"
+              }`}
+            >
+              <FiSend className="text-lg" />
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // Default view (when no doctorId is provided)
   return (
     <div className="flex flex-col h-full">
       {/* Header Tabs */}
@@ -208,6 +327,7 @@ const ChatScreen = () => {
 
       {activeTab === "doctors" ? (
         <div className="flex-1 overflow-y-auto">
+          {/* Search bar */}
           <div className="p-3 sticky top-0 bg-white z-10">
             <div className="relative">
               <FiSearch className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" />
@@ -337,7 +457,7 @@ const ChatScreen = () => {
             </div>
           </div>
 
-          {/* Message Input - Updated without attachment icon */}
+          {/* Message Input */}
           <div className="p-3 border-t bg-white">
             <div className="flex items-center gap-2">
               <input

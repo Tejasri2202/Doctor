@@ -1,5 +1,6 @@
 import {
   COMPANY_ADDRESS,
+  GRIEVANCE_OFFICER,
   SUPPORT_EMAIL,
   SUPPORT_PHONE,
 } from "@constants/common";
@@ -422,7 +423,7 @@ const TermsAndConditions = () => {
                 Officer are as follows:
               </p>
               <div className="text-gray-700 space-y-1">
-                <p>Grievance Officer: [Insert Name]</p>
+                <p>Grievance Officer: {GRIEVANCE_OFFICER}</p>
                 <p>Email: {SUPPORT_EMAIL}</p>
                 <p>Phone: {SUPPORT_PHONE}</p>
                 <p>Address: {COMPANY_ADDRESS}</p>

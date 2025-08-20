@@ -278,7 +278,6 @@ export default function DoctorRegistrationModal({
           "Content-Type": "multipart/form-data",
         },
       });
-
       if (response.data.success) {
         Swal.fire({
           icon: "success",
@@ -300,8 +299,8 @@ export default function DoctorRegistrationModal({
         resetForm();
         setTimeout(() => onClose(), 2000);
       }
-    } catch (error) {
-      toast.error("Registration failed. Please try again.");
+    } catch (error: any) {
+      toast.error(error.response.data.error);
     } finally {
       setIsSubmitting(false);
     }

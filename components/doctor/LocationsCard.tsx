@@ -181,21 +181,28 @@ export function LocationsCard() {
         {doctor.locations.map((location, index) => (
           <div
             key={index}
-            className="flex items-center justify-between p-3 bg-gray-100 rounded-md text-sm text-gray-700"
+            className="flex items-start justify-between p-3 bg-gray-100 rounded-md text-sm text-gray-700"
           >
-            <div className="flex items-center">
-              <FiMapPin className="text-blue-600 mr-3 flex-shrink-0" />
-              <span className="truncate">
-                <strong className="font-medium">{location.address}</strong>
-                {", "}
-                {location.city}, {location.state}, {location.country}{" "}
-                {location.zipcode}
-              </span>
+            <div className="flex items-start flex-1 min-w-0">
+              <FiMapPin className="text-blue-600 mr-3 mt-0.5 flex-shrink-0" />
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-baseline">
+                  <strong className="font-medium truncate mr-1">
+                    {location.address}
+                  </strong>
+                  <span className="text-gray-600 whitespace-nowrap">
+                    {location.city}, {location.state}
+                  </span>
+                </div>
+                <div className="text-gray-600">
+                  {location.country} {location.zipcode}
+                </div>
+              </div>
             </div>
             {index > 0 && (
               <button
                 onClick={() => handleRemoveLocation(index)}
-                className="text-red-500 hover:text-red-700 ml-2"
+                className="text-red-500 hover:text-red-700 ml-2 flex-shrink-0"
                 title="Remove location"
               >
                 <FiX />

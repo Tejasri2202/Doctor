@@ -35,6 +35,7 @@ const DoctorSchema = new mongoose.Schema({
   phone: {
     type: String,
     maxlength: 20,
+    unique: true,
   },
   planType: {
     type: String,
@@ -146,11 +147,11 @@ const DoctorSchema = new mongoose.Schema({
       },
       startTime: {
         type: String,
-        match: /^([1-9]|1[0-2]):[0-5][0-9](AM|PM)$/, // Matches time format like "9:00AM"
+        match: /^([1-9]|1[0-2]):[0-5][0-9](AM|PM)$/, // e.g. "9:00AM"
       },
       endTime: {
         type: String,
-        match: /^([1-9]|1[0-2]):[0-5][0-9](AM|PM)$/, // Matches time format like "5:00PM"
+        match: /^([1-9]|1[0-2]):[0-5][0-9](AM|PM)$/, // e.g. "5:00PM"
       },
       isAvailable: {
         type: Boolean,
@@ -194,7 +195,6 @@ const DoctorSchema = new mongoose.Schema({
       },
     },
   ],
-  // New referrals field
   referrals: [
     {
       patientFullName: {
@@ -210,7 +210,7 @@ const DoctorSchema = new mongoose.Schema({
         type: [String],
         validate: {
           validator: function (images: string[]) {
-            return images.length <= 3; // Maximum of 3 images
+            return images.length <= 3;
           },
           message: "Cannot have more than 3 images per referral",
         },
@@ -238,6 +238,23 @@ const DoctorSchema = new mongoose.Schema({
       },
     },
   ],
+
+  // ✅ New optional documents field
+  documents: {
+    practiceLicense: {
+      type: String, // will store file URL or path
+      required: true,
+    },
+    medicalCertificate: {
+      type: String,
+      required: true,
+    },
+    identityProof: {
+      type: String,
+      required: true,
+    },
+  },
+
   createdAt: {
     type: Date,
     default: Date.now,
@@ -267,4 +284,5 @@ DoctorSchema.methods.comparePassword = async function (password: string) {
 };
 
 const Doctor = mongoose.models.Doctor || mongoose.model("Doctor", DoctorSchema);
+
 export default Doctor;

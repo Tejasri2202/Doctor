@@ -1,3 +1,6 @@
+"use client";
+
+import { useDoctorStore } from "@stores/doctorStore";
 import Link from "next/link";
 import React from "react";
 import {
@@ -7,9 +10,11 @@ import {
   FaUser,
   FaCog,
   FaUpload,
+  FaEye,
 } from "react-icons/fa";
 
 const page = () => {
+  const doctor = useDoctorStore((state) => state.doctor);
   return (
     <div className="p-4 space-y-4">
       {/* First Row - 3 Cards */}
@@ -112,36 +117,93 @@ const page = () => {
 
         {/* Document Items */}
         <div className="space-y-2">
-          {[
-            {
-              title: "Practice License",
-              description: "Upload your valid practice license",
-            },
-            {
-              title: "Medical Certificate",
-              description: "Submit your recent medical certificate",
-            },
-            {
-              title: "Identity Proof",
-              description: "Upload a valid government-issued identity proof",
-            },
-          ].map((doc, index) => (
-            <div
-              key={index}
-              className="flex items-center justify-between bg-blue-50 p-3 rounded-md"
-            >
-              <div>
-                <h4 className="text-gray-900 text-sm font-medium">
-                  {doc.title}
-                </h4>
-                <p className="text-gray-600 text-xs">{doc.description}</p>
-              </div>
+          {/* Practice License */}
+          <div className="flex items-center justify-between bg-blue-50 p-3 rounded-md">
+            <div>
+              <h4 className="text-gray-900 text-sm font-medium">
+                Practice License
+              </h4>
+              <p className="text-gray-600 text-xs">
+                Upload your valid practice license
+              </p>
+            </div>
+            <div className="flex gap-2">
               <button className="flex items-center gap-2 bg-transparent border border-blue-500 text-blue-500 hover:bg-blue-50 px-3 py-1 rounded-md text-xs font-medium transition-colors">
                 <FaUpload className="w-3 h-3" />
                 Upload
               </button>
+              {doctor?.documents?.practiceLicense && (
+                <a
+                  href={doctor.documents.practiceLicense}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-2 bg-blue-500 text-white hover:bg-blue-600 px-3 py-1 rounded-md text-xs font-medium transition-colors"
+                >
+                  <FaEye className="w-3 h-3" />
+                  View
+                </a>
+              )}
             </div>
-          ))}
+          </div>
+
+          {/* Medical Certificate */}
+          <div className="flex items-center justify-between bg-blue-50 p-3 rounded-md">
+            <div>
+              <h4 className="text-gray-900 text-sm font-medium">
+                Medical Certificate
+              </h4>
+              <p className="text-gray-600 text-xs">
+                Submit your recent medical certificate
+              </p>
+            </div>
+            <div className="flex gap-2">
+              <button className="flex items-center gap-2 bg-transparent border border-blue-500 text-blue-500 hover:bg-blue-50 px-3 py-1 rounded-md text-xs font-medium transition-colors">
+                <FaUpload className="w-3 h-3" />
+                Upload
+              </button>
+              {doctor?.documents?.medicalCertificate && (
+                <a
+                  href={doctor?.documents.medicalCertificate}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-2 bg-blue-500 text-white hover:bg-blue-600 px-3 py-1 rounded-md text-xs font-medium transition-colors"
+                >
+                  <FaEye className="w-3 h-3" />
+                  View
+                </a>
+              )}
+            </div>
+          </div>
+
+          {/* Identity Proof */}
+          <div className="flex items-center justify-between bg-blue-50 p-3 rounded-md">
+            <div>
+              <h4 className="text-gray-900 text-sm font-medium">
+                Identity Proof
+              </h4>
+              <p className="text-gray-600 text-xs">
+                Upload a valid government-issued identity proof
+              </p>
+            </div>
+            <div className="flex gap-2">
+              <button className="flex items-center gap-2 bg-transparent border border-blue-500 text-blue-500 hover:bg-blue-50 px-3 py-1 rounded-md text-xs font-medium transition-colors">
+                <FaUpload className="w-3 h-3" />
+                Upload
+              </button>
+              {doctor?.documents?.identityProof && (
+                <a
+                  href={doctor?.documents.identityProof}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-2 bg-blue-500 text-white hover:bg-blue-600 px-3 py-1 rounded-md text-xs font-medium transition-colors"
+                >
+                  <FaEye className="w-3 h-3" />
+                  View
+                </a>
+              )}
+            </div>
+          </div>
+
           <p className="text-gray-600 text-xs">
             Your documents are under review. This usually takes up to 48 hours.
           </p>

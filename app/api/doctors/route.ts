@@ -72,12 +72,25 @@ export async function POST(request: Request) {
       );
     }
 
-    // 2. Check if email exists (before image upload)
+    // 2. Check if email exists
     const email = formData.get("email") as string;
-    const existingDoctor = await Doctor.findOne({ email });
+    const phone = formData.get("phone") as string;
+
+    // Check if either email or phone exists
+    const existingDoctor = await Doctor.findOne({
+      $or: [{ email }, { phone }],
+    });
+
     if (existingDoctor) {
+      let errorMessage = "";
+      if (existingDoctor.email === email) {
+        errorMessage = "Email already in use";
+      } else if (existingDoctor.phone === phone) {
+        errorMessage = "Phone already in use";
+      }
+      console.log("Registration error:", errorMessage);
       return NextResponse.json(
-        { success: false, error: "Email already in use" },
+        { success: false, error: errorMessage },
         { status: 400 }
       );
     }
@@ -177,15 +190,15 @@ export async function POST(request: Request) {
           email: doctor.email,
           image: doctor.image,
         },
+        message: "Doctor registered successfully",
       },
       { status: 201 }
     );
   } catch (error: any) {
-    console.error("Registration error:", error);
     return NextResponse.json(
       {
         success: false,
-        error: error.message || "Registration failed",
+        error: "Registration failed",
       },
       { status: 500 }
     );

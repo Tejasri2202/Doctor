@@ -126,9 +126,7 @@ export default function DoctorLoginModal({
         return;
       }
     } catch (error: any) {
-      const errorMessage =
-        error.response?.data?.message || "Login failed. Please try again.";
-      toast.error(errorMessage);
+      toast.error(error.response.data.error);
     } finally {
       setIsLoggingIn(false);
     }
@@ -278,7 +276,8 @@ export default function DoctorLoginModal({
                   <p className="text-sm text-red-600">{errors.emailOrPhone}</p>
                 )}
                 <p className="text-xs text-gray-500 mt-1">
-                  Phone numbers should be 10-15 digits (e.g., 07034596860)
+                  Phone numbers should be 10-15 digits long, including country
+                  code if applicable.
                 </p>
               </div>
 

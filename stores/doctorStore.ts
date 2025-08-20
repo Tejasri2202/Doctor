@@ -1,15 +1,19 @@
-import { create } from 'zustand';
-import { persist } from 'zustand/middleware';
-
+import { create } from "zustand";
+import { persist } from "zustand/middleware";
+interface Documents {
+  practiceLicense?: string;
+  medicalCertificate?: string;
+  identityProof?: string;
+}
 type Doctor = {
   _id?: string;
   id: string;
   firstName: string;
   lastName: string;
-  gender: 'male' | 'female' | 'other';
+  gender: "male" | "female" | "other";
   email: string;
   phone: string;
-  planType: 'general' | 'specialist';
+  planType: "general" | "specialist";
   specialty?: string;
   bio: string;
   qualification: string;
@@ -39,7 +43,7 @@ type Doctor = {
     title: string;
     subtitle: string;
   }>;
-  
+  documents?: Documents;
 };
 
 interface DoctorStore {
@@ -56,12 +60,12 @@ export const useDoctorStore = create<DoctorStore>()(
       setDoctor: (doctor) => set({ doctor }),
       updateDoctor: (updates) =>
         set((state) => ({
-          doctor: state.doctor ? { ...state.doctor, ...updates } : null
+          doctor: state.doctor ? { ...state.doctor, ...updates } : null,
         })),
       resetDoctor: () => set({ doctor: null }),
     }),
     {
-      name: 'doctor-storage', // name of the item in the storage
+      name: "doctor-storage", // name of the item in the storage
     }
   )
 );

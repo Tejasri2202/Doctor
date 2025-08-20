@@ -47,7 +47,7 @@ export async function POST(request: Request) {
       return NextResponse.json(
         {
           success: false,
-          error: `${identifierType} or password is incorrect.`,
+          error: `Invalid Credentials.`,
         },
         { status: 401 }
       );
@@ -57,7 +57,7 @@ export async function POST(request: Request) {
       return NextResponse.json(
         {
           success: false,
-          error: `${identifierType} or password is incorrect.`,
+          error: `Invalid Credentials`,
         },
         { status: 401 }
       );

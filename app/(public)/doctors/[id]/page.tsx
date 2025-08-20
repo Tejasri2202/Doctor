@@ -217,10 +217,12 @@ export default function DoctorProfilePage() {
                 {doctor.phone}
               </div>
 
-              <div className="flex items-center text-gray-700">
-                <FaEnvelope className="mr-2 text-blue-600" />
-                {doctor.email}
-              </div>
+              {doctor.email && doctor.email.trim() !== "" && (
+                <div className="flex items-center text-gray-700">
+                  <FaEnvelope className="mr-2 text-blue-600" />
+                  {doctor.email}
+                </div>
+              )}
 
               {/* Optional Qualification and Experience */}
               {doctor.qualification && (

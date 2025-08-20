@@ -238,23 +238,11 @@ const DoctorSchema = new mongoose.Schema({
       },
     },
   ],
-
-  // ✅ New optional documents field
-  documents: {
-    practiceLicense: {
-      type: String, // will store file URL or path
-      required: true,
-    },
-    medicalCertificate: {
-      type: String,
-      required: true,
-    },
-    identityProof: {
-      type: String,
-      required: true,
-    },
-  },
-
+documents: {
+  practiceLicense: String,
+  medicalCertificate: String,
+  identityProof: String,
+},
   createdAt: {
     type: Date,
     default: Date.now,

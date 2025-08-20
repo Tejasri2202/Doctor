@@ -53,7 +53,7 @@ export async function POST(request: Request) {
       "firstName",
       "lastName",
       "gender",
-      "email",
+     // "email",
       "phone",
       "planType",
       "password",
@@ -73,7 +73,7 @@ export async function POST(request: Request) {
     }
 
     // 2. Check if email exists
-    const email = formData.get("email") as string;
+    const email = formData.get("email")?.toString().trim();
     const phone = formData.get("phone") as string;
 
     // Check if either email or phone exists
@@ -119,7 +119,7 @@ export async function POST(request: Request) {
       firstName: formData.get("firstName") as string,
       lastName: formData.get("lastName") as string,
       gender: formData.get("gender") as string,
-      email: email,
+      ...(email && email !== "" && { email }),
       phone: formData.get("phone") as string,
       planType: planType,
       specialty: formData.get("specialty")?.toString(),

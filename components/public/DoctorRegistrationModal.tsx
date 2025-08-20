@@ -198,7 +198,6 @@ export default function DoctorRegistrationModal({
       const personalFields = [
         "firstName",
         "lastName",
-        "email",
         "phone",
         "gender",
         "password",
@@ -455,26 +454,20 @@ export default function DoctorRegistrationModal({
 
                 <div>
                   <label className="block text-sm font-semibold text-gray-700 mb-2">
-                    Clinic Email Address {renderRequiredStar()}
+                    Clinic Email Address
                   </label>
                   <input
                     type="email"
                     name="email"
                     value={formData.email}
                     onChange={handleInputChange}
-                    onBlur={() =>
-                      setTouchedFields((prev) => ({ ...prev, email: true }))
-                    }
-                    className={getInputClass("email")}
+                    // onBlur={() =>
+                    //   setTouchedFields((prev) => ({ ...prev, email: true }))
+                    // }
+                    className={getInputClass("email", false)}
                     placeholder="Enter clinic email"
-                    required
                     disabled={isSubmitting}
                   />
-                  {touchedFields.email && !formData.email && (
-                    <p className="mt-1 text-sm text-red-600">
-                      Email is required
-                    </p>
-                  )}
                 </div>
 
                 <div>
@@ -961,7 +954,9 @@ export default function DoctorRegistrationModal({
                   <div className="bg-white p-4 rounded-lg shadow-sm">
                     <p className="text-sm text-gray-500">Email</p>
                     <p className="font-medium text-gray-800">
-                      {formData.email}
+                      {formData.email && formData.email.trim() !== ""
+                        ? formData.email
+                        : "Not provided"}
                     </p>
                   </div>
                   <div className="bg-white p-4 rounded-lg shadow-sm">

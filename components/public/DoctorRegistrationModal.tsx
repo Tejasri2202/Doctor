@@ -472,7 +472,8 @@ export default function DoctorRegistrationModal({
 
                 <div>
                   <label className="block text-sm font-semibold text-gray-700 mb-2">
-                    Clinic Phone Number {renderRequiredStar()}
+                    Clinic Phone Number <small>(10 digits only)</small>{" "}
+                    {renderRequiredStar()}
                   </label>
                   <input
                     type="tel"
@@ -485,8 +486,11 @@ export default function DoctorRegistrationModal({
                     className={getInputClass("phone")}
                     placeholder="Enter clinic phone number"
                     required
+                    maxLength={10}
+                    minLength={10}
                     disabled={isSubmitting}
                   />
+
                   {touchedFields.phone && !formData.phone && (
                     <p className="mt-1 text-sm text-red-600">
                       Phone number is required

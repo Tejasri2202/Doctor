@@ -58,14 +58,14 @@ export default function DoctorLoginModal({
         // Check if it's a valid email
         const isEmail = /\S+@\S+\.\S+/.test(loginData.emailOrPhone);
 
-        // Check if it's a valid phone number (more flexible validation)
-        // Allows international format, Nigerian numbers, and numbers with various separators
-        const phoneDigits = loginData.emailOrPhone.replace(/\D/g, "");
-        const isPhone = phoneDigits.length >= 10 && phoneDigits.length <= 15;
+        // Check if it's a valid 10-digit phone number
+        const isPhone = /^\d{10}$/.test(
+          loginData.emailOrPhone.replace(/\D/g, "")
+        );
 
         if (!isEmail && !isPhone) {
           newErrors.emailOrPhone =
-            "Enter a valid email address or phone number";
+            "Enter a valid email address or 10-digit phone number";
           valid = false;
         }
       }
@@ -257,7 +257,7 @@ export default function DoctorLoginModal({
                         ? "border-red-500 focus:border-red-500 focus:ring-red-400/30"
                         : "border-gray-200 focus:border-blue-500 focus:ring-blue-500/20"
                     }`}
-                    placeholder="Enter your email or phone number"
+                    placeholder="Enter email or 10-digit phone number"
                     required
                     disabled={isLoggingIn}
                   />
@@ -276,8 +276,8 @@ export default function DoctorLoginModal({
                   <p className="text-sm text-red-600">{errors.emailOrPhone}</p>
                 )}
                 <p className="text-xs text-gray-500 mt-1">
-                  Phone numbers should be 10-15 digits long, including country
-                  code if applicable.
+                  Phone numbers must be exactly 10 digits (no country code
+                  needed)
                 </p>
               </div>
 
@@ -300,7 +300,7 @@ export default function DoctorLoginModal({
                         ? "border-red-500 focus:border-red-500 focus:ring-red-400/30"
                         : "border-gray-200 focus:border-blue-500 focus:ring-blue-500/20"
                     }`}
-                    placeholder="Enter your password"
+                    placeholder="Enter password"
                     required
                     disabled={isLoggingIn}
                   />

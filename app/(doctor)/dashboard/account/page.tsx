@@ -1,5 +1,6 @@
 "use client";
 
+import DocumentList from "@components/doctor/DocumentList";
 import { useDoctorStore } from "@stores/doctorStore";
 import Link from "next/link";
 import React from "react";

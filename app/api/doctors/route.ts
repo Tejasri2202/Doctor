@@ -53,10 +53,12 @@ export async function POST(request: Request) {
       "firstName",
       "lastName",
       "gender",
-     // "email",
       "phone",
       "planType",
       "password",
+      "bio",
+      "qualification",
+      "experience",
     ];
     const missingFields = requiredFields.filter(
       (field) => !formData.get(field)
@@ -72,18 +74,25 @@ export async function POST(request: Request) {
       );
     }
 
-    // 2. Check if email exists
+    // 2. Handle email - check only if it exists and is not empty
     const email = formData.get("email")?.toString().trim();
     const phone = formData.get("phone") as string;
 
-    // Check if either email or phone exists
-    const existingDoctor = await Doctor.findOne({
-      $or: [{ email }, { phone }],
-    });
+    // Build query for existing doctor - only check email if it's not empty
+    const query: any = { phone }; // Always check phone
+    
+    if (email && email !== "") {
+      query.$or = [{ email }, { phone }];
+    } else {
+      query.phone = phone;
+    }
+
+    // Check if doctor exists
+    const existingDoctor = await Doctor.findOne(query);
 
     if (existingDoctor) {
       let errorMessage = "";
-      if (existingDoctor.email === email) {
+      if (existingDoctor.email === email && email && email !== "") {
         errorMessage = "Email already in use";
       } else if (existingDoctor.phone === phone) {
         errorMessage = "Phone already in use";
@@ -119,7 +128,6 @@ export async function POST(request: Request) {
       firstName: formData.get("firstName") as string,
       lastName: formData.get("lastName") as string,
       gender: formData.get("gender") as string,
-      ...(email && email !== "" && { email }),
       phone: formData.get("phone") as string,
       planType: planType,
       specialty: formData.get("specialty")?.toString(),
@@ -134,9 +142,13 @@ export async function POST(request: Request) {
       updatedAt: new Date(),
     };
 
+    // Only add email if it exists and is not empty
+    if (email && email !== "") {
+      doctorData.email = email;
+    }
+
     // 6. Handle Image Upload (only after all validations pass)
     // const imageFile = formData.get("image") as File | null;
-    // // console.log("Image file:", imageFile);
     // if (imageFile) {
     //   doctorData.image = await uploadImage(
     //     imageFile,
@@ -160,7 +172,7 @@ export async function POST(request: Request) {
       }
     }
 
-    // 7. Handle schdule
+    // 8. Handle schedule
     const schedulesJson = formData.get("schedule");
     if (schedulesJson) {
       try {
@@ -171,7 +183,7 @@ export async function POST(request: Request) {
           })
         );
       } catch (e) {
-        console.error("Error parsing locations:", e);
+        console.error("Error parsing schedule:", e);
       }
     }
 
@@ -179,7 +191,7 @@ export async function POST(request: Request) {
     const doctor = new Doctor(doctorData);
     await doctor.save();
 
-    // 9. Return Success (without sensitive data)
+    // 10. Return Success (without sensitive data)
     return NextResponse.json(
       {
         success: true,
@@ -195,6 +207,7 @@ export async function POST(request: Request) {
       { status: 201 }
     );
   } catch (error: any) {
+    console.error("Registration error:", error);
     return NextResponse.json(
       {
         success: false,

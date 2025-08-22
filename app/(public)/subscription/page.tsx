@@ -113,53 +113,52 @@ export default function SubscriptionPage() {
 
         {/* Pricing Cards */}
         <div className="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto">
-          {/* Basic Plan */}
-          <div className="bg-white rounded-lg p-8 shadow-lg border border-gray-200">
+          {/* Free Plan */}
+          <div className="bg-white rounded-lg p-8 shadow-lg border border-gray-200 flex flex-col">
             <div className="text-center mb-6">
               <h3 className="text-2xl font-bold text-gray-900 mb-4">
-                Basic Plan
+                General Physician
               </h3>
               <div className="mb-2">
-                <span className="text-4xl font-bold text-blue-600">$99</span>
-                <span className="text-lg text-gray-600">/month</span>
+                <span className="text-4xl font-bold text-green-600">FREE</span>
               </div>
-              <p className="text-sm text-gray-500">
-                Billed monthly. Cancel anytime.
-              </p>
+              <p className="text-sm text-gray-500">No credit card required.</p>
             </div>
             <ul className="space-y-4 mb-8">
               <li className="flex items-center space-x-3">
                 <FaCheck className="w-5 h-5 text-green-500" />
                 <span className="text-gray-700">
-                  Professional profile setup
+                  Create professional profile
                 </span>
               </li>
               <li className="flex items-center space-x-3">
                 <FaCheck className="w-5 h-5 text-green-500" />
-                <span className="text-gray-700">Basic scheduling system</span>
+                <span className="text-gray-700">Connect with patients</span>
               </li>
               <li className="flex items-center space-x-3">
                 <FaCheck className="w-5 h-5 text-green-500" />
-                <span className="text-gray-700">Patient management tools</span>
+                <span className="text-gray-700">Basic referral system</span>
               </li>
               <li className="flex items-center space-x-3">
                 <FaCheck className="w-5 h-5 text-green-500" />
-                <span className="text-gray-700">Monthly analytics reports</span>
+                <span className="text-gray-700">Standard Support</span>
+              </li>
+              <li className="flex items-center space-x-3">
+                <FaCheck className="w-5 h-5 text-green-500" />
+                <span className="text-gray-700">Community access</span>
               </li>
             </ul>
-            <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
-              <button className="w-full md:w-auto bg-gray-100 text-gray-800 py-3 px-4 rounded-lg font-semibold hover:bg-gray-200 transition-colors flex items-center justify-center space-x-2">
-                <span>Start Your Subscription</span>
-                <FaArrowRight className="w-4 h-4 hidden md:block" />
+            {/* Button at bottom */}
+            <div className="mt-auto">
+              <button className="w-full text-green-600 border border-green-600 bg-green-50/40 py-3 px-4 rounded-lg font-semibold hover:bg-green-100 transition-colors flex items-center justify-center space-x-2">
+                <span>Register for Free</span>
+                <FaArrowRight className="w-4 h-4" />
               </button>
-              <p className="text-xs text-gray-500 text-center md:text-right md:flex-1">
-                30-day money back guarantee
-              </p>
             </div>
           </div>
 
-          {/* Premium Plan */}
-          <div className="bg-white rounded-lg p-8 shadow-lg border-2 border-blue-500 relative">
+          {/* Specialist Plan */}
+          <div className="bg-white rounded-lg p-8 shadow-lg border-2 border-blue-500 relative flex flex-col">
             <div className="absolute top-0 left-1/2 transform -translate-x-1/2 -translate-y-1/2">
               <span className="bg-blue-500 text-white px-4 py-1 rounded-full text-sm font-semibold">
                 Most Popular
@@ -167,7 +166,7 @@ export default function SubscriptionPage() {
             </div>
             <div className="text-center mb-6">
               <h3 className="text-2xl font-bold text-gray-900 mb-4">
-                Premium Plan
+                Specialist Plan
               </h3>
               <div className="mb-2">
                 <span className="text-4xl font-bold text-blue-600">$199</span>
@@ -180,22 +179,30 @@ export default function SubscriptionPage() {
             <ul className="space-y-4 mb-8">
               <li className="flex items-center space-x-3">
                 <FaCheck className="w-5 h-5 text-green-500" />
-                <span className="text-gray-700">Everything in Basic Plan</span>
-              </li>
-              <li className="flex items-center space-x-3">
-                <FaCheck className="w-5 h-5 text-green-500" />
                 <span className="text-gray-700">
-                  Advanced scheduling & automation
+                  Create and manage personal blog
                 </span>
               </li>
               <li className="flex items-center space-x-3">
                 <FaCheck className="w-5 h-5 text-green-500" />
-                <span className="text-gray-700">Personal blog platform</span>
+                <span className="text-gray-700">
+                  Advanced analytics dashboard
+                </span>
+              </li>
+              <li className="flex items-center space-x-3">
+                <FaCheck className="w-5 h-5 text-green-500" />
+                <span className="text-gray-700">Receive patient referrals</span>
               </li>
               <li className="flex items-center space-x-3">
                 <FaCheck className="w-5 h-5 text-green-500" />
                 <span className="text-gray-700">
-                  Priority referral network access
+                  Verified Specialist Registration
+                </span>
+              </li>
+              <li className="flex items-center space-x-3">
+                <FaCheck className="w-5 h-5 text-green-500" />
+                <span className="text-gray-700">
+                  Enhanced profile visibility
                 </span>
               </li>
               <li className="flex items-center space-x-3">
@@ -203,12 +210,15 @@ export default function SubscriptionPage() {
                 <span className="text-gray-700">24/7 dedicated support</span>
               </li>
             </ul>
-            <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+            {/* Button at bottom */}
+            <div className="mt-auto flex flex-col md:flex-row md:items-center md:justify-between gap-3">
               <button className="w-full md:w-auto bg-blue-600 text-white py-3 px-4 rounded-lg font-semibold hover:bg-blue-700 transition-colors flex items-center justify-center space-x-2">
-                <span>Start Your Subscription</span>
+                <span className="whitespace-nowrap">
+                  Start Your Subscription
+                </span>
                 <FaArrowRight className="w-4 h-4 hidden md:block" />
               </button>
-              <p className="text-xs text-gray-500 text-center md:text-right md:flex-1">
+              <p className="text-xs text-gray-500 text-center md:text-left">
                 30-day money back guarantee
               </p>
             </div>

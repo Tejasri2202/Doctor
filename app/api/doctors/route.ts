@@ -221,6 +221,7 @@ export async function POST(request: Request) {
 export async function GET(req: Request) {
   try {
     await dbConnect();
+//    await Doctor.collection.dropIndex("email_1");
     const url = new URL(req.url);
     const type = url.searchParams.get("type");
 

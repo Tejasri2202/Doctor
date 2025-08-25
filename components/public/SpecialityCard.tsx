@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useRef } from "react";
+import { useRef } from "react";
+import { useRouter } from "next/navigation";
 import {
   FaStethoscope,
   FaHeart,
@@ -82,20 +83,21 @@ const specialties = [
   },
   {
     id: 11,
-    name: "General",
-    description: "Primary healthcare physicians",
-    Icon: FaUserMd,
-  },
-  {
-    id: 12,
     name: "Oncology",
     description: "Cancer care specialists",
     Icon: FaHospital,
+  },
+  {
+    id: 12,
+    name: "General",
+    description: "Primary healthcare physicians",
+    Icon: FaUserMd,
   },
 ];
 
 export default function SpecialtyGrid() {
   const sliderRef = useRef<HTMLDivElement>(null);
+  const router = useRouter();
 
   const scrollLeft = () => {
     if (sliderRef.current) {
@@ -106,6 +108,16 @@ export default function SpecialtyGrid() {
   const scrollRight = () => {
     if (sliderRef.current) {
       sliderRef.current.scrollBy({ left: 300, behavior: "smooth" });
+    }
+  };
+
+  const handleClick = (name: string) => {
+    // slugify the name to make it URL-safe
+    //    const slug = name.toLowerCase().replace(/\s+/g, "-");
+    if (name === "General" || "general") {
+      router.push(`/doctors/type/${name}`);
+    } else {
+      router.push(`/doctors/specialty/${name}`);
     }
   };
 
@@ -134,7 +146,7 @@ export default function SpecialtyGrid() {
 
       {/* Slider container with arrows */}
       <div className="relative max-w-7xl mx-auto group">
-        {/* Left arrow - hidden until hover */}
+        {/* Left arrow */}
         <button
           onClick={scrollLeft}
           className="absolute left-0 top-1/2 -translate-y-1/2 z-10 bg-white p-3 rounded-full shadow-md hover:bg-blue-50 transition-all opacity-0 group-hover:opacity-100"
@@ -142,7 +154,7 @@ export default function SpecialtyGrid() {
           <FaChevronLeft className="text-blue-600 text-xl" />
         </button>
 
-        {/* Slider with hidden scrollbar */}
+        {/* Slider */}
         <div
           ref={sliderRef}
           className="overflow-x-auto px-4 scrollbar-none"
@@ -155,20 +167,16 @@ export default function SpecialtyGrid() {
             {specialties.map((specialty) => (
               <div
                 key={specialty.id}
-                className="flex-shrink-0 w-64 bg-white rounded-xl shadow-sm overflow-hidden border border-gray-100 hover:shadow-md transition-all duration-300"
+                onClick={() => handleClick(specialty.name)}
+                className="flex-shrink-0 w-64 bg-white rounded-xl shadow-sm overflow-hidden border border-gray-100 hover:shadow-md transition-all duration-300 cursor-pointer"
               >
                 <div className="p-6 flex flex-col items-center text-center h-full">
-                  {/* Icon with light blue background */}
                   <div className="bg-blue-50 p-4 rounded-full mb-4">
                     <specialty.Icon className="text-blue-600 text-3xl" />
                   </div>
-
-                  {/* Specialty name */}
                   <h3 className="text-lg font-semibold text-gray-800 mb-2">
                     {specialty.name}
                   </h3>
-
-                  {/* Description */}
                   <p className="text-sm text-gray-600">
                     {specialty.description}
                   </p>
@@ -178,7 +186,7 @@ export default function SpecialtyGrid() {
           </div>
         </div>
 
-        {/* Right arrow - hidden until hover */}
+        {/* Right arrow */}
         <button
           onClick={scrollRight}
           className="absolute right-8 top-1/2 -translate-y-1/2 z-10 bg-white p-3 rounded-full shadow-md hover:bg-blue-50 transition-all opacity-0 group-hover:opacity-100"

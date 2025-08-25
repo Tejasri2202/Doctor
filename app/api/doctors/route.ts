@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { writeFile } from "fs/promises";
+
 import path from "path";
 import dbConnect from "@lib/dbConnect";
 import Doctor from "@models/DoctorSchema";

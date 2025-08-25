@@ -16,18 +16,7 @@ import {
 import axios from "axios";
 import { toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
-
-const specialties = [
-  "Cardiology",
-  "Neurology",
-  "Pediatrics",
-  "Orthopedics",
-  "Dermatology",
-  "Ophthalmology",
-  "Pulmonology",
-  "Gastroenterology",
-  "General Practice",
-] as const;
+import { specialties } from "@constants/common";
 
 type Specialty = (typeof specialties)[number];
 type Gender = "male" | "female" | "other";

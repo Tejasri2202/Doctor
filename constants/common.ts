@@ -10,3 +10,18 @@ export const COPYRIGHT = `© ${new Date().getFullYear()} ${APP_NAME}. All rights
 export const WEB_CORNER_URL = "https://www.webcornor.com";
 export const WEB_CORNER_NAME = "Web Cornor";
 
+export const specialties = [
+  "Cardiology",
+  "Neurology",
+  "Dentistry",
+  "Ophthalmology",
+  "Pediatrics",
+  "Pulmonology",
+  "Orthopedics",
+  "Allergology",
+  "Immunology",
+  "Surgery",
+  "Oncology",
+  "General Practice",
+] as const;
+

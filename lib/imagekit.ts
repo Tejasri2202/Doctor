@@ -1,3 +1,4 @@
+// @lib/imagekit.ts
 import ImageKit from "imagekit";
 
 const imagekit = new ImageKit({
@@ -9,7 +10,8 @@ const imagekit = new ImageKit({
 export const uploadToImageKit = async (
   fileBuffer: Buffer,
   fileName: string,
-  folder: string
+  folder: string,
+  overwrite: boolean = true
 ): Promise<string> => {
   try {
     const response = await imagekit.upload({
@@ -17,10 +19,11 @@ export const uploadToImageKit = async (
       fileName,
       folder,
       useUniqueFileName: false, // Keeps your custom filename
+      overwriteFile: overwrite, // Allow overwriting existing files
     });
     return response.url;
   } catch (error) {
     console.error("ImageKit upload error:", error);
-    throw new Error("Failed to upload image");
+    throw new Error("Failed to upload file");
   }
 };

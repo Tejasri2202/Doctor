@@ -1,9 +1,9 @@
 "use client";
 
-import DocumentList from "@components/doctor/DocumentList";
 import { useDoctorStore } from "@stores/doctorStore";
 import Link from "next/link";
-import React from "react";
+import { toast } from "react-toastify";
+import React, { useState, useRef } from "react";
 import {
   FaUsers,
   FaTrophy,
@@ -12,10 +12,119 @@ import {
   FaCog,
   FaUpload,
   FaEye,
+  FaSpinner,
 } from "react-icons/fa";
+import axios from "axios";
 
-const page = () => {
-  const doctor = useDoctorStore((state) => state.doctor);
+// Define TypeScript interfaces
+interface DoctorDocument {
+  practiceLicense?: string;
+  medicalCertificate?: string;
+  identityProof?: string;
+}
+
+interface Doctor {
+  id: string;
+  name: string;
+  documents?: DoctorDocument;
+}
+
+interface UploadState {
+  practiceLicense: boolean;
+  medicalCertificate: boolean;
+  identityProof: boolean;
+}
+
+const DoctorDashboard: React.FC = () => {
+  const doctor = useDoctorStore((state) => state.doctor) as Doctor | null;
+  const updateDoctor = useDoctorStore((state) => state.updateDoctor);
+
+  const [uploading, setUploading] = useState<UploadState>({
+    practiceLicense: false,
+    medicalCertificate: false,
+    identityProof: false,
+  });
+
+  const fileInputRefs = {
+    practiceLicense: useRef<HTMLInputElement>(null),
+    medicalCertificate: useRef<HTMLInputElement>(null),
+    identityProof: useRef<HTMLInputElement>(null),
+  };
+
+  const handleFileUpload = async (
+    docType: keyof DoctorDocument,
+    file: File
+  ) => {
+    if (!file || !doctor) return;
+
+    // Check if file is PDF
+    if (file.type !== "application/pdf") {
+      alert("Please upload a PDF file");
+      return;
+    }
+
+    setUploading((prev) => ({ ...prev, [docType]: true }));
+
+    try {
+      const formData = new FormData();
+      formData.append("file", file);
+      formData.append("docType", docType);
+      formData.append("doctorId", doctor.id);
+      const response = await axios.post("/api/upload-doc", formData, {
+        headers: {
+          "Content-Type": "multipart/form-data",
+        },
+        timeout: 60000, // 60 second timeout for large files
+      });
+
+      if (response.data.success) {
+        // Update the doctor store with the new document URL
+        const updatedDoctor = {
+          ...doctor,
+          documents: {
+            ...doctor.documents,
+            [docType]: response.data.fileUrl,
+          },
+        };
+
+        if (updateDoctor) {
+          updateDoctor(updatedDoctor);
+        }
+
+        alert("Document uploaded successfully!");
+      }
+    } catch (error: any) {
+      toast.error(error.response.data.error);
+      alert("Failed to upload document. Please try again.");
+    } finally {
+      setUploading((prev) => ({ ...prev, [docType]: false }));
+    }
+  };
+
+  const handleUploadClick = (docType: keyof DoctorDocument) => {
+    const inputRef = fileInputRefs[docType];
+    if (inputRef && inputRef.current) {
+      inputRef.current.click();
+    }
+  };
+
+  const handleFileChange = (
+    e: React.ChangeEvent<HTMLInputElement>,
+    docType: keyof DoctorDocument
+  ) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      handleFileUpload(docType, file);
+    }
+    // Reset the input value to allow uploading the same file again if needed
+    e.target.value = "";
+  };
+
+  // Check if a document exists
+  const hasDocument = (docType: keyof DoctorDocument): boolean => {
+    return !!(doctor?.documents && doctor.documents[docType]);
+  };
+
   return (
     <div className="p-4 space-y-4">
       {/* First Row - 3 Cards */}
@@ -43,7 +152,7 @@ const page = () => {
                 Inactive
               </span>
             </div>
-            <button className="bg-blue-500 hover:bg-blue-600 text-white px-3 py-1 rounded-none text-xs font-medium transition-colors">
+            <button className="bg-blue-500 hover:bg-blue-600 text-white px-3 py-1 rounded-md text-xs font-medium transition-colors">
               Upgrade
             </button>
           </div>
@@ -59,7 +168,7 @@ const page = () => {
               <FaCreditCard className="w-4 h-4 text-gray-400" />
               <span className="text-gray-500 text-xs">Not Set</span>
             </div>
-            <button className="bg-transparent border border-blue-500 hover:bg-blue-50 text-blue-500 px-3 py-1 rounded-none text-xs font-medium transition-colors">
+            <button className="bg-transparent border border-blue-500 hover:bg-blue-50 text-blue-500 px-3 py-1 rounded-md text-xs font-medium transition-colors">
               Update
             </button>
           </div>
@@ -77,10 +186,11 @@ const page = () => {
           </div>
           <div className="flex justify-between items-center">
             <p className="text-gray-600 text-sm">
-              Update your professional details, contact information and locaios.
+              Update your professional details, contact information and
+              locations.
             </p>
             <Link href="/dashboard">
-              <button className="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-none text-sm font-medium transition-colors ml-4 shrink-0">
+              <button className="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-md text-sm font-medium transition-colors ml-4 shrink-0">
                 Edit Profile
               </button>
             </Link>
@@ -99,7 +209,7 @@ const page = () => {
             <p className="text-gray-600 text-sm">
               Manage notifications, privacy, and security preferences.
             </p>
-            <button className="bg-transparent border border-gray-400 hover:bg-gray-100 text-gray-700 px-4 py-2 rounded-none text-sm font-medium transition-colors ml-4 shrink-0">
+            <button className="bg-transparent border border-gray-400 hover:bg-gray-100 text-gray-700 px-4 py-2 rounded-md text-sm font-medium transition-colors ml-4 shrink-0">
               Manage Account
             </button>
           </div>
@@ -116,6 +226,29 @@ const page = () => {
           </span>
         </div>
 
+        {/* Hidden file inputs */}
+        <input
+          type="file"
+          ref={fileInputRefs.practiceLicense}
+          onChange={(e) => handleFileChange(e, "practiceLicense")}
+          accept=".pdf"
+          className="hidden"
+        />
+        <input
+          type="file"
+          ref={fileInputRefs.medicalCertificate}
+          onChange={(e) => handleFileChange(e, "medicalCertificate")}
+          accept=".pdf"
+          className="hidden"
+        />
+        <input
+          type="file"
+          ref={fileInputRefs.identityProof}
+          onChange={(e) => handleFileChange(e, "identityProof")}
+          accept=".pdf"
+          className="hidden"
+        />
+
         {/* Document Items */}
         <div className="space-y-2">
           {/* Practice License */}
@@ -129,13 +262,28 @@ const page = () => {
               </p>
             </div>
             <div className="flex gap-2">
-              <button className="flex items-center gap-2 bg-transparent border border-blue-500 text-blue-500 hover:bg-blue-50 px-3 py-1 rounded-md text-xs font-medium transition-colors">
-                <FaUpload className="w-3 h-3" />
-                Upload
-              </button>
-              {doctor?.documents?.practiceLicense && (
+              {!hasDocument("practiceLicense") && (
+                <button
+                  onClick={() => handleUploadClick("practiceLicense")}
+                  disabled={uploading.practiceLicense}
+                  className="flex items-center gap-2 bg-transparent border border-blue-500 text-blue-500 hover:bg-blue-50 px-3 py-1 rounded-md text-xs font-medium transition-colors disabled:opacity-50"
+                >
+                  {uploading.practiceLicense ? (
+                    <>
+                      <FaSpinner className="w-3 h-3 animate-spin" />
+                      Uploading...
+                    </>
+                  ) : (
+                    <>
+                      <FaUpload className="w-3 h-3" />
+                      Upload
+                    </>
+                  )}
+                </button>
+              )}
+              {hasDocument("practiceLicense") && (
                 <a
-                  href={doctor.documents.practiceLicense}
+                  href={doctor?.documents?.practiceLicense}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex items-center gap-2 bg-blue-500 text-white hover:bg-blue-600 px-3 py-1 rounded-md text-xs font-medium transition-colors"
@@ -158,13 +306,28 @@ const page = () => {
               </p>
             </div>
             <div className="flex gap-2">
-              <button className="flex items-center gap-2 bg-transparent border border-blue-500 text-blue-500 hover:bg-blue-50 px-3 py-1 rounded-md text-xs font-medium transition-colors">
-                <FaUpload className="w-3 h-3" />
-                Upload
-              </button>
-              {doctor?.documents?.medicalCertificate && (
+              {!hasDocument("medicalCertificate") && (
+                <button
+                  onClick={() => handleUploadClick("medicalCertificate")}
+                  disabled={uploading.medicalCertificate}
+                  className="flex items-center gap-2 bg-transparent border border-blue-500 text-blue-500 hover:bg-blue-50 px-3 py-1 rounded-md text-xs font-medium transition-colors disabled:opacity-50"
+                >
+                  {uploading.medicalCertificate ? (
+                    <>
+                      <FaSpinner className="w-3 h-3 animate-spin" />
+                      Uploading...
+                    </>
+                  ) : (
+                    <>
+                      <FaUpload className="w-3 h-3" />
+                      Upload
+                    </>
+                  )}
+                </button>
+              )}
+              {hasDocument("medicalCertificate") && (
                 <a
-                  href={doctor?.documents.medicalCertificate}
+                  href={doctor?.documents?.medicalCertificate}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex items-center gap-2 bg-blue-500 text-white hover:bg-blue-600 px-3 py-1 rounded-md text-xs font-medium transition-colors"
@@ -187,13 +350,28 @@ const page = () => {
               </p>
             </div>
             <div className="flex gap-2">
-              <button className="flex items-center gap-2 bg-transparent border border-blue-500 text-blue-500 hover:bg-blue-50 px-3 py-1 rounded-md text-xs font-medium transition-colors">
-                <FaUpload className="w-3 h-3" />
-                Upload
-              </button>
-              {doctor?.documents?.identityProof && (
+              {!hasDocument("identityProof") && (
+                <button
+                  onClick={() => handleUploadClick("identityProof")}
+                  disabled={uploading.identityProof}
+                  className="flex items-center gap-2 bg-transparent border border-blue-500 text-blue-500 hover:bg-blue-50 px-3 py-1 rounded-md text-xs font-medium transition-colors disabled:opacity-50"
+                >
+                  {uploading.identityProof ? (
+                    <>
+                      <FaSpinner className="w-3 h-3 animate-spin" />
+                      Uploading...
+                    </>
+                  ) : (
+                    <>
+                      <FaUpload className="w-3 h-3" />
+                      Upload
+                    </>
+                  )}
+                </button>
+              )}
+              {hasDocument("identityProof") && (
                 <a
-                  href={doctor?.documents.identityProof}
+                  href={doctor?.documents?.identityProof}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex items-center gap-2 bg-blue-500 text-white hover:bg-blue-600 px-3 py-1 rounded-md text-xs font-medium transition-colors"
@@ -214,4 +392,4 @@ const page = () => {
   );
 };
 
-export default page;
+export default DoctorDashboard;

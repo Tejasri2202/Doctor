@@ -212,10 +212,10 @@ export default function DoctorProfilePage() {
                   : "Location not available"}
               </div>
 
-              <div className="flex items-center text-gray-700">
+              {/* <div className="flex items-center text-gray-700">
                 <FaPhone className="mr-2 text-blue-600" />
                 {doctor.phone}
-              </div>
+              </div> */}
 
               {doctor.email && doctor.email.trim() !== "" && (
                 <div className="flex items-center text-gray-700">

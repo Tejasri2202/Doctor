@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef } from "react";
-import { useRouter } from "next/navigation";
+import Link from "next/link";
 import {
   FaStethoscope,
   FaHeart,
@@ -97,7 +97,6 @@ const specialties = [
 
 export default function SpecialtyGrid() {
   const sliderRef = useRef<HTMLDivElement>(null);
-  const router = useRouter();
 
   const scrollLeft = () => {
     if (sliderRef.current) {
@@ -111,13 +110,13 @@ export default function SpecialtyGrid() {
     }
   };
 
-  const handleClick = (name: string) => {
-    // slugify the name to make it URL-safe
-    //    const slug = name.toLowerCase().replace(/\s+/g, "-");
-    if (name === "General" || "general") {
-      router.push(`/doctors/type/${name}`);
+  const getHref = (name: string) => {
+    if (name === "General") {
+      return `/doctors/type/general`;
     } else {
-      router.push(`/doctors/specialty/${name}`);
+      // Convert to URL-friendly format (lowercase, spaces to hyphens)
+      const slug = name.toLowerCase().replace(/\s+/g, "-");
+      return `/doctors/specialty/${slug}`;
     }
   };
 
@@ -165,9 +164,9 @@ export default function SpecialtyGrid() {
         >
           <div className="flex space-x-6 w-max py-4 pr-16">
             {specialties.map((specialty) => (
-              <div
+              <Link
                 key={specialty.id}
-                onClick={() => handleClick(specialty.name)}
+                href={getHref(specialty.name)}
                 className="flex-shrink-0 w-64 bg-white rounded-xl shadow-sm overflow-hidden border border-gray-100 hover:shadow-md transition-all duration-300 cursor-pointer"
               >
                 <div className="p-6 flex flex-col items-center text-center h-full">
@@ -181,7 +180,7 @@ export default function SpecialtyGrid() {
                     {specialty.description}
                   </p>
                 </div>
-              </div>
+              </Link>
             ))}
           </div>
         </div>

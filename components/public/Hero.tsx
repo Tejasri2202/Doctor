@@ -8,15 +8,132 @@ import {
   FaStethoscope,
   FaMapMarkerAlt,
   FaCheckCircle,
+  FaChevronDown,
 } from "react-icons/fa";
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
+import axios from "axios";
+import { useRouter } from "next/navigation";
+
+// Specialty options
+const specialties = [
+  "Cardiology",
+  "Neurology",
+  "Dentistry",
+  "Ophthalmology",
+  "Pediatrics",
+  "Pulmonology",
+  "Orthopedics",
+  "Allergology",
+  "Immunology",
+  "Surgery",
+  "Oncology",
+  "General",
+] as const;
+
+interface Doctor {
+  id: string;
+  name: string;
+  specialty: string;
+}
 
 export default function Hero() {
-  const [searchType, setSearchType] = useState("doctor");
+  const [searchType, setSearchType] = useState<
+    "doctor" | "specialty" | "location"
+  >("doctor");
   const [searchQuery, setSearchQuery] = useState("");
+  const [selectedSpecialty, setSelectedSpecialty] = useState("");
+  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+  const [doctors, setDoctors] = useState<Doctor[]>([]);
+  const [filteredDoctors, setFilteredDoctors] = useState<Doctor[]>([]);
+  const [showDoctorSuggestions, setShowDoctorSuggestions] = useState(false);
+  const [loadingDoctors, setLoadingDoctors] = useState(false);
+  const searchRef = useRef<HTMLDivElement>(null);
+  const router = useRouter();
+
+  // Fetch all doctors on component mount
+  useEffect(() => {
+    const fetchDoctors = async () => {
+      setLoadingDoctors(true);
+      try {
+        const response = await axios.get("/api/all-doctors");
+        // Extract doctors array from the response
+        const doctorsData = response.data.doctors || [];
+        setDoctors(doctorsData);
+      } catch (error) {
+        console.error("Error fetching doctors:", error);
+        setDoctors([]);
+      } finally {
+        setLoadingDoctors(false);
+      }
+    };
+
+    fetchDoctors();
+  }, []);
+
+  // Filter doctors based on search query
+  useEffect(() => {
+    if (
+      searchQuery.trim() &&
+      searchType === "doctor" &&
+      Array.isArray(doctors)
+    ) {
+      const query = searchQuery.toLowerCase();
+      const filtered = doctors.filter((doctor) =>
+        doctor.name.toLowerCase().includes(query)
+      );
+      setFilteredDoctors(filtered);
+      setShowDoctorSuggestions(true);
+    } else {
+      setShowDoctorSuggestions(false);
+    }
+  }, [searchQuery, searchType, doctors]);
+
+  // Close suggestions when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (
+        searchRef.current &&
+        !searchRef.current.contains(event.target as Node)
+      ) {
+        setShowDoctorSuggestions(false);
+      }
+    };
+
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, []);
 
   const handleSearch = () => {
-    console.log(`Searching ${searchType}: ${searchQuery}`);
+    if (searchType === "doctor" && searchQuery.trim()) {
+      // For doctor search, we only use suggestions - no general search
+      // If user presses enter without selecting a suggestion, do nothing
+      return;
+    } else if (searchType === "specialty" && selectedSpecialty) {
+      if (selectedSpecialty === "General") {
+        router.push(`/doctors/type/general`);
+      } else {
+        router.push(`/doctors/specialty/${selectedSpecialty.toLowerCase()}`);
+      }
+    } else if (searchType === "location" && searchQuery.trim()) {
+      // For location search, navigate to search results
+      router.push(
+        `/search/results?type=location&query=${encodeURIComponent(searchQuery)}`
+      );
+    }
+  };
+
+  const handleSpecialtySelect = (specialty: string) => {
+    setSelectedSpecialty(specialty);
+    setIsDropdownOpen(false);
+  };
+
+  const handleDoctorSelect = (doctor: Doctor) => {
+    setSearchQuery(doctor.name);
+    setShowDoctorSuggestions(false);
+    // Navigate directly to doctor's page
+    router.push(`/doctors/${doctor.id}`);
   };
 
   return (
@@ -74,6 +191,7 @@ export default function Hero() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 0.2 }}
               className="bg-white p-6 rounded-xl shadow-lg border border-gray-200"
+              ref={searchRef}
             >
               {/* Search type tabs */}
               <div className="flex mb-4 border-b border-gray-200">
@@ -115,27 +233,99 @@ export default function Hero() {
               {/* Search input */}
               <div className="flex flex-col sm:flex-row gap-3">
                 <div className="relative flex-1">
-                  <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                    <FaSearch className="text-gray-400" />
-                  </div>
-                  <input
-                    type="text"
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder={
-                      searchType === "doctor"
-                        ? "Search by doctor name"
-                        : searchType === "specialty"
-                        ? "Search by medical specialty"
-                        : "Search by city or zip code"
-                    }
-                    className="pl-10 pr-4 py-3 w-full rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white"
-                    onKeyPress={(e) => e.key === "Enter" && handleSearch()}
-                  />
+                  {searchType === "specialty" ? (
+                    // Specialty dropdown
+                    <div className="relative">
+                      <button
+                        type="button"
+                        onClick={() => setIsDropdownOpen(!isDropdownOpen)}
+                        className="w-full pl-10 pr-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white text-left flex items-center justify-between"
+                      >
+                        <span
+                          className={
+                            selectedSpecialty
+                              ? "text-gray-900"
+                              : "text-gray-400"
+                          }
+                        >
+                          {selectedSpecialty || "Select a specialty"}
+                        </span>
+                        <FaChevronDown
+                          className={`text-gray-400 transition-transform ${
+                            isDropdownOpen ? "rotate-180" : ""
+                          }`}
+                        />
+                      </button>
+
+                      {isDropdownOpen && (
+                        <div className="absolute z-10 w-full mt-1 bg-white border border-gray-200 rounded-lg shadow-lg max-h-60 overflow-y-auto">
+                          {specialties.map((specialty) => (
+                            <button
+                              key={specialty}
+                              type="button"
+                              onClick={() => handleSpecialtySelect(specialty)}
+                              className="w-full px-4 py-3 text-left hover:bg-blue-50 hover:text-blue-600 transition-colors"
+                            >
+                              {specialty}
+                            </button>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  ) : (
+                    // Regular text input for doctor name or location
+                    <div className="relative">
+                      <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                        <FaSearch className="text-gray-400" />
+                      </div>
+                      <input
+                        type="text"
+                        value={searchQuery}
+                        onChange={(e) => setSearchQuery(e.target.value)}
+                        onFocus={() =>
+                          searchType === "doctor" &&
+                          setShowDoctorSuggestions(true)
+                        }
+                        placeholder={
+                          searchType === "doctor"
+                            ? "Search by doctor name"
+                            : "Search by city or zip code"
+                        }
+                        className="pl-10 pr-4 py-3 w-full rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white"
+                        onKeyPress={(e) => e.key === "Enter" && handleSearch()}
+                      />
+
+                      {/* Doctor suggestions dropdown */}
+                      {searchType === "doctor" &&
+                        showDoctorSuggestions &&
+                        filteredDoctors.length > 0 && (
+                          <div className="absolute z-10 w-full mt-1 bg-white border border-gray-200 rounded-lg shadow-lg max-h-60 overflow-y-auto">
+                            {filteredDoctors.map((doctor) => (
+                              <button
+                                key={doctor.id}
+                                type="button"
+                                onClick={() => handleDoctorSelect(doctor)}
+                                className="w-full px-4 py-3 text-left hover:bg-blue-50 hover:text-blue-600 transition-colors flex items-center gap-2"
+                              >
+                                <FaUserMd className="text-gray-400" />
+                                {doctor.name}
+                                {doctor.specialty
+                                  ? ` - ${doctor.specialty}`
+                                  : ""}
+                              </button>
+                            ))}
+                          </div>
+                        )}
+                    </div>
+                  )}
                 </div>
                 <button
                   onClick={handleSearch}
-                  className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg font-medium transition-colors shadow-lg whitespace-nowrap hover:shadow-xl flex items-center gap-2"
+                  disabled={
+                    (searchType === "specialty" && !selectedSpecialty) ||
+                    (searchType !== "specialty" && !searchQuery.trim())
+                  }
+                  className="bg-blue-600 hover:bg-blue-700 disabled:bg-gray-400 disabled:cursor-not-allowed text-white px-6 py-3 rounded-lg font-medium transition-colors shadow-lg whitespace-nowrap hover:shadow-xl flex items-center gap-2"
                 >
                   <FaSearch />
                   Search

@@ -127,7 +127,7 @@ export default function AdminDashboard() {
 
       {/* Tabs Navigation */}
       <div className="flex gap-4 border-b border-gray-200 pb-2">
-        {["doctors", "referrals", "messages"].map((t) => (
+        {["doctors"].map((t) => (
           <button
             key={t}
             onClick={() => setTab(t)}

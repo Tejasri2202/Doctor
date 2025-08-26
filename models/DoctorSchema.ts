@@ -41,6 +41,11 @@ const DoctorSchema = new mongoose.Schema({
     required: true,
     enum: ["general", "specialist"],
   },
+    status: {
+    type: String,
+    default: "pending",
+    enum: ["pending", "approved", "rejected"],
+  },
   specialty: {
     type: String,
     maxlength: 100,

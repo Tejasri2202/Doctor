@@ -6,6 +6,12 @@ import { FiPlus, FiX, FiClock, FiTag, FiEdit2, FiTrash2 } from "react-icons/fi";
 import { FaBookOpen } from "react-icons/fa";
 import { useDoctorStore } from "@stores/doctorStore";
 import BlogList from "@components/common/BlogList";
+import {
+  createBlog,
+  deleteBlog,
+  editBlog,
+  getDoctorBlogs,
+} from "service/apiService";
 
 // Define the Blog interface
 interface Blog {
@@ -37,9 +43,9 @@ const BlogPage = () => {
 
   const fetchBlogs = async () => {
     try {
-      const res = await axios.get(`/api/blog?doctorId=${doctorId}`);
-      if (res.data.success) {
-        setBlogs(res.data.blog);
+      const res = await getDoctorBlogs(doctorId!);
+      if (res.success) {
+        setBlogs(res.blog);
       }
     } catch (err) {
       console.error("Failed to fetch blogs:", err);
@@ -96,7 +102,7 @@ const BlogPage = () => {
   const handleDelete = async (blogId: string) => {
     if (window.confirm("Are you sure you want to delete this blog post?")) {
       try {
-        await axios.delete(`/api/blog/${blogId}`);
+        await deleteBlog(blogId);
         fetchBlogs();
       } catch (err) {
         console.error("Error deleting blog:", err);
@@ -121,9 +127,9 @@ const BlogPage = () => {
 
     try {
       if (editingBlog) {
-        await axios.put(`/api/blog/${editingBlog._id}`, blogData);
+        await editBlog(editingBlog._id, blogData);
       } else {
-        await axios.post("/api/blog", blogData);
+        await createBlog(blogData);
       }
       closeModal();
       fetchBlogs();

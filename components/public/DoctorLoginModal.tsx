@@ -8,6 +8,7 @@ import { FaTimes, FaSpinner, FaArrowLeft } from "react-icons/fa";
 import Image from "next/image";
 import { useDoctorStore } from "@stores/doctorStore";
 import { useRouter } from "next/navigation";
+import { doctorLogin } from "service/apiService";
 
 interface DoctorLoginModalProps {
   isOpen: boolean;
@@ -112,10 +113,9 @@ export default function DoctorLoginModal({
             password: loginData.password,
           };
 
-      const response = await axios.post("/api/doctor-login", loginPayload);
-
-      if (response.data.success) {
-        const doctorData = response.data.doctor;
+      const response = await doctorLogin(loginPayload);
+      if (response.success) {
+        const doctorData = response.doctor;
         // Clean the data before storing (remove server metadata)
         const { createdAt, updatedAt, __v, ...cleanDoctorData } = doctorData;
         setDoctor(cleanDoctorData);

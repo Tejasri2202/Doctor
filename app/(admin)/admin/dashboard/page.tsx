@@ -11,6 +11,7 @@ import {
   FaTimes,
 } from "react-icons/fa";
 import Link from "next/link";
+import { updateDoctorStatus } from "service/apiService";
 
 export default function AdminDashboard() {
   const [tab, setTab] = useState("doctors");
@@ -35,7 +36,33 @@ export default function AdminDashboard() {
     };
     fetchDashboard();
   }, []);
+  const updateDoctorStatusClick = async (
+    doctorId: string,
+    status: "approved" | "rejected"
+  ) => {
+    try {
+      await updateDoctorStatus(doctorId, status);
+      // Update local state to reflect the change
+      setDoctors((prev) =>
+        prev.map((doc) => (doc.id === doctorId ? { ...doc, status } : doc))
+      );
 
+      setStats((prev: any) => {
+        const doctor = doctors.find((d) => d.id === doctorId);
+        if (!doctor) return prev;
+
+        if (doctor.status === "pending") {
+          return {
+            ...prev,
+            pendingDoctors: Math.max(0, (prev?.pendingDoctors ?? 0) - 1),
+          };
+        }
+        return prev;
+      });
+    } catch (err) {
+      alert("Failed to update doctor status");
+    }
+  };
   const getStatusBadge = (status: string) => {
     const colors: Record<string, string> = {
       pending: "bg-amber-100 text-amber-700",
@@ -168,10 +195,21 @@ export default function AdminDashboard() {
                 </Link>
                 {doc.status === "pending" && (
                   <>
-                    <button className="flex items-center gap-1 text-sm bg-emerald-500 text-white px-3 py-1.5 rounded-lg hover:bg-emerald-600 transition">
+                    <button
+                      onClick={() =>
+                        updateDoctorStatusClick(doc.id, "approved")
+                      }
+                      className="flex items-center gap-1 text-sm bg-emerald-500 text-white px-3 py-1.5 rounded-lg hover:bg-emerald-600 transition"
+                    >
                       <FaCheck /> Approve
                     </button>
-                    <button className="flex items-center gap-1 text-sm bg-rose-500 text-white px-3 py-1.5 rounded-lg hover:bg-rose-600 transition">
+
+                    <button
+                      onClick={() =>
+                        updateDoctorStatusClick(doc.id, "rejected")
+                      }
+                      className="flex items-center gap-1 text-sm bg-rose-500 text-white px-3 py-1.5 rounded-lg hover:bg-rose-600 transition"
+                    >
                       <FaTimes /> Reject
                     </button>
                   </>

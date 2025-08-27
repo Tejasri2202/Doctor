@@ -11,6 +11,7 @@ import {
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import axios from "axios";
+import { getDoctors } from "service/apiService";
 
 interface Specialist {
   id: number;
@@ -36,9 +37,9 @@ export default function DoctorsDisplay() {
   useEffect(() => {
     const fetchDoctors = async () => {
       try {
-        const response = await axios.get("/api/doctors");
-        setSpecialists(response.data.specialists);
-        setGeneralDoctors(response.data.generalDoctors);
+        const response = await getDoctors();
+        setSpecialists(response.specialists);
+        setGeneralDoctors(response.generalDoctors);
       } catch (error) {
         console.error("Failed to fetch doctors", error);
       }

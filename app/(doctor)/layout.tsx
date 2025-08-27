@@ -7,6 +7,7 @@ import { useDoctorStore } from "@stores/doctorStore";
 import { useRouter } from "next/navigation";
 import axios from "axios";
 import { FiPower, FiMenu, FiX } from "react-icons/fi";
+import { changeDoctorProfile } from "service/apiService";
 
 export default function DoctorDashboardLayout({
   children,
@@ -36,14 +37,13 @@ export default function DoctorDashboardLayout({
     if (!doctor) return;
 
     try {
-      const response = await axios.put("/api/doctors", doctor);
+      const response = await changeDoctorProfile(doctor);
       if (response.status === 200) {
         alert("Changes saved successfully!");
       } else {
         throw new Error("Save failed");
       }
     } catch (error) {
-      console.error("Save error:", error);
       alert("Failed to save changes");
     }
   };

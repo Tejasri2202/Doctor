@@ -23,9 +23,7 @@ export async function GET(req: Request) {
     const allMessages = await Message.countDocuments();
 
     // Doctors list (only accepted/approved doctors)
-    const doctorsRaw = await Doctor.find({
-      status: { $nin: ["pending", "rejected"] },
-    })
+    const doctorsRaw = await Doctor.find()
       .select("id firstName lastName specialty email documents createdAt status")
       .sort({ createdAt: -1 })
       .lean();

@@ -17,6 +17,7 @@ import axios from "axios";
 import { toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import { specialties } from "@constants/common";
+import { doctorRegistration } from "service/apiService";
 
 type Specialty = (typeof specialties)[number];
 type Gender = "male" | "female" | "other";
@@ -261,12 +262,8 @@ export default function DoctorRegistrationModal({
       // Append locations
       formDataToSend.append("locations", JSON.stringify(locations));
 
-      const response = await axios.post("/api/doctors", formDataToSend, {
-        headers: {
-          "Content-Type": "multipart/form-data",
-        },
-      });
-      if (response.data.success) {
+      const response = await doctorRegistration(formDataToSend);
+      if (response.success) {
         Swal.fire({
           icon: "success",
           title: "Registration Successful",

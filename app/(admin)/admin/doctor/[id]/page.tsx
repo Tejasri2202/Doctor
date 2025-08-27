@@ -9,5 +9,5 @@ export default function DoctorProfilePage() {
   const params = useParams();
   const doctorId = params.id as string;
 
-  return <DoctorProfile doctorId={doctorId} />;
+  return <DoctorProfile doctorId={doctorId} isAdmin={true} />;
 }

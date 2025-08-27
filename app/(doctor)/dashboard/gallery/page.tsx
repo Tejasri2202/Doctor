@@ -5,6 +5,7 @@ import axios from "axios";
 import { FiPlus, FiX } from "react-icons/fi";
 import { useDoctorStore } from "@stores/doctorStore";
 import { FaCamera, FaCameraRetro } from "react-icons/fa";
+import { createDoctorGallery, getDoctorGallery } from "service/apiService";
 const GalleryPage = () => {
   const { doctor, updateDoctor } = useDoctorStore();
   const doctorId = doctor?.id ?? ""; // replace with Zustand later
@@ -23,9 +24,9 @@ const GalleryPage = () => {
   } | null>(null);
   const fetchGallery = async () => {
     try {
-      const res = await axios.get(`/api/gallery?doctorId=${doctorId}`);
-      if (res.data.success) {
-        setGallery(res.data.gallery);
+      const res = await getDoctorGallery(doctorId);
+      if (res.success) {
+        setGallery(res.gallery);
       }
     } catch (err) {
       console.error("Failed to fetch gallery:", err);
@@ -74,7 +75,7 @@ const GalleryPage = () => {
     formData.append("image", imageFile);
 
     try {
-      await axios.post("/api/gallery", formData);
+      await createDoctorGallery(formData);
       closeModal();
       fetchGallery();
     } catch (err) {

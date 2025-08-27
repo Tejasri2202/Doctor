@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
 import { useDoctorStore } from "@stores/doctorStore";
+import { getDoctorReferral } from "service/apiService";
 
 const ReferralsPage = () => {
   const [activeTab, setActiveTab] = useState<"sent" | "received">("sent");
@@ -23,7 +24,7 @@ const ReferralsPage = () => {
 
       try {
         setLoading(true);
-        const response = await axios.get(`/api/referral/doctor/${doctor.id}`);
+        const response = await getDoctorReferral(doctor.id);
         setReferrals({
           sent: response.data.data.sentReferrals || [],
           received: response.data.data.receivedReferrals || [],

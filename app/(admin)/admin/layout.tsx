@@ -1,6 +1,6 @@
-// app/admin/layout.tsx
+"use client";
 import "../../globals.css";
-// app/admin/dashboard/layout.tsx
+
 import type { ReactNode } from "react";
 import Link from "next/link";
 import Image from "next/image";

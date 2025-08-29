@@ -16,7 +16,7 @@ export default function AdminLogin() {
       formData.password === "1234"
     ) {
       localStorage.setItem("adminLoggedIn", "true");
-      router.push("/dashboard");
+      router.push("/admin/dashboard");
     } else {
       alert("Invalid credentials");
     }

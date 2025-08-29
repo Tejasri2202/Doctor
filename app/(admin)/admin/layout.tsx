@@ -5,8 +5,22 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { FaShieldAlt, FaSignOutAlt, FaHome } from "react-icons/fa";
-
+import { useEffect } from "react";
+import { useRouter } from "next/navigation";
 export default function DashboardLayout({ children }: { children: ReactNode }) {
+  const router = useRouter();
+  useEffect(() => {
+    const loggedIn = localStorage.getItem("adminLoggedIn");
+    if (!loggedIn) {
+      router.push("/admin-login");
+    }
+  }, [router]);
+
+  const handleLogout = () => {
+    localStorage.removeItem("adminLoggedIn");
+    router.push("/admin-login");
+  };
+
   return (
     <html lang="en">
       <body>
@@ -37,13 +51,13 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
 
               {/* Right actions */}
               <div>
-                <Link
-                  href="/admin-login"
+                <button
+                  onClick={handleLogout}
                   className="inline-flex items-center px-2 sm:px-3 py-2 border border-gray-300 rounded-md text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition"
                 >
                   <FaSignOutAlt className="mr-1 h-4 w-4" />
                   <span className="hidden sm:inline">Logout</span>
-                </Link>
+                </button>
               </div>
             </div>
           </header>

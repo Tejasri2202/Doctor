@@ -1,18 +1,26 @@
 "use client";
 import React, { useState } from "react";
 import { FaUser, FaLock, FaEye, FaEyeSlash, FaShieldAlt } from "react-icons/fa";
-
+import { useRouter } from "next/navigation";
 export default function AdminLogin() {
   const [showPassword, setShowPassword] = useState(false);
   const [formData, setFormData] = useState({
     email: "",
     password: "",
   });
-
+  const router = useRouter();
   const handleSubmit = (e: any) => {
     e.preventDefault();
-    console.log("Login attempt:", formData);
-    // Add your authentication logic here
+    if (
+      formData.email === "bigdaddy2030@gmail.com" &&
+      formData.password === "1234"
+    ) {
+      localStorage.setItem("adminLoggedIn", "true");
+      router.push("/dashboard");
+    } else {
+      alert("Invalid credentials");
+    }
+    // simple hardcoded login
   };
 
   const handleChange = (e: any) => {

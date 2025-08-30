@@ -117,10 +117,7 @@ export default function Hero() {
         router.push(`/doctors/specialty/${selectedSpecialty.toLowerCase()}`);
       }
     } else if (searchType === "location" && searchQuery.trim()) {
-      // For location search, navigate to search results
-      router.push(
-        `/search/results?type=location&query=${encodeURIComponent(searchQuery)}`
-      );
+      router.push(`/doctors/location/${searchQuery.trim()}`);
     }
   };
 
@@ -289,7 +286,7 @@ export default function Hero() {
                         placeholder={
                           searchType === "doctor"
                             ? "Search by doctor name"
-                            : "Search by city or zip code"
+                            : "Search by address"
                         }
                         className="pl-10 pr-4 py-3 w-full rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white"
                         onKeyPress={(e) => e.key === "Enter" && handleSearch()}

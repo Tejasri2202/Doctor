@@ -12,12 +12,17 @@ import {
 } from "react-icons/fa";
 import Link from "next/link";
 import { updateDoctorStatus } from "service/apiService";
+import ReferralsList from "@components/admin/ReferralsList";
+import DoctorsList from "@components/admin/DoctorsList";
+import MessagesPanel from "@components/admin/MessagesPanel";
 
 export default function AdminDashboard() {
   const [tab, setTab] = useState("doctors");
   const [loading, setLoading] = useState(true);
   const [stats, setStats] = useState<any>(null);
   const [doctors, setDoctors] = useState<any[]>([]);
+  const [messagesData, setMessagesData] = useState<any[]>([]);
+  const [referralsData, setReferralsData] = useState<any[]>([]);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -27,6 +32,8 @@ export default function AdminDashboard() {
         const res = await axios.get("/api/admin/dashboard");
         setStats(res.data.stats);
         setDoctors(res.data.doctors);
+        setReferralsData(res.data.referrals);
+        setMessagesData(res.data.messages);
       } catch (err) {
         setError("Failed to load dashboard data");
         console.error(err);
@@ -113,7 +120,7 @@ export default function AdminDashboard() {
         <div className="bg-white shadow-lg rounded-xl p-6 flex flex-col justify-between h-36">
           <div className="flex justify-between items-center">
             <h3 className="text-sm font-medium text-gray-500">
-              Pending Reviews
+              Pending Doctors
             </h3>
             <FaFileAlt className="text-gray-700" />
           </div>
@@ -154,7 +161,7 @@ export default function AdminDashboard() {
 
       {/* Tabs Navigation */}
       <div className="flex gap-4 border-b border-gray-200 pb-2">
-        {["doctors"].map((t) => (
+        {["doctors", "referrals", "messages"].map((t) => (
           <button
             key={t}
             onClick={() => setTab(t)}
@@ -171,68 +178,21 @@ export default function AdminDashboard() {
 
       {/* Doctors Tab */}
       {tab === "doctors" && (
-        <div className="bg-white p-6 rounded-xl shadow-lg space-y-4">
-          <h2 className="text-xl font-semibold text-gray-800">
-            Registered Doctors
-          </h2>
-          {doctors.map((doc) => (
-            <div
-              key={doc.id}
-              className="flex justify-between items-center p-4 bg-gray-50 rounded-lg"
-            >
-              <div>
-                <p className="font-medium text-gray-800">{doc.name}</p>
-                <p className="text-sm text-gray-500">{doc.specialty}</p>
-                <p className="text-xs text-gray-400">{doc.email}</p>
-              </div>
-              <div className="flex gap-2 items-center">
-                {getStatusBadge(doc.status)}
-                <Link
-                  href={`/admin/doctor/${doc.id}`}
-                  className="flex items-center gap-1 text-sm bg-blue-500 text-white px-3 py-1.5 rounded-lg hover:bg-blue-600 transition"
-                >
-                  <FaEye /> View
-                </Link>
-                {doc.status === "pending" && (
-                  <>
-                    <button
-                      onClick={() =>
-                        updateDoctorStatusClick(doc.id, "approved")
-                      }
-                      className="flex items-center gap-1 text-sm bg-emerald-500 text-white px-3 py-1.5 rounded-lg hover:bg-emerald-600 transition"
-                    >
-                      <FaCheck /> Approve
-                    </button>
-
-                    <button
-                      onClick={() =>
-                        updateDoctorStatusClick(doc.id, "rejected")
-                      }
-                      className="flex items-center gap-1 text-sm bg-rose-500 text-white px-3 py-1.5 rounded-lg hover:bg-rose-600 transition"
-                    >
-                      <FaTimes /> Reject
-                    </button>
-                  </>
-                )}
-              </div>
-            </div>
-          ))}
-        </div>
+        <DoctorsList
+          doctors={doctors}
+          getStatusBadge={getStatusBadge}
+          updateDoctorStatusClick={updateDoctorStatusClick}
+        />
       )}
+
+      {tab === "referrals" && <ReferralsList referrals={referralsData} />}
 
       {/* Messages Tab (simple broadcast input) */}
       {tab === "messages" && (
-        <div className="bg-white p-6 rounded-xl shadow-lg space-y-3">
-          <h2 className="text-xl font-semibold text-gray-800">Messages</h2>
-          <textarea
-            className="w-full border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none"
-            rows={3}
-            placeholder="Type a broadcast message..."
-          />
-          <button className="flex items-center gap-2 bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition">
-            <FaPaperPlane /> Send Broadcast
-          </button>
-        </div>
+        <MessagesPanel
+          messages={messagesData}
+          onSendMessage={(msg) => console.log("Send:", msg)}
+        />
       )}
     </div>
   );

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import dbConnect from "@lib/dbConnect";
 import Doctor from "@models/DoctorSchema";
+import Referral from "@models/ReferralSchema";
 import { uploadToImageKit } from "@lib/imagekit";
 
 // Helper functions remain the same
@@ -44,28 +45,27 @@ export async function POST(req: Request) {
   try {
     // Upload images
     const imageUrls: string[] = [];
-   for (const file of files) {
-        if (file.size > 0) {
-            const buffer = Buffer.from(await file.arrayBuffer());
-            const extension = getExtension(file.name);
-            const shortName = patientFullName.replace(/\s+/g, "-").slice(0, 8);
-            const randomDigits = Math.floor(10000000 + Math.random() * 90000000); // 8 random digits
-            const fileName = `referral_${shortName}_${formatTimestamp()}_${randomDigits}${extension}`;
-            
-            const imageUrl = await uploadToImageKit(buffer, fileName, "referrals");
-            if (imageUrl) {
-            imageUrls.push(imageUrl);
-            }
+    for (const file of files) {
+      if (file.size > 0) {
+        const buffer = Buffer.from(await file.arrayBuffer());
+        const extension = getExtension(file.name);
+        const shortName = patientFullName.replace(/\s+/g, "-").slice(0, 8);
+        const randomDigits = Math.floor(10000000 + Math.random() * 90000000);
+        const fileName = `referral_${shortName}_${formatTimestamp()}_${randomDigits}${extension}`;
+
+        const imageUrl = await uploadToImageKit(buffer, fileName, "referrals");
+        if (imageUrl) {
+          imageUrls.push(imageUrl);
         }
+      }
     }
-    // Find doctors using string IDs
+
+    // Find doctors using your custom string IDs
     const [senderDoctor, recipientDoctor] = await Promise.all([
       Doctor.findOne({ id: referredBy }),
-      Doctor.findOne({ id: referredTo })
+      Doctor.findOne({ id: referredTo }),
     ]);
-    console.log("Sender Doctor:", senderDoctor);
-    console.log("Recipient Doctor:", recipientDoctor);
-    
+
     if (!senderDoctor) {
       return NextResponse.json(
         { success: false, message: "Referring doctor not found" },
@@ -80,33 +80,30 @@ export async function POST(req: Request) {
       );
     }
 
-    // Create referral with string IDs
-    const newReferral = {
+    // Create referral in the separate collection using your custom IDs
+    const newReferral = await Referral.create({
+      doctorId: referredBy, // Use your custom string ID
+      doctorName: `${senderDoctor.firstName} ${senderDoctor.lastName}`,
       patientFullName,
       description,
       images: imageUrls,
-      referredTo: referredTo,  // Store as string
-      referredToName: `${recipientDoctor.firstName} ${recipientDoctor.lastName}`, // Optional: store recipient name
-      referredToSpecialty: recipientDoctor.specialty, // Optional: store specialty
+      referredTo: referredTo, // Use your custom string ID
+      referredToName: `${recipientDoctor.firstName} ${recipientDoctor.lastName}`,
+      referredToSpecialty: recipientDoctor.specialty,
       status: "pending",
-      createdAt: new Date()
-    };
-
-    senderDoctor.referrals.push(newReferral);
-    await senderDoctor.save();
-
-    return NextResponse.json({ 
-      success: true, 
-      referral: newReferral,
-      message: "Referral created successfully"
     });
 
+    return NextResponse.json({
+      success: true,
+      referral: newReferral,
+      message: "Referral created successfully",
+    });
   } catch (error: any) {
     console.error("Error creating referral:", error);
     return NextResponse.json(
-      { 
-        success: false, 
-        message: error.message || "Internal server error" 
+      {
+        success: false,
+        message: error.message || "Internal server error",
       },
       { status: 500 }
     );

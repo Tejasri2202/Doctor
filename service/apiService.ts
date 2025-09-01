@@ -140,3 +140,22 @@ export const getDoctorReferral = async (doctorId: string) => {
     throw error;
   }
 };
+
+export const updateReferralStatus = async (
+  referralId: string,
+  status: "accepted" | "rejected",
+  doctorId: string
+) => {
+  try {
+    const response = await axios.put(`/api/referral/status/${referralId}`, {
+      status,
+      doctorId,
+    });
+    return response.data;
+  } catch (error: any) {
+    console.error("Error updating referral status:", error);
+    throw new Error(
+      error.response?.data?.message || "Failed to update referral status"
+    );
+  }
+};

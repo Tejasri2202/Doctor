@@ -41,7 +41,7 @@ const DoctorSchema = new mongoose.Schema({
     required: true,
     enum: ["general", "specialist"],
   },
-    status: {
+  status: {
     type: String,
     default: "pending",
     enum: ["pending", "approved", "rejected"],
@@ -199,54 +199,11 @@ const DoctorSchema = new mongoose.Schema({
       },
     },
   ],
-  referrals: [
-    {
-      patientFullName: {
-        type: String,
-        required: true,
-        maxlength: 200,
-      },
-      description: {
-        type: String,
-        required: true,
-      },
-      images: {
-        type: [String],
-        validate: {
-          validator: function (images: string[]) {
-            return images.length <= 3;
-          },
-          message: "Cannot have more than 3 images per referral",
-        },
-      },
-      referredTo: {
-        type: String,
-        required: true,
-      },
-      referredToName: {
-        type: String,
-        required: true,
-      },
-      referredToSpecialty: {
-        type: String,
-        required: true,
-      },
-      status: {
-        type: String,
-        enum: ["pending", "accepted", "rejected"],
-        default: "pending",
-      },
-      createdAt: {
-        type: Date,
-        default: Date.now,
-      },
-    },
-  ],
-documents: {
-  practiceLicense: String,
-  medicalCertificate: String,
-  identityProof: String,
-},
+  documents: {
+    practiceLicense: String,
+    medicalCertificate: String,
+    identityProof: String,
+  },
   createdAt: {
     type: Date,
     default: Date.now,

@@ -1,9 +1,8 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import axios from "axios";
 import { useDoctorStore } from "@stores/doctorStore";
-import { getDoctorReferral } from "service/apiService";
+import { getDoctorReferral, updateReferralStatus } from "service/apiService";
 
 const ReferralsPage = () => {
   const [activeTab, setActiveTab] = useState<"sent" | "received">("sent");
@@ -14,6 +13,7 @@ const ReferralsPage = () => {
   }>({ sent: [], received: [] });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [updatingId, setUpdatingId] = useState<string | null>(null);
 
   const doctor = useDoctorStore((state) => state.doctor);
 
@@ -51,28 +51,56 @@ const ReferralsPage = () => {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, []);
 
-  const currentReferrals =
-    activeTab === "sent" ? referrals.sent : referrals.received;
-
   const handleAcceptReferral = async (referralId: string) => {
+    if (!doctor?.id) return;
+
     try {
-      // Implement your accept referral logic here
-      console.log("Accepting referral:", referralId);
-      // await axios.put(`/api/referrals/${referralId}/accept`);
-    } catch (err) {
+      setUpdatingId(referralId);
+      await updateReferralStatus(referralId, "accepted", doctor.id);
+
+      // Update local state to reflect the change
+      setReferrals((prev) => ({
+        ...prev,
+        received: prev.received.map((ref) =>
+          ref.referral._id === referralId
+            ? { ...ref, referral: { ...ref.referral, status: "accepted" } }
+            : ref
+        ),
+      }));
+    } catch (err: any) {
       console.error("Error accepting referral:", err);
+      alert(err.message || "Failed to accept referral");
+    } finally {
+      setUpdatingId(null);
     }
   };
 
   const handleRejectReferral = async (referralId: string) => {
+    if (!doctor?.id) return;
+
     try {
-      // Implement your reject referral logic here
-      console.log("Rejecting referral:", referralId);
-      // await axios.put(`/api/referrals/${referralId}/reject`);
-    } catch (err) {
+      setUpdatingId(referralId);
+      await updateReferralStatus(referralId, "rejected", doctor.id);
+
+      // Update local state to reflect the change
+      setReferrals((prev) => ({
+        ...prev,
+        received: prev.received.map((ref) =>
+          ref.referral._id === referralId
+            ? { ...ref, referral: { ...ref.referral, status: "rejected" } }
+            : ref
+        ),
+      }));
+    } catch (err: any) {
       console.error("Error rejecting referral:", err);
+      alert(err.message || "Failed to reject referral");
+    } finally {
+      setUpdatingId(null);
     }
   };
+
+  const currentReferrals =
+    activeTab === "sent" ? referrals.sent : referrals.received;
 
   if (loading) {
     return (
@@ -186,6 +214,25 @@ const ReferralsPage = () => {
                 </div>
               </div>
 
+              {/* Status Display */}
+              {referral.referral.status && (
+                <div className="mb-4">
+                  <p className="text-xs text-gray-500 mb-1">Status</p>
+                  <span
+                    className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
+                      referral.referral.status === "accepted"
+                        ? "bg-green-100 text-green-800"
+                        : referral.referral.status === "rejected"
+                        ? "bg-red-100 text-red-800"
+                        : "bg-yellow-100 text-yellow-800"
+                    }`}
+                  >
+                    {referral.referral.status.charAt(0).toUpperCase() +
+                      referral.referral.status.slice(1)}
+                  </span>
+                </div>
+              )}
+
               {/* Attachments Row */}
               {referral.referral.images?.length > 0 && (
                 <div>
@@ -211,22 +258,51 @@ const ReferralsPage = () => {
               )}
 
               {/* Accept/Reject Buttons for Received Referrals */}
-              {activeTab === "received" && (
-                <div className="flex gap-3 mt-4">
-                  <button
-                    onClick={() => handleAcceptReferral(referral.referral._id)}
-                    className="bg-blue-500 hover:bg-blue-600 text-white px-6 py-2 rounded-lg text-sm font-medium transition-all duration-200 shadow-md hover:shadow-lg transform hover:-translate-y-0.5"
-                  >
-                    Accept
-                  </button>
-                  <button
-                    onClick={() => handleRejectReferral(referral.referral._id)}
-                    className="bg-transparent border-2 border-gray-300 text-gray-600 hover:border-red-400 hover:text-red-600 px-6 py-2 rounded-lg text-sm font-medium transition-all duration-200 hover:shadow-md transform hover:-translate-y-0.5"
-                  >
-                    Reject
-                  </button>
-                </div>
-              )}
+              {activeTab === "received" &&
+                referral.referral.status === "pending" && (
+                  <div className="flex gap-3 mt-4">
+                    <button
+                      onClick={() =>
+                        handleAcceptReferral(referral.referral._id)
+                      }
+                      disabled={updatingId === referral.referral._id}
+                      className={`bg-blue-500 hover:bg-blue-600 text-white px-6 py-2 rounded-lg text-sm font-medium transition-all duration-200 shadow-md hover:shadow-lg transform hover:-translate-y-0.5 ${
+                        updatingId === referral.referral._id
+                          ? "opacity-50 cursor-not-allowed"
+                          : ""
+                      }`}
+                    >
+                      {updatingId === referral.referral._id ? (
+                        <div className="flex items-center">
+                          <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
+                          Processing...
+                        </div>
+                      ) : (
+                        "Accept"
+                      )}
+                    </button>
+                    <button
+                      onClick={() =>
+                        handleRejectReferral(referral.referral._id)
+                      }
+                      disabled={updatingId === referral.referral._id}
+                      className={`bg-transparent border-2 border-gray-300 text-gray-600 hover:border-red-400 hover:text-red-600 px-6 py-2 rounded-lg text-sm font-medium transition-all duration-200 hover:shadow-md transform hover:-translate-y-0.5 ${
+                        updatingId === referral.referral._id
+                          ? "opacity-50 cursor-not-allowed"
+                          : ""
+                      }`}
+                    >
+                      {updatingId === referral.referral._id ? (
+                        <div className="flex items-center">
+                          <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-gray-400 mr-2"></div>
+                          Processing...
+                        </div>
+                      ) : (
+                        "Reject"
+                      )}
+                    </button>
+                  </div>
+                )}
             </div>
           ))
         )}

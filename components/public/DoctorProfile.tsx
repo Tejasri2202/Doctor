@@ -580,10 +580,7 @@ const DoctorProfile: React.FC<DoctorProfileProps> = ({
                 Medical Blog
               </h2>
 
-              <BlogList
-                blogs={blog}
-                docname={`${doctor?.firstName ?? ""} ${doctor?.lastName ?? ""}`}
-              />
+              <BlogList blogs={blog} />
             </div>
           </>
         )}

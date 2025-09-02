@@ -13,6 +13,7 @@ type Doctor = {
   gender: "male" | "female" | "other";
   email: string;
   phone: string;
+  clinicPhone: string;
   planType: "general" | "specialist";
   specialty?: string;
   bio: string;

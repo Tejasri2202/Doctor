@@ -1,5 +1,6 @@
 import dbConnect from "@lib/dbConnect";
 import Doctor from "@models/DoctorSchema";
+import Blog from "@models/BlogSchema";
 import { NextResponse } from "next/server";
 
 export async function GET(
@@ -9,7 +10,7 @@ export async function GET(
   try {
     await dbConnect();
 
-    const { id } = await params; // Await params before destructuring
+    const { id } = await params;
 
     if (!id) {
       return NextResponse.json(
@@ -18,14 +19,20 @@ export async function GET(
       );
     }
 
-    // Find doctor by custom `id` field
+    // Find doctor by custom `id`
     const doctor = await Doctor.findOne({ id });
-
     if (!doctor) {
       return NextResponse.json({ error: "Doctor not found" }, { status: 404 });
     }
 
-    return NextResponse.json(doctor);
+    // Fetch blogs for this doctor
+    const blogs = await Blog.find({ doctorId: id }).sort({ createdAt: -1 });
+
+    return NextResponse.json({
+      success: true,
+      doctor,
+      blogs,
+    });
   } catch (error) {
     console.error("Error fetching doctor:", error);
     return NextResponse.json(

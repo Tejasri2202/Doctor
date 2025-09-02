@@ -26,6 +26,16 @@ export const getDoctors = async () => {
   }
 };
 
+export const getHomePageData = async () => {
+  try {
+    const response = await axios.get("/api/home");
+    return response.data;
+  } catch (error: any) {
+    console.error("Error updating doctor status:", error);
+    throw error;
+  }
+};
+
 export const getSpecificDoctor = async (doctorId: String) => {
   try {
     const response = await axios.get(`/api/doctors/${doctorId}`);
@@ -90,6 +100,17 @@ export const getDoctorBlogs = async (doctorId: string) => {
     throw error;
   }
 };
+
+export const getAllBlogs = async () => {
+  try {
+    const response = await axios.get(`/api/blog`);
+    return response.data;
+  } catch (error: any) {
+    console.error("Error updating doctor status:", error);
+    throw error;
+  }
+};
+
 export const editBlog = async (blogId: string, blogData: any) => {
   try {
     const response = await axios.put(`/api/blog/${blogId}`, blogData);

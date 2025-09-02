@@ -27,7 +27,8 @@ export const ContactCard = () => {
         </h2>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        {/* Email */}
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-1">
             Email
@@ -35,11 +36,14 @@ export const ContactCard = () => {
           <input
             type="email"
             name="email"
-            className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-cyan-500"
-            value={doctor.email}
+            className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-cyan-500 disabled:bg-gray-100 disabled:text-gray-500"
+            value={doctor.email || ""}
             onChange={handleChange}
+            disabled={!doctor.email} // disable if not provided
           />
         </div>
+
+        {/* Phone */}
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-1">
             Phone
@@ -47,9 +51,25 @@ export const ContactCard = () => {
           <input
             type="tel"
             name="phone"
-            className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-cyan-500"
-            value={doctor.phone}
+            className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-cyan-500 disabled:bg-gray-100 disabled:text-gray-500"
+            value={doctor.phone || ""}
             onChange={handleChange}
+            disabled={!doctor.phone}
+          />
+        </div>
+
+        {/* Clinic Phone */}
+        <div>
+          <label className="block text-sm font-medium text-gray-700 mb-1">
+            Clinic Phone
+          </label>
+          <input
+            type="tel"
+            name="clinicPhone"
+            className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-cyan-500 disabled:bg-gray-100 disabled:text-gray-500"
+            value={doctor.clinicPhone || ""}
+            onChange={handleChange}
+            disabled={!doctor.clinicPhone}
           />
         </div>
       </div>

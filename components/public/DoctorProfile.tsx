@@ -86,6 +86,7 @@ interface Doctor {
   gender: string;
   email: string;
   phone: string;
+  clinicPhone: string;
   specialty: string;
   bio?: string;
   image: string;
@@ -122,6 +123,7 @@ const DoctorProfile: React.FC<DoctorProfileProps> = ({
   const [isChatModalOpen, setIsChatModalOpen] = useState(false);
   const [showLoginModal, setShowLoginModal] = useState(false);
   const [doctor, setDoctor] = useState<Doctor | null>(null);
+  const [blog, setBlog] = useState<BlogItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const doctorLoggedIn = useDoctorStore((state) => state.doctor);
@@ -131,7 +133,8 @@ const DoctorProfile: React.FC<DoctorProfileProps> = ({
       try {
         setLoading(true);
         const response = await getSpecificDoctor(doctorId);
-        setDoctor(response);
+        setDoctor(response.doctor);
+        setBlog(response.blogs);
         console.log(response);
       } catch (err) {
         console.error("Error fetching doctor:", err);
@@ -323,6 +326,18 @@ const DoctorProfile: React.FC<DoctorProfileProps> = ({
                   {doctor.email}
                 </div>
               )}
+              {/* 
+              {doctor.clinicphone && doctor.clinicphone.trim() !== "" && (
+                <div className="flex items-center text-gray-700">
+                  <FaPhone className="mr-2 text-blue-600" />
+                  {doctor.clinicphone}
+                </div>
+              )} */}
+
+              <div className="flex items-center text-gray-700">
+                <FaPhone className="mr-2 text-blue-600" />
+                {doctor.clinicPhone?.trim() || "Not available"}
+              </div>
 
               {doctor.qualification && (
                 <div className="flex items-center text-gray-700">
@@ -565,7 +580,10 @@ const DoctorProfile: React.FC<DoctorProfileProps> = ({
                 Medical Blog
               </h2>
 
-              <BlogList blogs={doctor.blog} />
+              <BlogList
+                blogs={blog}
+                docname={`${doctor?.firstName ?? ""} ${doctor?.lastName ?? ""}`}
+              />
             </div>
           </>
         )}

@@ -2,7 +2,9 @@
 import { NextResponse } from "next/server";
 import dbConnect from "@lib/dbConnect";
 import Doctor from "@models/DoctorSchema";
+import Blog from "@models/BlogSchema";
 
+// ---------------------- PUT - Update a blog ----------------------
 export async function PUT(
   request: Request,
   { params }: { params: Promise<{ id: string }> }
@@ -10,11 +12,10 @@ export async function PUT(
   try {
     await dbConnect();
 
-    const { id } = await params; // Await params before destructuring
+    const { id } = await params;
     const body = await request.json();
     const { doctorId, title, subtitle, tags, readTime } = body;
 
-    // Validate required fields
     if (!doctorId || !title || !subtitle || !readTime) {
       return NextResponse.json(
         { success: false, message: "Missing required fields" },
@@ -22,7 +23,7 @@ export async function PUT(
       );
     }
 
-    // Find the doctor and the specific blog post
+    // Verify doctor exists (custom doctor.id field)
     const doctor = await Doctor.findOne({ id: doctorId });
     if (!doctor) {
       return NextResponse.json(
@@ -31,35 +32,24 @@ export async function PUT(
       );
     }
 
-    // Find the blog post index
-    const blogIndex = doctor.blog.findIndex(
-      (blog: any) => blog._id.toString() === id
+    // Update blog by _id and doctorId
+    const updatedBlog = await Blog.findOneAndUpdate(
+      { _id: id, doctorId: doctor._id },
+      { title, subtitle, tags: tags || [], readTime },
+      { new: true }
     );
 
-    if (blogIndex === -1) {
+    if (!updatedBlog) {
       return NextResponse.json(
         { success: false, message: "Blog post not found" },
         { status: 404 }
       );
     }
 
-    // Update the blog post
-    doctor.blog[blogIndex] = {
-      ...doctor.blog[blogIndex],
-      title,
-      subtitle,
-      tags: tags || [],
-      readTime,
-      updatedAt: new Date(),
-    };
-
-    // Save the updated doctor document
-    await doctor.save();
-
     return NextResponse.json({
       success: true,
       message: "Blog post updated successfully",
-      blog: doctor.blog[blogIndex],
+      blog: updatedBlog,
     });
   } catch (error) {
     console.error("Error updating blog post:", error);
@@ -70,7 +60,7 @@ export async function PUT(
   }
 }
 
-// DELETE - Delete a blog post
+// ---------------------- DELETE - Remove a blog ----------------------
 export async function DELETE(
   request: Request,
   { params }: { params: Promise<{ id: string }> }
@@ -78,22 +68,16 @@ export async function DELETE(
   try {
     await dbConnect();
 
-    const { id } = await params; // Await params before destructuring
+    const { id } = await params;
 
-    // Find the doctor that contains this blog post
-    const doctor = await Doctor.findOne({ "blog._id": id });
-    if (!doctor) {
+    const deletedBlog = await Blog.findByIdAndDelete(id);
+
+    if (!deletedBlog) {
       return NextResponse.json(
         { success: false, message: "Blog post not found" },
         { status: 404 }
       );
     }
-
-    // Remove the blog post from the array
-    doctor.blog = doctor.blog.filter((blog: any) => blog._id.toString() !== id);
-
-    // Save the updated doctor document
-    await doctor.save();
 
     return NextResponse.json({
       success: true,
@@ -107,7 +91,8 @@ export async function DELETE(
     );
   }
 }
-// GET - Get a specific blog post (optional, for completeness)
+
+// ---------------------- GET - Fetch a blog ----------------------
 export async function GET(
   request: Request,
   { params }: { params: Promise<{ id: string }> }
@@ -117,21 +102,9 @@ export async function GET(
 
     const { id } = await params;
 
-    // Find the doctor that contains this blog post
-    const doctor = await Doctor.findOne({ "blog._id": id });
-    if (!doctor) {
-      return NextResponse.json(
-        { success: false, message: "Blog post not found" },
-        { status: 404 }
-      );
-    }
+    const blog = await Blog.findById(id).populate("doctorId", "id name");
 
-    // Find the specific blog post
-    const blogPost = doctor.blog.find(
-      (blog: any) => blog._id.toString() === id
-    );
-
-    if (!blogPost) {
+    if (!blog) {
       return NextResponse.json(
         { success: false, message: "Blog post not found" },
         { status: 404 }
@@ -140,7 +113,7 @@ export async function GET(
 
     return NextResponse.json({
       success: true,
-      blog: blogPost,
+      blog,
     });
   } catch (error) {
     console.error("Error fetching blog post:", error);

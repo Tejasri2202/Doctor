@@ -43,6 +43,7 @@ interface FormData {
   gender: Gender;
   email: string;
   phone: string;
+  clinicphone: string;
   planType: PlanType;
   specialty: Specialty | "";
   bio: string;
@@ -87,6 +88,7 @@ export default function DoctorRegistrationModal({
     specialty: "",
     bio: "",
     password: "",
+    clinicphone: "",
     image: "",
     experience: "",
     qualification: "",
@@ -120,6 +122,7 @@ export default function DoctorRegistrationModal({
       gender: "male",
       email: "",
       phone: "",
+      clinicphone: "",
       password: "",
       planType: "general",
       specialty: "",
@@ -189,6 +192,7 @@ export default function DoctorRegistrationModal({
         "firstName",
         "lastName",
         "phone",
+        "clinicphone",
         "gender",
         "password",
       ];
@@ -390,7 +394,8 @@ export default function DoctorRegistrationModal({
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div>
+                {/* First Name */}
+                <div className="col-span-1">
                   <label className="block text-sm font-semibold text-gray-700 mb-2">
                     First Name {renderRequiredStar()}
                   </label>
@@ -414,7 +419,8 @@ export default function DoctorRegistrationModal({
                   )}
                 </div>
 
-                <div>
+                {/* Last Name */}
+                <div className="col-span-1">
                   <label className="block text-sm font-semibold text-gray-700 mb-2">
                     Last Name {renderRequiredStar()}
                   </label>
@@ -438,7 +444,8 @@ export default function DoctorRegistrationModal({
                   )}
                 </div>
 
-                <div>
+                {/* Clinic Email (full width) */}
+                <div className="md:col-span-2">
                   <label className="block text-sm font-semibold text-gray-700 mb-2">
                     Clinic Email Address
                   </label>
@@ -447,18 +454,16 @@ export default function DoctorRegistrationModal({
                     name="email"
                     value={formData.email}
                     onChange={handleInputChange}
-                    // onBlur={() =>
-                    //   setTouchedFields((prev) => ({ ...prev, email: true }))
-                    // }
                     className={getInputClass("email", false)}
                     placeholder="Enter clinic email"
                     disabled={isSubmitting}
                   />
                 </div>
 
-                <div>
+                {/* Personal Phone */}
+                <div className="col-span-1">
                   <label className="block text-sm font-semibold text-gray-700 mb-2">
-                    Clinic Phone Number <small>(10 digits only)</small>{" "}
+                    Personal Phone Number <small>(10 digits only)</small>{" "}
                     {renderRequiredStar()}
                   </label>
                   <input
@@ -470,13 +475,12 @@ export default function DoctorRegistrationModal({
                       setTouchedFields((prev) => ({ ...prev, phone: true }))
                     }
                     className={getInputClass("phone")}
-                    placeholder="Enter clinic phone number"
+                    placeholder="Enter personal phone number"
                     required
                     maxLength={10}
                     minLength={10}
                     disabled={isSubmitting}
                   />
-
                   {touchedFields.phone && !formData.phone && (
                     <p className="mt-1 text-sm text-red-600">
                       Phone number is required
@@ -484,7 +488,39 @@ export default function DoctorRegistrationModal({
                   )}
                 </div>
 
-                <div>
+                {/* Clinic Phone */}
+                <div className="col-span-1">
+                  <label className="block text-sm font-semibold text-gray-700 mb-2">
+                    Clinic Phone Number <small>(10 digits only)</small>{" "}
+                    {renderRequiredStar()}
+                  </label>
+                  <input
+                    type="tel"
+                    name="clinicphone"
+                    value={formData.clinicphone}
+                    onChange={handleInputChange}
+                    onBlur={() =>
+                      setTouchedFields((prev) => ({
+                        ...prev,
+                        clinicphone: true,
+                      }))
+                    }
+                    className={getInputClass("clinicphone")}
+                    placeholder="Enter clinic phone number"
+                    required
+                    maxLength={10}
+                    minLength={10}
+                    disabled={isSubmitting}
+                  />
+                  {touchedFields.clinicphone && !formData.clinicphone && (
+                    <p className="mt-1 text-sm text-red-600">
+                      Clinic Phone number is required
+                    </p>
+                  )}
+                </div>
+
+                {/* Gender */}
+                <div className="col-span-1">
                   <label className="block text-sm font-semibold text-gray-700 mb-2">
                     Gender {renderRequiredStar()}
                   </label>
@@ -511,7 +547,8 @@ export default function DoctorRegistrationModal({
                   )}
                 </div>
 
-                <div>
+                {/* Password */}
+                <div className="col-span-1">
                   <label className="block text-sm font-semibold text-gray-700 mb-2">
                     Password {renderRequiredStar()}
                   </label>
@@ -950,9 +987,15 @@ export default function DoctorRegistrationModal({
                     </p>
                   </div>
                   <div className="bg-white p-4 rounded-lg shadow-sm">
-                    <p className="text-sm text-gray-500">Phone</p>
+                    <p className="text-sm text-gray-500">Personal Phone</p>
                     <p className="font-medium text-gray-800">
                       {formData.phone}
+                    </p>
+                  </div>
+                  <div className="bg-white p-4 rounded-lg shadow-sm">
+                    <p className="text-sm text-gray-500">Clinic Phone</p>
+                    <p className="font-medium text-gray-800">
+                      {formData.clinicphone}
                     </p>
                   </div>
                 </div>

@@ -1,17 +1,28 @@
-import React from "react";
+import React, { useState } from "react";
 import { FaBookOpen } from "react-icons/fa";
-import { FiEdit2, FiTrash2, FiClock, FiTag } from "react-icons/fi";
+import {
+  FiEdit2,
+  FiTrash2,
+  FiClock,
+  FiTag,
+  FiArrowRight,
+  FiX,
+  FiChevronLeft,
+  FiChevronRight,
+} from "react-icons/fi";
 
-// Blog interface
+// Blog interface with image support
 interface Blog {
   _id: string;
   title: string;
   subtitle: string;
+  image?: string;
   createdAt?: string;
   readTime: string;
   viewCount?: number;
   tags?: string[];
   doctorId: string;
+  doctorName?: string;
 }
 
 // Component props interface
@@ -20,6 +31,7 @@ interface BlogListProps {
   showActions?: boolean;
   onEdit?: (blog: Blog) => void;
   onDelete?: (id: string) => void;
+  onView?: (blog: Blog) => void;
 }
 
 const BlogList: React.FC<BlogListProps> = ({
@@ -27,7 +39,19 @@ const BlogList: React.FC<BlogListProps> = ({
   showActions = false,
   onEdit,
   onDelete,
+  onView,
 }) => {
+  const [selectedImage, setSelectedImage] = useState<{
+    imageUrl: string;
+    title: string;
+  } | null>(null);
+  const [currentSlide, setCurrentSlide] = useState(0);
+  const [selectedBlog, setSelectedBlog] = useState<Blog | null>(null);
+
+  const blogsPerSlide = 4;
+  const totalSlides = Math.ceil(blogs.length / blogsPerSlide);
+  const maxVisibleCards = blogs.length;
+
   const handleEdit = (item: Blog) => {
     if (onEdit) {
       onEdit(item);
@@ -40,126 +64,496 @@ const BlogList: React.FC<BlogListProps> = ({
     }
   };
 
+  const handleView = (item: Blog) => {
+    setSelectedBlog(item);
+    if (onView) {
+      onView(item);
+    }
+  };
+
+  const handleImageClick = (item: Blog) => {
+    if (item.image) {
+      setSelectedImage({
+        imageUrl: item.image,
+        title: item.title,
+      });
+    }
+  };
+
+  const goToPrevSlide = () => {
+    setCurrentSlide((prev) =>
+      prev === 0 ? maxVisibleCards - blogsPerSlide : prev - 1
+    );
+  };
+
+  const goToNextSlide = () => {
+    setCurrentSlide((prev) =>
+      prev >= maxVisibleCards - blogsPerSlide ? 0 : prev + 1
+    );
+  };
+
+  const getCurrentSlideBlogs = () => {
+    const startIndex = currentSlide * blogsPerSlide;
+    const endIndex = startIndex + blogsPerSlide;
+    return blogs.slice(startIndex, endIndex);
+  };
+
+  const formatDate = (dateString?: string) => {
+    if (!dateString) return "Dec 26, 2021";
+
+    const date = new Date(dateString);
+    return date.toLocaleDateString("en-US", {
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+    });
+  };
+
+  const defaultImage = "/img/blog-placeholder.jpg";
+
+  // Helper function to trim text to a certain length
+  const trimText = (text: string, maxLength: number = 120): string => {
+    if (!text) return "";
+    return text.length > maxLength ? text.slice(0, maxLength) + "..." : text;
+  };
+
+  if (!blogs || blogs.length === 0) {
+    return (
+      <div className="flex flex-col items-center justify-center bg-gray-50 border border-dashed border-gray-200 rounded-xl py-16 px-6 text-center shadow-sm">
+        <FaBookOpen className="text-5xl text-gray-400 mb-4" />
+        <h2 className="text-lg font-semibold text-gray-700 mb-1">
+          No Blogs Available
+        </h2>
+      </div>
+    );
+  }
+
   return (
-    <div className="space-y-4">
-      {blogs.length === 0 ? (
-        <div className="flex flex-col items-center justify-center bg-gray-50 border border-dashed border-gray-200 rounded-lg py-12 px-6 text-center shadow-sm">
-          <FaBookOpen className="text-5xl text-gray-400 mb-4" />
-          <h2 className="text-lg font-semibold text-gray-700 mb-1">
-            No Blogs Available
-          </h2>
-        </div>
-      ) : (
-        blogs.map((item: Blog, idx: number) => (
+    <>
+      <div className="relative">
+        {/* Blog Carousel Container */}
+        <div className="overflow-hidden">
           <div
-            key={item._id || idx}
-            className="bg-white p-6 rounded-lg shadow-sm border border-gray-200 hover:shadow-md transition-shadow relative"
+            className="flex transition-transform duration-500 ease-in-out"
+            style={{
+              transform: `translateX(-${currentSlide * 100}%)`,
+            }}
           >
-            {/* Action Buttons - Conditionally rendered */}
-            {showActions && (
-              <div className="absolute top-4 right-4 flex gap-2">
-                <button
-                  onClick={() => handleEdit(item)}
-                  className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
-                  title="Edit blog"
-                >
-                  <FiEdit2 className="w-4 h-4" />
-                </button>
-                <button
-                  onClick={() => handleDelete(item._id)}
-                  className="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors"
-                  title="Delete blog"
-                >
-                  <FiTrash2 className="w-4 h-4" />
-                </button>
-              </div>
-            )}
+            {Array.from({ length: totalSlides }).map((_, slideIndex) => (
+              <div key={slideIndex} className="w-full flex-shrink-0">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 px-2">
+                  {blogs
+                    .slice(
+                      slideIndex * blogsPerSlide,
+                      (slideIndex + 1) * blogsPerSlide
+                    )
+                    .map((item: Blog, idx: number) => (
+                      <div
+                        key={item._id || idx}
+                        className="group bg-white rounded-xl overflow-hidden shadow-sm border border-gray-200 hover:shadow-xl hover:border-gray-300 transition-all duration-300 cursor-pointer"
+                      >
+                        {/* Image Container with Date Badge */}
+                        <div className="relative overflow-hidden">
+                          <img
+                            src={item.image || defaultImage}
+                            alt={item.title}
+                            className="w-full h-40 object-cover cursor-zoom-in"
+                            loading="lazy"
+                            onClick={() => handleImageClick(item)}
+                            onError={(e) => {
+                              e.currentTarget.src = defaultImage;
+                            }}
+                          />
 
-            {/* Title */}
-            <h3
-              className={`font-semibold text-gray-900 text-lg mb-2 line-clamp-2 ${
-                showActions ? "pr-20" : "pr-0"
-              }`}
+                          {/* Date Badge - Top Right */}
+                          <div className="absolute top-3 right-3">
+                            <span className="bg-gray-800/90 text-white text-xs px-3 py-1.5 rounded-full backdrop-blur-sm font-medium">
+                              {formatDate(item.createdAt)}
+                            </span>
+                          </div>
+
+                          {/* Action Buttons */}
+                          {showActions && (
+                            <div className="absolute top-3 left-3 flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                              <button
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  handleEdit(item);
+                                }}
+                                className="p-2 bg-white/90 backdrop-blur-sm rounded-lg shadow-lg hover:bg-white transition-colors"
+                                title="Edit blog"
+                              >
+                                <FiEdit2 className="w-4 h-4 text-gray-700" />
+                              </button>
+                              <button
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  handleDelete(item._id);
+                                }}
+                                className="p-2 bg-white/90 backdrop-blur-sm rounded-lg shadow-lg hover:bg-white transition-colors"
+                                title="Delete blog"
+                              >
+                                <FiTrash2 className="w-4 h-4 text-red-600" />
+                              </button>
+                            </div>
+                          )}
+                        </div>
+
+                        {/* Content */}
+                        <div className="p-5">
+                          {/* Title */}
+                          <h3 className="font-semibold text-gray-900 text-lg mb-2 line-clamp-2 group-hover:text-blue-600 transition-colors duration-200">
+                            {item.title}
+                          </h3>
+
+                          {/* Subtitle */}
+                          <p className="text-gray-600 text-sm line-clamp-3 leading-relaxed mb-4">
+                            {trimText(item.subtitle)}
+                          </p>
+
+                          {/* Tags */}
+                          {item.tags && item.tags.length > 0 && (
+                            <div className="flex flex-wrap gap-2 mb-4">
+                              {item.tags
+                                .slice(0, 2)
+                                .map((tag: string, tagIdx: number) => (
+                                  <span
+                                    key={tagIdx}
+                                    className="inline-flex items-center px-3 py-1 rounded-full text-xs bg-gray-100 text-gray-700 border border-gray-200"
+                                  >
+                                    <FiTag className="w-3 h-3 mr-1" />
+                                    {tag}
+                                  </span>
+                                ))}
+                              {item.tags.length > 2 && (
+                                <span className="text-xs text-gray-500">
+                                  +{item.tags.length - 2} more
+                                </span>
+                              )}
+                            </div>
+                          )}
+
+                          {/* Bottom Row - Doctor Name + Read More */}
+                          <div className="flex items-center justify-between pt-3 border-t border-gray-100">
+                            {/* Doctor Info */}
+                            <div className="flex items-center gap-2">
+                              <div className="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center">
+                                <svg
+                                  className="w-4 h-4 text-blue-600"
+                                  fill="none"
+                                  stroke="currentColor"
+                                  viewBox="0 0 24 24"
+                                >
+                                  <path
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                    strokeWidth="2"
+                                    d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
+                                  />
+                                </svg>
+                              </div>
+                              <span className="text-sm font-medium text-gray-700 truncate">
+                                {item.doctorName || ""}
+                              </span>
+                            </div>
+
+                            {/* Read More Link */}
+                            <button
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleView(item);
+                              }}
+                              className="flex items-center gap-1 text-blue-600 hover:text-blue-700 text-sm font-medium transition-colors group/readmore"
+                            >
+                              Read more
+                              <FiArrowRight className="w-4 h-4 transition-transform group-hover/readmore:translate-x-1" />
+                            </button>
+                          </div>
+
+                          {/* Meta Information */}
+                          <div className="flex items-center gap-4 text-xs text-gray-500 mt-3">
+                            {/* Read Time */}
+                            <div className="flex items-center gap-1">
+                              <FiClock className="w-3 h-3" />
+                              <span>{item.readTime} min read</span>
+                            </div>
+
+                            {/* View Count */}
+                            {item.viewCount !== undefined && (
+                              <div className="flex items-center gap-1">
+                                <svg
+                                  className="w-3 h-3"
+                                  fill="none"
+                                  stroke="currentColor"
+                                  viewBox="0 0 24 24"
+                                >
+                                  <path
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                    strokeWidth="2"
+                                    d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
+                                  />
+                                  <path
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                    strokeWidth="2"
+                                    d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
+                                  />
+                                </svg>
+                                <span>{item.viewCount} views</span>
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Navigation Controls */}
+        {blogs.length > blogsPerSlide && (
+          <div className="flex items-center justify-center gap-4 mt-8">
+            {/* Previous Button */}
+            <button
+              onClick={goToPrevSlide}
+              className="flex items-center justify-center w-12 h-12 bg-white border border-gray-200 rounded-full shadow-md hover:shadow-lg hover:bg-gray-50 transition-all duration-200 group"
             >
-              {item.title}
-            </h3>
+              <FiChevronLeft className="w-6 h-6 text-gray-600 group-hover:text-gray-800 transition-colors" />
+            </button>
 
-            {/* Subtitle */}
-            <p className="text-gray-600 mb-4">{item.subtitle}</p>
-
-            {/* Meta Information Row */}
-            <div className="flex items-center gap-6 mb-4 text-sm text-gray-500">
-              {/* Date */}
-              <div className="flex items-center gap-1">
-                <svg
-                  className="w-4 h-4"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth="2"
-                    d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
-                  />
-                </svg>
-                <span>
-                  {item.createdAt
-                    ? new Date(item.createdAt).toLocaleDateString()
-                    : "1/15/2025"}
-                </span>
-              </div>
-
-              {/* Read Time */}
-              <div className="flex items-center gap-1">
-                <FiClock className="w-4 h-4" />
-                <span>{item.readTime} min read</span>
-              </div>
-
-              {/* View Count */}
-              <div className="flex items-center gap-1">
-                <svg
-                  className="w-4 h-4"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth="2"
-                    d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
-                  />
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth="2"
-                    d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
-                  />
-                </svg>
-                <span>{item.viewCount || 0} views</span>
-              </div>
+            {/* Slide Indicators */}
+            <div className="flex items-center gap-2">
+              {Array.from({
+                length: Math.max(0, blogs.length - blogsPerSlide + 1),
+              }).map((_, index) => (
+                <button
+                  key={index}
+                  onClick={() => setCurrentSlide(index)}
+                  className={`w-3 h-3 rounded-full transition-all duration-200 ${
+                    index === currentSlide
+                      ? "bg-blue-600 scale-110"
+                      : "bg-gray-300 hover:bg-gray-400"
+                  }`}
+                />
+              ))}
             </div>
 
-            {/* Tags */}
-            {item.tags && item.tags.length > 0 && (
-              <div className="flex flex-wrap gap-2">
-                {item.tags.map((tag: string, tagIdx: number) => (
-                  <span
-                    key={tagIdx}
-                    className="inline-flex items-center px-3 py-1 rounded-full text-sm bg-blue-50 text-blue-700 border border-blue-200"
-                  >
-                    <FiTag className="w-3 h-3 mr-1" />
-                    {tag}
-                  </span>
-                ))}
-              </div>
-            )}
+            {/* Next Button */}
+            <button
+              onClick={goToNextSlide}
+              className="flex items-center justify-center w-12 h-12 bg-white border border-gray-200 rounded-full shadow-md hover:shadow-lg hover:bg-gray-50 transition-all duration-200 group"
+            >
+              <FiChevronRight className="w-6 h-6 text-gray-600 group-hover:text-gray-800 transition-colors" />
+            </button>
           </div>
-        ))
+        )}
+
+        {/* Slide Counter */}
+        {blogs.length > blogsPerSlide && (
+          <div className="text-center mt-4">
+            <span className="text-sm text-gray-500">
+              Showing {currentSlide + 1}-
+              {Math.min(currentSlide + blogsPerSlide, blogs.length)} of{" "}
+              {blogs.length}
+            </span>
+          </div>
+        )}
+      </div>
+
+      {/* Blog Detail Modal */}
+      {selectedBlog && (
+        <div
+          className="fixed inset-0 bg-black/90 backdrop-blur-sm flex items-center justify-center z-50 p-4"
+          onClick={() => setSelectedBlog(null)}
+        >
+          <div
+            className="relative max-w-4xl max-h-[90vh] bg-white rounded-xl overflow-hidden shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Modal Header with Close Button */}
+            <div className="absolute top-4 right-4 z-10">
+              <button
+                onClick={() => setSelectedBlog(null)}
+                className="p-3 bg-white/90 backdrop-blur-sm text-gray-700 rounded-full hover:bg-white hover:text-gray-900 transition-colors shadow-lg"
+              >
+                <FiX className="w-6 h-6" />
+              </button>
+            </div>
+
+            <div className="overflow-y-auto max-h-[90vh]">
+              {/* Blog Image */}
+              {selectedBlog.image && (
+                <div className="relative h-64 md:h-80 overflow-hidden">
+                  <img
+                    src={selectedBlog.image}
+                    alt={selectedBlog.title}
+                    className="w-full h-full object-cover"
+                  />
+                  {/* Date Badge */}
+                  <div className="absolute top-4 left-4">
+                    <span className="bg-gray-800/90 text-white text-sm px-4 py-2 rounded-full backdrop-blur-sm font-medium">
+                      {formatDate(selectedBlog.createdAt)}
+                    </span>
+                  </div>
+                </div>
+              )}
+
+              {/* Blog Content */}
+              <div className="p-8">
+                {/* Title */}
+                <h1 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4 leading-tight">
+                  {selectedBlog.title}
+                </h1>
+
+                {/* Meta Information */}
+                <div className="flex items-center gap-6 text-sm text-gray-600 mb-6 flex-wrap">
+                  {/* Doctor Info */}
+                  <div className="flex items-center gap-2">
+                    <div className="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center">
+                      <svg
+                        className="w-5 h-5 text-blue-600"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth="2"
+                          d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
+                        />
+                      </svg>
+                    </div>
+                    <span className="font-medium">
+                      {selectedBlog.doctorName || "Dr. John Doe"}
+                    </span>
+                  </div>
+
+                  {/* Read Time */}
+                  <div className="flex items-center gap-2">
+                    <FiClock className="w-4 h-4" />
+                    <span>{selectedBlog.readTime} min read</span>
+                  </div>
+
+                  {/* View Count */}
+                  {selectedBlog.viewCount !== undefined && (
+                    <div className="flex items-center gap-2">
+                      <svg
+                        className="w-4 h-4"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth="2"
+                          d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
+                        />
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth="2"
+                          d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
+                        />
+                      </svg>
+                      <span>{selectedBlog.viewCount} views</span>
+                    </div>
+                  )}
+                </div>
+
+                {/* Tags */}
+                {selectedBlog.tags && selectedBlog.tags.length > 0 && (
+                  <div className="flex flex-wrap gap-2 mb-6">
+                    {selectedBlog.tags.map((tag: string, tagIdx: number) => (
+                      <span
+                        key={tagIdx}
+                        className="inline-flex items-center px-4 py-2 rounded-full text-sm bg-gray-100 text-gray-700 border border-gray-200 hover:bg-gray-200 transition-colors"
+                      >
+                        <FiTag className="w-4 h-4 mr-2" />
+                        {tag}
+                      </span>
+                    ))}
+                  </div>
+                )}
+
+                {/* Full Subtitle/Content */}
+                <div className="prose prose-lg max-w-none">
+                  <p className="text-gray-700 text-lg leading-relaxed">
+                    {selectedBlog.subtitle}
+                  </p>
+                </div>
+
+                {/* Action Buttons */}
+                {showActions && (
+                  <div className="flex gap-3 mt-8 pt-6 border-t border-gray-200">
+                    <button
+                      onClick={() => {
+                        setSelectedBlog(null);
+                        handleEdit(selectedBlog);
+                      }}
+                      className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+                    >
+                      <FiEdit2 className="w-4 h-4" />
+                      Edit Blog
+                    </button>
+                    <button
+                      onClick={() => {
+                        if (
+                          window.confirm(
+                            "Are you sure you want to delete this blog?"
+                          )
+                        ) {
+                          setSelectedBlog(null);
+                          handleDelete(selectedBlog._id);
+                        }
+                      }}
+                      className="flex items-center gap-2 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors"
+                    >
+                      <FiTrash2 className="w-4 h-4" />
+                      Delete Blog
+                    </button>
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
       )}
-    </div>
+
+      {/* Image Modal */}
+      {selectedImage && (
+        <div
+          className="fixed inset-0 bg-black/90 backdrop-blur-sm flex items-center justify-center z-50 p-4 cursor-zoom-out"
+          onClick={() => setSelectedImage(null)}
+        >
+          <div className="relative max-w-4xl max-h-[90vh]">
+            <img
+              src={selectedImage.imageUrl}
+              alt={selectedImage.title}
+              className="w-full h-auto max-h-[90vh] object-contain rounded-lg"
+              onClick={(e) => e.stopPropagation()}
+            />
+            <div className="absolute top-4 right-4">
+              <button
+                onClick={() => setSelectedImage(null)}
+                className="p-3 bg-black/50 text-white rounded-full hover:bg-black/70 transition-colors backdrop-blur-sm"
+              >
+                <FiX className="w-6 h-6" />
+              </button>
+            </div>
+            <div className="absolute bottom-4 left-4 right-4">
+              <div className="bg-black/50 text-white p-3 rounded-lg backdrop-blur-sm">
+                <p className="text-sm font-medium">{selectedImage.title}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </>
   );
 };
 

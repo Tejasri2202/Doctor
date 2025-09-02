@@ -2,7 +2,15 @@
 
 import React, { useEffect, useState } from "react";
 import axios from "axios";
-import { FiPlus, FiX, FiClock, FiTag, FiEdit2, FiTrash2 } from "react-icons/fi";
+import {
+  FiPlus,
+  FiX,
+  FiClock,
+  FiTag,
+  FiEdit2,
+  FiTrash2,
+  FiImage,
+} from "react-icons/fi";
 import { FaBookOpen } from "react-icons/fa";
 import { useDoctorStore } from "@stores/doctorStore";
 import BlogList from "@components/common/BlogList";
@@ -20,6 +28,7 @@ interface Blog {
   subtitle: string;
   readTime: string;
   tags?: string[];
+  image?: string;
   createdAt?: string;
   viewCount?: number;
   doctorId: string;
@@ -40,12 +49,15 @@ const BlogPage = () => {
   });
   const [tags, setTags] = useState<string[]>([]);
   const [currentTag, setCurrentTag] = useState("");
+  const [imageFile, setImageFile] = useState<File | null>(null);
+  const [imagePreview, setImagePreview] = useState<string>("");
+  const [isUploading, setIsUploading] = useState(false);
 
   const fetchBlogs = async () => {
     try {
       const res = await getDoctorBlogs(doctorId!);
       if (res.success) {
-        setBlogs(res.blog);
+        setBlogs(res.blogs);
       }
     } catch (err) {
       console.error("Failed to fetch blogs:", err);
@@ -60,6 +72,25 @@ const BlogPage = () => {
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setForm({ ...form, [e.target.name]: e.target.value });
+  };
+
+  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      setImageFile(file);
+
+      // Create preview
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setImagePreview(reader.result as string);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const removeImage = () => {
+    setImageFile(null);
+    setImagePreview("");
   };
 
   const addTag = () => {
@@ -86,6 +117,8 @@ const BlogPage = () => {
     setForm({ title: "", subtitle: "", readTime: "" });
     setTags([]);
     setCurrentTag("");
+    setImageFile(null);
+    setImagePreview("");
   };
 
   const handleEdit = (blog: Blog) => {
@@ -96,6 +129,9 @@ const BlogPage = () => {
       readTime: blog.readTime,
     });
     setTags(blog.tags || []);
+    if (blog.image) {
+      setImagePreview(blog.image);
+    }
     setShowModal(true);
   };
 
@@ -117,20 +153,34 @@ const BlogPage = () => {
       return;
     }
 
-    const blogData = {
-      doctorId,
-      title: form.title,
-      subtitle: form.subtitle,
-      tags: tags,
-      readTime: form.readTime,
-    };
+    setIsUploading(true);
 
     try {
-      if (editingBlog) {
-        await editBlog(editingBlog._id, blogData);
-      } else {
-        await createBlog(blogData);
+      const formData = new FormData();
+
+      // Add text fields
+      formData.append("doctorId", doctorId!);
+      formData.append("title", form.title);
+      formData.append("subtitle", form.subtitle);
+      formData.append("readTime", form.readTime);
+      formData.append("tags", JSON.stringify(tags));
+
+      // Add image file if selected
+      if (imageFile) {
+        formData.append("image", imageFile);
       }
+
+      // Add existing image URL if editing and no new image
+      if (editingBlog?.image && !imageFile) {
+        formData.append("existingImage", editingBlog.image);
+      }
+
+      if (editingBlog) {
+        await editBlog(editingBlog._id, formData);
+      } else {
+        await createBlog(formData);
+      }
+
       closeModal();
       fetchBlogs();
     } catch (err) {
@@ -138,6 +188,8 @@ const BlogPage = () => {
       alert(
         `Failed to ${editingBlog ? "update" : "create"} blog. Please try again.`
       );
+    } finally {
+      setIsUploading(false);
     }
   };
 
@@ -159,6 +211,7 @@ const BlogPage = () => {
 
       {/* Blog List */}
       <BlogList
+        docname={`${doctor?.firstName ?? ""} ${doctor?.lastName ?? ""}`}
         blogs={blogs}
         showActions={true}
         onEdit={handleEdit}
@@ -208,6 +261,44 @@ const BlogPage = () => {
 
             {/* Compact Form Fields */}
             <div className="space-y-4">
+              {/* Image Upload */}
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Blog Image <span className="text-red-500">*</span>
+                </label>
+                <div className="space-y-2">
+                  {imagePreview ? (
+                    <div className="relative">
+                      <img
+                        src={imagePreview}
+                        alt="Preview"
+                        className="w-full h-48 object-cover rounded-lg border border-gray-300"
+                      />
+                      <button
+                        onClick={removeImage}
+                        className="absolute top-2 right-2 p-1 bg-red-500 text-white rounded-full hover:bg-red-600"
+                      >
+                        <FiX className="w-4 h-4" />
+                      </button>
+                    </div>
+                  ) : (
+                    <label className="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed border-gray-300 rounded-lg cursor-pointer hover:border-gray-400 transition-colors">
+                      <FiImage className="w-8 h-8 text-gray-400 mb-2" />
+                      <span className="text-sm text-gray-500">
+                        Click to upload image
+                      </span>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        onChange={handleImageChange}
+                        className="hidden"
+                      />
+                    </label>
+                  )}
+                  <p className="text-xs text-gray-500">JPG or PNG format</p>
+                </div>
+              </div>
+
               {/* Title Input */}
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
@@ -215,7 +306,7 @@ const BlogPage = () => {
                 </label>
                 <input
                   name="title"
-                  placeholder="e.g., Published: Advances in Diabetic Foot Care"
+                  placeholder="e.g., Advances in Diabetic Foot Care"
                   value={form.title}
                   onChange={handleInputChange}
                   className="w-full px-3 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 transition-colors text-sm"
@@ -229,7 +320,7 @@ const BlogPage = () => {
                 </label>
                 <input
                   name="subtitle"
-                  placeholder="e.g., Journal of Clinical Medicine"
+                  placeholder="e.g., Latest research and treatment methods"
                   value={form.subtitle}
                   onChange={handleInputChange}
                   className="w-full px-3 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 transition-colors text-sm"
@@ -289,7 +380,7 @@ const BlogPage = () => {
 
                   <p className="text-xs text-gray-500">
                     Press Enter or comma to add tags. Example: diabetes,
-                    research, publication
+                    research, treatment
                   </p>
                 </div>
               </div>
@@ -300,28 +391,40 @@ const BlogPage = () => {
               <button
                 onClick={closeModal}
                 className="px-4 py-2 text-sm text-gray-700 bg-gray-100 hover:bg-gray-200 border border-gray-300 rounded-lg font-medium transition-colors"
+                disabled={isUploading}
               >
                 Cancel
               </button>
               <button
                 onClick={handleSubmit}
-                disabled={!form.title || !form.subtitle || !form.readTime}
+                disabled={
+                  !form.title || !form.subtitle || !form.readTime || isUploading
+                }
                 className="px-4 py-2 bg-green-600 hover:bg-green-700 disabled:bg-gray-400 disabled:cursor-not-allowed text-white rounded-lg font-medium transition-colors flex items-center gap-1 text-sm"
               >
-                <svg
-                  className="w-3 h-3"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth="2"
-                    d={editingBlog ? "M5 13l4 4L19 7" : "M12 4v16m8-8H4"}
-                  />
-                </svg>
-                {editingBlog ? "Update Blog" : "Add Blog"}
+                {isUploading ? (
+                  <>
+                    <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>
+                    {editingBlog ? "Updating..." : "Creating..."}
+                  </>
+                ) : (
+                  <>
+                    <svg
+                      className="w-3 h-3"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth="2"
+                        d={editingBlog ? "M5 13l4 4L19 7" : "M12 4v16m8-8H4"}
+                      />
+                    </svg>
+                    {editingBlog ? "Update Blog" : "Add Blog"}
+                  </>
+                )}
               </button>
             </div>
           </div>

@@ -4,7 +4,7 @@ import { useState, FormEvent } from "react";
 import axios from "axios";
 import { toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
-import { FaTimes, FaSpinner, FaArrowLeft } from "react-icons/fa";
+import { FaTimes, FaSpinner, FaArrowLeft, FaPhone } from "react-icons/fa";
 import Image from "next/image";
 import { useDoctorStore } from "@stores/doctorStore";
 import { useRouter } from "next/navigation";
@@ -25,7 +25,7 @@ export default function DoctorLoginModal({
   });
 
   const [forgotPasswordData, setForgotPasswordData] = useState({
-    email: "",
+    phone: "",
   });
 
   const [isLoginView, setIsLoginView] = useState(true);
@@ -37,18 +37,18 @@ export default function DoctorLoginModal({
   const [touched, setTouched] = useState({
     emailOrPhone: false,
     password: false,
-    email: false,
+    phone: false,
   });
 
   const [errors, setErrors] = useState({
     emailOrPhone: "",
     password: "",
-    email: "",
+    phone: "",
   });
 
   const validate = () => {
     let valid = true;
-    const newErrors = { emailOrPhone: "", password: "", email: "" };
+    const newErrors = { emailOrPhone: "", password: "", phone: "" };
 
     if (isLoginView) {
       // Login validation
@@ -79,13 +79,16 @@ export default function DoctorLoginModal({
         valid = false;
       }
     } else {
-      // Forgot password validation
-      if (!forgotPasswordData.email) {
-        newErrors.email = "Email is required";
+      // Forgot password validation - Phone only
+      if (!forgotPasswordData.phone) {
+        newErrors.phone = "Phone number is required";
         valid = false;
-      } else if (!/\S+@\S+\.\S+/.test(forgotPasswordData.email)) {
-        newErrors.email = "Enter a valid email address";
-        valid = false;
+      } else {
+        const cleanedPhone = forgotPasswordData.phone.replace(/\D/g, "");
+        if (cleanedPhone.length !== 10) {
+          newErrors.phone = "Phone number must be exactly 10 digits";
+          valid = false;
+        }
       }
     }
 
@@ -138,16 +141,18 @@ export default function DoctorLoginModal({
     setIsSendingReset(true);
 
     try {
+      const cleanedPhone = forgotPasswordData.phone.replace(/\D/g, "");
+
       const response = await axios.post("/api/doctor-forgot-password", {
-        email: forgotPasswordData.email,
+        phone: cleanedPhone,
       });
 
       if (response.data.success) {
-        toast.success("Password reset link sent to your email!");
+        toast.success("Password reset OTP sent to your phone!");
         // Reset form and switch back to login after successful submission
-        setForgotPasswordData({ email: "" });
-        setTouched({ emailOrPhone: false, password: false, email: false });
-        setErrors({ emailOrPhone: "", password: "", email: "" });
+        setForgotPasswordData({ phone: "" });
+        setTouched({ emailOrPhone: false, password: false, phone: false });
+        setErrors({ emailOrPhone: "", password: "", phone: "" });
         setTimeout(() => {
           setIsLoginView(true);
         }, 2000);
@@ -155,27 +160,33 @@ export default function DoctorLoginModal({
     } catch (error: any) {
       const errorMessage =
         error.response?.data?.message ||
-        "Failed to send reset email. Please try again.";
+        "Failed to send reset OTP. Please try again.";
       toast.error(errorMessage);
     } finally {
       setIsSendingReset(false);
     }
   };
 
+  const handlePhoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    // Remove any non-digit characters and limit to 10 digits
+    const cleaned = e.target.value.replace(/\D/g, "").slice(0, 10);
+    setForgotPasswordData({ phone: cleaned });
+  };
+
   const toggleView = () => {
     setIsLoginView(!isLoginView);
     // Reset errors and touched state when switching views
-    setErrors({ emailOrPhone: "", password: "", email: "" });
-    setTouched({ emailOrPhone: false, password: false, email: false });
+    setErrors({ emailOrPhone: "", password: "", phone: "" });
+    setTouched({ emailOrPhone: false, password: false, phone: false });
   };
 
   const handleClose = () => {
     onClose();
     // Reset all state when closing
     setLoginData({ emailOrPhone: "", password: "" });
-    setForgotPasswordData({ email: "" });
-    setErrors({ emailOrPhone: "", password: "", email: "" });
-    setTouched({ emailOrPhone: false, password: false, email: false });
+    setForgotPasswordData({ phone: "" });
+    setErrors({ emailOrPhone: "", password: "", phone: "" });
+    setTouched({ emailOrPhone: false, password: false, phone: false });
     setIsLoginView(true);
   };
 
@@ -204,7 +215,7 @@ export default function DoctorLoginModal({
             <p className="text-blue-100 text-sm">
               {isLoginView
                 ? "Please sign in to your account"
-                : "Enter your email to receive reset link"}
+                : "Enter your phone number to receive OTP"}
             </p>
           </div>
 
@@ -355,50 +366,39 @@ export default function DoctorLoginModal({
               </div>
             </form>
           ) : (
-            // Forgot Password Form
+            // Forgot Password Form - Phone only
             <form onSubmit={handleForgotPasswordSubmit} className="space-y-6">
-              {/* Email field */}
+              {/* Phone field */}
               <div className="space-y-2">
                 <label className="block text-sm font-semibold text-gray-700">
-                  Email Address <span className="text-red-500">*</span>
+                  Phone Number <span className="text-red-500">*</span>
                 </label>
                 <div className="relative">
                   <input
-                    type="email"
-                    name="email"
-                    value={forgotPasswordData.email}
-                    onChange={(e) =>
-                      setForgotPasswordData({
-                        ...forgotPasswordData,
-                        email: e.target.value,
-                      })
-                    }
+                    type="tel"
+                    name="phone"
+                    value={forgotPasswordData.phone}
+                    onChange={handlePhoneChange}
                     onBlur={handleBlur}
                     className={`w-full px-4 py-3 border-2 rounded-xl transition-all duration-200 bg-gray-50 focus:bg-white ${
-                      errors.email && touched.email
+                      errors.phone && touched.phone
                         ? "border-red-500 focus:border-red-500 focus:ring-red-400/30"
                         : "border-gray-200 focus:border-blue-500 focus:ring-blue-500/20"
                     }`}
-                    placeholder="Enter your email address"
+                    placeholder="1234567890"
                     required
                     disabled={isSendingReset}
+                    maxLength={10}
                   />
                   <div className="absolute inset-y-0 right-3 flex items-center pointer-events-none">
-                    <svg
-                      className="w-5 h-5 text-gray-400"
-                      fill="currentColor"
-                      viewBox="0 0 20 20"
-                    >
-                      <path d="M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z" />
-                      <path d="M18 8.118l-8 4-8-4V14a2 2 0 002 2h12a2 2 0 002-2V8.118z" />
-                    </svg>
+                    <FaPhone className="w-5 h-5 text-gray-400" />
                   </div>
                 </div>
-                {errors.email && touched.email && (
-                  <p className="text-sm text-red-600">{errors.email}</p>
+                {errors.phone && touched.phone && (
+                  <p className="text-sm text-red-600">{errors.phone}</p>
                 )}
                 <p className="text-xs text-gray-500 mt-1">
-                  We'll send a password reset link to this email address
+                  We'll send a password reset OTP to this phone number
                 </p>
               </div>
 
@@ -412,19 +412,12 @@ export default function DoctorLoginModal({
                   {isSendingReset ? (
                     <>
                       <FaSpinner className="animate-spin mr-2" />
-                      Sending Reset Link...
+                      Sending OTP...
                     </>
                   ) : (
                     <>
-                      <svg
-                        className="w-5 h-5 mr-2"
-                        fill="currentColor"
-                        viewBox="0 0 20 20"
-                      >
-                        <path d="M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z" />
-                        <path d="M18 8.118l-8 4-8-4V14a2 2 0 002 2h12a2 2 0 002-2V8.118z" />
-                      </svg>
-                      Send Reset Link
+                      <FaPhone className="w-5 h-5 mr-2" />
+                      Send OTP
                     </>
                   )}
                 </button>

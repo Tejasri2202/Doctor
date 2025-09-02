@@ -50,26 +50,6 @@ export default function Hero() {
   const searchRef = useRef<HTMLDivElement>(null);
   const router = useRouter();
 
-  // Fetch all doctors on component mount
-  useEffect(() => {
-    const fetchDoctors = async () => {
-      setLoadingDoctors(true);
-      try {
-        const response = await axios.get("/api/all-doctors");
-        // Extract doctors array from the response
-        const doctorsData = response.data.doctors || [];
-        setDoctors(doctorsData);
-      } catch (error) {
-        console.error("Error fetching doctors:", error);
-        setDoctors([]);
-      } finally {
-        setLoadingDoctors(false);
-      }
-    };
-
-    fetchDoctors();
-  }, []);
-
   // Filter doctors based on search query
   useEffect(() => {
     if (
@@ -286,7 +266,7 @@ export default function Hero() {
                         placeholder={
                           searchType === "doctor"
                             ? "Search by doctor name"
-                            : "Search by address"
+                            : "Search by location"
                         }
                         className="pl-10 pr-4 py-3 w-full rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white"
                         onKeyPress={(e) => e.key === "Enter" && handleSearch()}
@@ -372,7 +352,7 @@ export default function Hero() {
                 {" "}
                 {/* Increased height */}
                 <Image
-                  src="/img/doctor-banner2.jpg"
+                  src="/img/hero-image.jpeg"
                   alt="Doctor with patient"
                   width={600}
                   height={700} // Increased height

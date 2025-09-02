@@ -36,6 +36,10 @@ const DoctorSchema = new mongoose.Schema({
     maxlength: 20,
     unique: true,
   },
+  clinicPhone: {
+    type: String,
+    maxlength: 20,
+  },
   planType: {
     type: String,
     required: true,
@@ -103,30 +107,6 @@ const DoctorSchema = new mongoose.Schema({
       subtitle: {
         type: String,
         required: true,
-      },
-      createdAt: {
-        type: Date,
-        default: Date.now,
-      },
-    },
-  ],
-  blog: [
-    {
-      title: {
-        type: String,
-        required: true,
-      },
-      subtitle: {
-        type: String,
-        required: true,
-      },
-      readTime: {
-        type: String,
-        required: true,
-      },
-      tags: {
-        type: [String],
-        default: [],
       },
       createdAt: {
         type: Date,

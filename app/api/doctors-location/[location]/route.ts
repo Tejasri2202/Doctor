@@ -22,9 +22,9 @@ export async function GET(
     const doctors = await Doctor.find({
       $or: [
         { "locations.0.address": { $regex: location, $options: "i" } },
-        // { "locations.0.city": { $regex: location, $options: "i" } },
-        // { "locations.0.state": { $regex: location, $options: "i" } },
-        // { "locations.0.country": { $regex: location, $options: "i" } },
+        { "locations.0.city": { $regex: location, $options: "i" } },
+        { "locations.0.state": { $regex: location, $options: "i" } },
+        { "locations.0.country": { $regex: location, $options: "i" } },
       ],
     });
 

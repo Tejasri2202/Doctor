@@ -1,3 +1,6 @@
+"use client";
+
+import BlogList from "@components/common/BlogList";
 import ContactUs from "@components/public/ContactUs";
 import DoctorCard from "@components/public/DoctorCard";
 import FAQ from "@components/public/FAQ";
@@ -6,77 +9,29 @@ import How from "@components/public/How";
 import SpecialtyCard from "@components/public/SpecialityCard";
 import TestimonialCard from "@components/public/TestimonialCard";
 import TopSpecialists from "@components/public/TopSpecialists";
-
-// Sample data - replace with real data from your backend
-
-const featuredDoctors = [
-  {
-    id: 1,
-    name: "Dr. Chandrashekhar Uppin",
-    specialty: "Cardiology",
-    experience: 12,
-    image:
-      "https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?q=80&w=870&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
-    rating: 4.9,
-  },
-  {
-    id: 2,
-    name: "Dr. Michael Chen",
-    specialty: "Orthopedics",
-    experience: 8,
-    image:
-      "https://images.unsplash.com/photo-1666214280465-a40313304801?q=80&w=870&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
-    rating: 4.8,
-  },
-  {
-    id: 3,
-    name: "Dr. Emily Wilson",
-    specialty: "Pediatrics",
-    experience: 5,
-    image:
-      "https://images.unsplash.com/photo-1527613426441-4da17471b66d?q=80&w=852&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
-    rating: 4.7,
-  },
-];
-
-const testimonials = [
-  {
-    id: 1,
-    name: "Robert Johnson",
-    role: "Cardiology Patient",
-    content:
-      "The cardiologist I found through this portal was incredibly knowledgeable and took the time to explain everything to me.",
-    rating: 5,
-  },
-  {
-    id: 2,
-    name: "Maria Garcia",
-    role: "Pediatrics Patient",
-    content:
-      "My kids love their pediatrician. Booking appointments is so easy through this system.",
-    rating: 5,
-  },
-  {
-    id: 3,
-    name: "James Wilson",
-    role: "Orthopedics Patient",
-    content:
-      "After my sports injury, I was able to quickly find a specialist who helped me recover fully.",
-    rating: 4,
-  },
-];
-
-const stats = [
-  { value: "200+", label: "Qualified Doctors" },
-  { value: "50+", label: "Specialties" },
-  { value: "10,000+", label: "Patients Served" },
-  { value: "98%", label: "Satisfaction Rate" },
-];
+import { useEffect, useState } from "react";
+import { getAllBlogs } from "service/apiService";
 
 export default function Home() {
+  const [blog, setBlog] = useState<any[]>([]);
+  useEffect(() => {
+    const fetchBlogs = async () => {
+      try {
+        const response = await getAllBlogs();
+        setBlog(response.blogs);
+      } catch (err) {
+      } finally {
+      }
+    };
+    fetchBlogs();
+  }, []);
   return (
     <div className="bg-white">
       <Hero />
+      <div className="px-4 md:px-8">
+        <BlogList blogs={blog} />
+      </div>
+
       <SpecialtyCard />
       <TopSpecialists />
       {/* How It Works */}

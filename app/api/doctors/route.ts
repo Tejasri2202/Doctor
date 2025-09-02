@@ -54,6 +54,7 @@ export async function POST(request: Request) {
       "lastName",
       "gender",
       "phone",
+      "clinicphone",
       "planType",
       "password",
       "bio",
@@ -80,7 +81,7 @@ export async function POST(request: Request) {
 
     // Build query for existing doctor - only check email if it's not empty
     const query: any = { phone }; // Always check phone
-    
+
     if (email && email !== "") {
       query.$or = [{ email }, { phone }];
     } else {
@@ -121,7 +122,6 @@ export async function POST(request: Request) {
         socials[platform] = value.trim();
       }
     });
-
     // 5. Prepare Doctor Data (without image first)
     const doctorData: any = {
       id: Math.random().toString(36).substring(2, 10),
@@ -129,6 +129,7 @@ export async function POST(request: Request) {
       lastName: formData.get("lastName") as string,
       gender: formData.get("gender") as string,
       phone: formData.get("phone") as string,
+      clinicPhone: formData.get("clinicphone") as string,
       planType: planType,
       specialty: formData.get("specialty")?.toString(),
       bio: formData.get("bio")?.toString(),
@@ -221,7 +222,7 @@ export async function POST(request: Request) {
 export async function GET(req: Request) {
   try {
     await dbConnect();
-//    await Doctor.collection.dropIndex("email_1");
+    //    await Doctor.collection.dropIndex("email_1");
     const url = new URL(req.url);
     const type = url.searchParams.get("type");
 

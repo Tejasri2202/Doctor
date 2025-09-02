@@ -211,7 +211,6 @@ const BlogPage = () => {
 
       {/* Blog List */}
       <BlogList
-        docname={`${doctor?.firstName ?? ""} ${doctor?.lastName ?? ""}`}
         blogs={blogs}
         showActions={true}
         onEdit={handleEdit}

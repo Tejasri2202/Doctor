@@ -10,6 +10,7 @@ import SpecialtyCard from "@components/public/SpecialityCard";
 import TestimonialCard from "@components/public/TestimonialCard";
 import TopSpecialists from "@components/public/TopSpecialists";
 import { useEffect, useState } from "react";
+import { FaStethoscope } from "react-icons/fa";
 import { getAllBlogs } from "service/apiService";
 
 export default function Home() {
@@ -29,6 +30,12 @@ export default function Home() {
     <div className="bg-white">
       <Hero />
       <div className="px-4 md:px-8">
+        <div className="max-w-7xl mx-auto mb-8 flex justify-center">
+          <div className="bg-blue-50 border border-blue-200 rounded-full px-6 py-3 inline-flex items-center gap-2">
+            <FaStethoscope className="text-blue-600" />
+            <p className="text-blue-600 font-medium text-lg">Medical Blog</p>
+          </div>
+        </div>
         <BlogList blogs={blog} />
       </div>
 

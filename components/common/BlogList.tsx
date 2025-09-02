@@ -32,7 +32,49 @@ interface BlogListProps {
   onEdit?: (blog: Blog) => void;
   onDelete?: (id: string) => void;
   onView?: (blog: Blog) => void;
+  isLoading?: boolean;
 }
+
+// Skeleton Loader Component for Blog Cards
+const BlogCardSkeleton = () => {
+  return (
+    <div className="group bg-white rounded-xl overflow-hidden shadow-sm border border-gray-200 animate-pulse">
+      {/* Image Skeleton */}
+      <div className="w-full h-40 bg-gray-300"></div>
+
+      {/* Content Skeleton */}
+      <div className="p-5">
+        {/* Title Skeleton */}
+        <div className="h-6 bg-gray-300 rounded mb-2 w-3/4"></div>
+
+        {/* Subtitle Skeleton */}
+        <div className="h-4 bg-gray-300 rounded mb-1 w-full"></div>
+        <div className="h-4 bg-gray-300 rounded mb-4 w-2/3"></div>
+
+        {/* Tags Skeleton */}
+        <div className="flex gap-2 mb-4">
+          <div className="h-6 bg-gray-300 rounded-full w-16"></div>
+          <div className="h-6 bg-gray-300 rounded-full w-20"></div>
+        </div>
+
+        {/* Bottom Row Skeleton */}
+        <div className="flex items-center justify-between pt-3 border-t border-gray-100">
+          <div className="flex items-center gap-2">
+            <div className="w-8 h-8 bg-gray-300 rounded-full"></div>
+            <div className="h-3 bg-gray-300 rounded w-16"></div>
+          </div>
+          <div className="h-3 bg-gray-300 rounded w-16"></div>
+        </div>
+
+        {/* Meta Info Skeleton */}
+        <div className="flex gap-4 mt-3">
+          <div className="h-3 bg-gray-300 rounded w-12"></div>
+          <div className="h-3 bg-gray-300 rounded w-12"></div>
+        </div>
+      </div>
+    </div>
+  );
+};
 
 const BlogList: React.FC<BlogListProps> = ({
   blogs,
@@ -40,6 +82,7 @@ const BlogList: React.FC<BlogListProps> = ({
   onEdit,
   onDelete,
   onView,
+  isLoading = false,
 }) => {
   const [selectedImage, setSelectedImage] = useState<{
     imageUrl: string;
@@ -117,6 +160,16 @@ const BlogList: React.FC<BlogListProps> = ({
     return text.length > maxLength ? text.slice(0, maxLength) + "..." : text;
   };
 
+  if (isLoading) {
+    return (
+      <div className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+        {[...Array(4)].map((_, index) => (
+          <BlogCardSkeleton key={index} />
+        ))}
+      </div>
+    );
+  }
+
   if (!blogs || blogs.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center bg-gray-50 border border-dashed border-gray-200 rounded-xl py-16 px-6 text-center shadow-sm">
@@ -124,6 +177,9 @@ const BlogList: React.FC<BlogListProps> = ({
         <h2 className="text-lg font-semibold text-gray-700 mb-1">
           No Blogs Available
         </h2>
+        <p className="text-gray-500 text-sm">
+          There are no blogs to display at the moment.
+        </p>
       </div>
     );
   }
@@ -141,7 +197,7 @@ const BlogList: React.FC<BlogListProps> = ({
           >
             {Array.from({ length: totalSlides }).map((_, slideIndex) => (
               <div key={slideIndex} className="w-full flex-shrink-0">
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 px-2">
+                <div className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 px-1">
                   {blogs
                     .slice(
                       slideIndex * blogsPerSlide,
@@ -166,62 +222,62 @@ const BlogList: React.FC<BlogListProps> = ({
                           />
 
                           {/* Date Badge - Top Right */}
-                          <div className="absolute top-3 right-3">
-                            <span className="bg-gray-800/90 text-white text-xs px-3 py-1.5 rounded-full backdrop-blur-sm font-medium">
+                          <div className="absolute top-2 right-2">
+                            <span className="bg-gray-800/90 text-white text-xs px-2 py-1 rounded-full backdrop-blur-sm font-medium">
                               {formatDate(item.createdAt)}
                             </span>
                           </div>
 
                           {/* Action Buttons */}
                           {showActions && (
-                            <div className="absolute top-3 left-3 flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                            <div className="absolute top-2 left-2 flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
                               <button
                                 onClick={(e) => {
                                   e.stopPropagation();
                                   handleEdit(item);
                                 }}
-                                className="p-2 bg-white/90 backdrop-blur-sm rounded-lg shadow-lg hover:bg-white transition-colors"
+                                className="p-1.5 bg-white/90 backdrop-blur-sm rounded-lg shadow-lg hover:bg-white transition-colors"
                                 title="Edit blog"
                               >
-                                <FiEdit2 className="w-4 h-4 text-gray-700" />
+                                <FiEdit2 className="w-3 h-3 text-gray-700" />
                               </button>
                               <button
                                 onClick={(e) => {
                                   e.stopPropagation();
                                   handleDelete(item._id);
                                 }}
-                                className="p-2 bg-white/90 backdrop-blur-sm rounded-lg shadow-lg hover:bg-white transition-colors"
+                                className="p-1.5 bg-white/90 backdrop-blur-sm rounded-lg shadow-lg hover:bg-white transition-colors"
                                 title="Delete blog"
                               >
-                                <FiTrash2 className="w-4 h-4 text-red-600" />
+                                <FiTrash2 className="w-3 h-3 text-red-600" />
                               </button>
                             </div>
                           )}
                         </div>
 
                         {/* Content */}
-                        <div className="p-5">
+                        <div className="p-4">
                           {/* Title */}
-                          <h3 className="font-semibold text-gray-900 text-lg mb-2 line-clamp-2 group-hover:text-blue-600 transition-colors duration-200">
+                          <h3 className="font-semibold text-gray-900 text-sm sm:text-base mb-2 line-clamp-2 group-hover:text-blue-600 transition-colors duration-200">
                             {item.title}
                           </h3>
 
                           {/* Subtitle */}
-                          <p className="text-gray-600 text-sm line-clamp-3 leading-relaxed mb-4">
+                          <p className="text-gray-600 text-xs sm:text-sm line-clamp-3 leading-relaxed mb-3">
                             {trimText(item.subtitle)}
                           </p>
 
                           {/* Tags */}
                           {item.tags && item.tags.length > 0 && (
-                            <div className="flex flex-wrap gap-2 mb-4">
+                            <div className="flex flex-wrap gap-1 mb-3">
                               {item.tags
                                 .slice(0, 2)
                                 .map((tag: string, tagIdx: number) => (
                                   <span
                                     key={tagIdx}
-                                    className="inline-flex items-center px-3 py-1 rounded-full text-xs bg-gray-100 text-gray-700 border border-gray-200"
+                                    className="inline-flex items-center px-2 py-0.5 rounded-full text-xs bg-gray-100 text-gray-700 border border-gray-200"
                                   >
-                                    <FiTag className="w-3 h-3 mr-1" />
+                                    <FiTag className="w-2 h-2 mr-1" />
                                     {tag}
                                   </span>
                                 ))}
@@ -234,12 +290,12 @@ const BlogList: React.FC<BlogListProps> = ({
                           )}
 
                           {/* Bottom Row - Doctor Name + Read More */}
-                          <div className="flex items-center justify-between pt-3 border-t border-gray-100">
+                          <div className="flex items-center justify-between pt-2 border-t border-gray-100">
                             {/* Doctor Info */}
-                            <div className="flex items-center gap-2">
-                              <div className="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center">
+                            <div className="flex items-center gap-1">
+                              <div className="w-6 h-6 sm:w-8 sm:h-8 bg-blue-100 rounded-full flex items-center justify-center">
                                 <svg
-                                  className="w-4 h-4 text-blue-600"
+                                  className="w-2 h-2 sm:w-3 sm:h-3 text-blue-600"
                                   fill="none"
                                   stroke="currentColor"
                                   viewBox="0 0 24 24"
@@ -252,7 +308,7 @@ const BlogList: React.FC<BlogListProps> = ({
                                   />
                                 </svg>
                               </div>
-                              <span className="text-sm font-medium text-gray-700 truncate">
+                              <span className="text-xs sm:text-sm font-medium text-gray-700 truncate max-w-[60px] sm:max-w-[80px]">
                                 {item.doctorName || ""}
                               </span>
                             </div>
@@ -263,18 +319,18 @@ const BlogList: React.FC<BlogListProps> = ({
                                 e.stopPropagation();
                                 handleView(item);
                               }}
-                              className="flex items-center gap-1 text-blue-600 hover:text-blue-700 text-sm font-medium transition-colors group/readmore"
+                              className="flex items-center gap-1 text-blue-600 hover:text-blue-700 text-xs sm:text-sm font-medium transition-colors group/readmore"
                             >
                               Read more
-                              <FiArrowRight className="w-4 h-4 transition-transform group-hover/readmore:translate-x-1" />
+                              <FiArrowRight className="w-3 h-3 transition-transform group-hover/readmore:translate-x-0.5" />
                             </button>
                           </div>
 
                           {/* Meta Information */}
-                          <div className="flex items-center gap-4 text-xs text-gray-500 mt-3">
+                          <div className="flex items-center gap-3 text-xs text-gray-500 mt-2">
                             {/* Read Time */}
                             <div className="flex items-center gap-1">
-                              <FiClock className="w-3 h-3" />
+                              <FiClock className="w-2 h-2 sm:w-3 sm:h-3" />
                               <span>{item.readTime} min read</span>
                             </div>
 
@@ -282,7 +338,7 @@ const BlogList: React.FC<BlogListProps> = ({
                             {item.viewCount !== undefined && (
                               <div className="flex items-center gap-1">
                                 <svg
-                                  className="w-3 h-3"
+                                  className="w-2 h-2 sm:w-3 sm:h-3"
                                   fill="none"
                                   stroke="currentColor"
                                   viewBox="0 0 24 24"
@@ -315,24 +371,24 @@ const BlogList: React.FC<BlogListProps> = ({
 
         {/* Navigation Controls */}
         {blogs.length > blogsPerSlide && (
-          <div className="flex items-center justify-center gap-4 mt-8">
+          <div className="flex items-center justify-center gap-3 mt-6">
             {/* Previous Button */}
             <button
               onClick={goToPrevSlide}
-              className="flex items-center justify-center w-12 h-12 bg-white border border-gray-200 rounded-full shadow-md hover:shadow-lg hover:bg-gray-50 transition-all duration-200 group"
+              className="flex items-center justify-center w-8 h-8 sm:w-10 sm:h-10 bg-white border border-gray-200 rounded-full shadow-md hover:shadow-lg hover:bg-gray-50 transition-all duration-200 group"
             >
-              <FiChevronLeft className="w-6 h-6 text-gray-600 group-hover:text-gray-800 transition-colors" />
+              <FiChevronLeft className="w-4 h-4 sm:w-5 sm:h-5 text-gray-600 group-hover:text-gray-800 transition-colors" />
             </button>
 
             {/* Slide Indicators */}
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1">
               {Array.from({
                 length: Math.max(0, blogs.length - blogsPerSlide + 1),
               }).map((_, index) => (
                 <button
                   key={index}
                   onClick={() => setCurrentSlide(index)}
-                  className={`w-3 h-3 rounded-full transition-all duration-200 ${
+                  className={`w-2 h-2 sm:w-3 sm:h-3 rounded-full transition-all duration-200 ${
                     index === currentSlide
                       ? "bg-blue-600 scale-110"
                       : "bg-gray-300 hover:bg-gray-400"
@@ -344,17 +400,17 @@ const BlogList: React.FC<BlogListProps> = ({
             {/* Next Button */}
             <button
               onClick={goToNextSlide}
-              className="flex items-center justify-center w-12 h-12 bg-white border border-gray-200 rounded-full shadow-md hover:shadow-lg hover:bg-gray-50 transition-all duration-200 group"
+              className="flex items-center justify-center w-8 h-8 sm:w-10 sm:h-10 bg-white border border-gray-200 rounded-full shadow-md hover:shadow-lg hover:bg-gray-50 transition-all duration-200 group"
             >
-              <FiChevronRight className="w-6 h-6 text-gray-600 group-hover:text-gray-800 transition-colors" />
+              <FiChevronRight className="w-4 h-4 sm:w-5 sm:h-5 text-gray-600 group-hover:text-gray-800 transition-colors" />
             </button>
           </div>
         )}
 
         {/* Slide Counter */}
         {blogs.length > blogsPerSlide && (
-          <div className="text-center mt-4">
-            <span className="text-sm text-gray-500">
+          <div className="text-center mt-3">
+            <span className="text-xs sm:text-sm text-gray-500">
               Showing {currentSlide + 1}-
               {Math.min(currentSlide + blogsPerSlide, blogs.length)} of{" "}
               {blogs.length}
@@ -402,19 +458,19 @@ const BlogList: React.FC<BlogListProps> = ({
               )}
 
               {/* Blog Content */}
-              <div className="p-8">
+              <div className="p-6 sm:p-8">
                 {/* Title */}
-                <h1 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4 leading-tight">
+                <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold text-gray-900 mb-4 leading-tight">
                   {selectedBlog.title}
                 </h1>
 
                 {/* Meta Information */}
-                <div className="flex items-center gap-6 text-sm text-gray-600 mb-6 flex-wrap">
+                <div className="flex items-center gap-4 sm:gap-6 text-xs sm:text-sm text-gray-600 mb-4 sm:mb-6 flex-wrap">
                   {/* Doctor Info */}
                   <div className="flex items-center gap-2">
-                    <div className="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center">
+                    <div className="w-8 h-8 sm:w-10 sm:h-10 bg-blue-100 rounded-full flex items-center justify-center">
                       <svg
-                        className="w-5 h-5 text-blue-600"
+                        className="w-4 h-4 sm:w-5 sm:h-5 text-blue-600"
                         fill="none"
                         stroke="currentColor"
                         viewBox="0 0 24 24"
@@ -434,7 +490,7 @@ const BlogList: React.FC<BlogListProps> = ({
 
                   {/* Read Time */}
                   <div className="flex items-center gap-2">
-                    <FiClock className="w-4 h-4" />
+                    <FiClock className="w-3 h-3 sm:w-4 sm:h-4" />
                     <span>{selectedBlog.readTime} min read</span>
                   </div>
 
@@ -442,7 +498,7 @@ const BlogList: React.FC<BlogListProps> = ({
                   {selectedBlog.viewCount !== undefined && (
                     <div className="flex items-center gap-2">
                       <svg
-                        className="w-4 h-4"
+                        className="w-3 h-3 sm:w-4 sm:h-4"
                         fill="none"
                         stroke="currentColor"
                         viewBox="0 0 24 24"
@@ -467,13 +523,13 @@ const BlogList: React.FC<BlogListProps> = ({
 
                 {/* Tags */}
                 {selectedBlog.tags && selectedBlog.tags.length > 0 && (
-                  <div className="flex flex-wrap gap-2 mb-6">
+                  <div className="flex flex-wrap gap-2 mb-4 sm:mb-6">
                     {selectedBlog.tags.map((tag: string, tagIdx: number) => (
                       <span
                         key={tagIdx}
-                        className="inline-flex items-center px-4 py-2 rounded-full text-sm bg-gray-100 text-gray-700 border border-gray-200 hover:bg-gray-200 transition-colors"
+                        className="inline-flex items-center px-3 py-1 rounded-full text-xs bg-gray-100 text-gray-700 border border-gray-200 hover:bg-gray-200 transition-colors"
                       >
-                        <FiTag className="w-4 h-4 mr-2" />
+                        <FiTag className="w-3 h-3 mr-1" />
                         {tag}
                       </span>
                     ))}
@@ -481,23 +537,23 @@ const BlogList: React.FC<BlogListProps> = ({
                 )}
 
                 {/* Full Subtitle/Content */}
-                <div className="prose prose-lg max-w-none">
-                  <p className="text-gray-700 text-lg leading-relaxed">
+                <div className="prose prose-sm sm:prose-lg max-w-none">
+                  <p className="text-gray-700 text-base sm:text-lg leading-relaxed">
                     {selectedBlog.subtitle}
                   </p>
                 </div>
 
                 {/* Action Buttons */}
                 {showActions && (
-                  <div className="flex gap-3 mt-8 pt-6 border-t border-gray-200">
+                  <div className="flex gap-3 mt-6 sm:mt-8 pt-4 sm:pt-6 border-t border-gray-200">
                     <button
                       onClick={() => {
                         setSelectedBlog(null);
                         handleEdit(selectedBlog);
                       }}
-                      className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+                      className="flex items-center gap-2 px-3 py-2 sm:px-4 sm:py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-sm sm:text-base"
                     >
-                      <FiEdit2 className="w-4 h-4" />
+                      <FiEdit2 className="w-3 h-3 sm:w-4 sm:h-4" />
                       Edit Blog
                     </button>
                     <button
@@ -511,9 +567,9 @@ const BlogList: React.FC<BlogListProps> = ({
                           handleDelete(selectedBlog._id);
                         }
                       }}
-                      className="flex items-center gap-2 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors"
+                      className="flex items-center gap-2 px-3 py-2 sm:px-4 sm:py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors text-sm sm:text-base"
                     >
-                      <FiTrash2 className="w-4 h-4" />
+                      <FiTrash2 className="w-3 h-3 sm:w-4 sm:h-4" />
                       Delete Blog
                     </button>
                   </div>

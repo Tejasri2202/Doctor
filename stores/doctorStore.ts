@@ -5,6 +5,7 @@ interface Documents {
   medicalCertificate?: string;
   identityProof?: string;
 }
+// Update the Doctor type in your store
 type Doctor = {
   _id?: string;
   id: string;
@@ -27,10 +28,12 @@ type Doctor = {
   };
   schedule: Array<{
     day: string;
-    startTime: string;
-    endTime: string;
+    timeSlots: Array<{
+      startTime: string;
+      endTime: string;
+      location: string;
+    }>;
     isAvailable: boolean;
-    location: string;
   }>;
   locations: Array<{
     address: string;

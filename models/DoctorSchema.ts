@@ -128,21 +128,29 @@ const DoctorSchema = new mongoose.Schema({
           "sunday",
         ],
         lowercase: true,
+        required: true,
       },
-      startTime: {
-        type: String,
-        match: /^([1-9]|1[0-2]):[0-5][0-9](AM|PM)$/, // e.g. "9:00AM"
-      },
-      endTime: {
-        type: String,
-        match: /^([1-9]|1[0-2]):[0-5][0-9](AM|PM)$/, // e.g. "5:00PM"
-      },
+      timeSlots: [
+        {
+          startTime: {
+            type: String,
+            match: /^([1-9]|1[0-2]):[0-5][0-9](AM|PM)$/, // e.g. "9:00AM"
+            required: true,
+          },
+          endTime: {
+            type: String,
+            match: /^([1-9]|1[0-2]):[0-5][0-9](AM|PM)$/, // e.g. "5:00PM"
+            required: true,
+          },
+          location: {
+            type: String,
+            required: true,
+          },
+        },
+      ],
       isAvailable: {
         type: Boolean,
         default: true,
-      },
-      location: {
-        type: String,
       },
     },
   ],

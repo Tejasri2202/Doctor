@@ -49,6 +49,7 @@ export const getSpecificDoctor = async (doctorId: String) => {
 export const doctorLogin = async (loginPayload: any) => {
   try {
     const response = await axios.post("/api/doctor-login", loginPayload);
+    console.log(response.data);
     return response.data;
   } catch (error: any) {
     console.error("Error updating doctor status:", error);

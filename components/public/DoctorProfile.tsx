@@ -2,9 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import axios from "axios";
 import Image from "next/image";
-import Link from "next/link";
 import {
   FaMapMarkerAlt,
   FaPhone,
@@ -18,20 +16,16 @@ import {
   FaInstagram,
   FaFacebook,
   FaLinkedin,
-  FaRoad,
-  FaCity,
-  FaGlobe,
-  FaBookOpen,
   FaTimes,
   FaCheckCircle,
   FaTimesCircle,
   FaFilePdf,
   FaEye,
+  FaBookOpen,
 } from "react-icons/fa";
 
 import ImageGallerySlider from "@components/public/ImageGallerySlider";
 import BlogList from "@components/common/BlogList";
-import ReferPatientModal from "@components/common/ReferPatientModal";
 import DirectReferModal from "@components/common/DirectReferModal";
 import { useDoctorStore } from "@stores/doctorStore";
 import ChatScreen from "@components/common/ChatScreen";
@@ -59,11 +53,16 @@ interface BlogItem {
   doctorId: string;
 }
 
-interface DaySchedule {
-  day: string;
+interface TimeSlot {
   startTime: string;
   endTime: string;
   location: string;
+}
+
+interface DaySchedule {
+  day: string;
+  timeSlots: TimeSlot[];
+  isAvailable: boolean;
 }
 
 interface GalleryItem {
@@ -247,6 +246,10 @@ const DoctorProfile: React.FC<DoctorProfileProps> = ({
     );
   };
 
+  const formatDayName = (day: string) => {
+    return day.charAt(0).toUpperCase() + day.slice(1);
+  };
+
   if (loading) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-blue-50 to-white flex items-center justify-center">
@@ -326,13 +329,6 @@ const DoctorProfile: React.FC<DoctorProfileProps> = ({
                   {doctor.email}
                 </div>
               )}
-              {/* 
-              {doctor.clinicphone && doctor.clinicphone.trim() !== "" && (
-                <div className="flex items-center text-gray-700">
-                  <FaPhone className="mr-2 text-blue-600" />
-                  {doctor.clinicphone}
-                </div>
-              )} */}
 
               <div className="flex items-center text-gray-700">
                 <FaPhone className="mr-2 text-blue-600" />
@@ -528,25 +524,52 @@ const DoctorProfile: React.FC<DoctorProfileProps> = ({
               Weekly Schedule
             </h3>
 
-            <div className="space-y-2">
-              {doctor.schedule?.some((day) => day.startTime && day.endTime) ? (
+            <div className="space-y-4">
+              {doctor.schedule &&
+              doctor.schedule.some(
+                (day) =>
+                  day.isAvailable && day.timeSlots && day.timeSlots.length > 0
+              ) ? (
                 doctor.schedule
-                  .filter((day) => day.startTime && day.endTime)
+                  .filter(
+                    (day) =>
+                      day.isAvailable &&
+                      day.timeSlots &&
+                      day.timeSlots.length > 0
+                  )
                   .map((daySchedule) => (
                     <div
                       key={daySchedule.day}
-                      className="flex justify-between items-center bg-gray-50 hover:bg-gray-100 rounded-lg p-4 transition-colors text-sm sm:text-base"
+                      className="bg-blue-50 rounded-xl p-4 border border-blue-100"
                     >
-                      <div className="text-gray-800 font-medium capitalize">
-                        {daySchedule.day}
+                      {/* Day Header */}
+                      <div className="flex items-center mb-3">
+                        <div className="text-blue-800 font-semibold text-lg capitalize">
+                          {formatDayName(daySchedule.day)}
+                        </div>
                       </div>
-                      <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-4 text-right">
-                        <div className="text-gray-700">
-                          {daySchedule.startTime} - {daySchedule.endTime}
-                        </div>
-                        <div className="text-gray-500 italic">
-                          {daySchedule.location}
-                        </div>
+
+                      {/* Time Slots */}
+                      <div className="space-y-3">
+                        {daySchedule.timeSlots.map((timeSlot, index) => (
+                          <div
+                            key={index}
+                            className="flex justify-between items-center bg-white p-3 rounded-lg border border-blue-100"
+                          >
+                            <div className="flex items-center text-blue-700">
+                              <FaClock className="mr-2 text-blue-500" />
+                              <span className="font-medium">
+                                {timeSlot.startTime} - {timeSlot.endTime}
+                              </span>
+                            </div>
+                            <div className="text-blue-600 flex items-center">
+                              <FaMapMarkerAlt className="mr-2 text-blue-500" />
+                              <span className="font-medium">
+                                {timeSlot.location}
+                              </span>
+                            </div>
+                          </div>
+                        ))}
                       </div>
                     </div>
                   ))

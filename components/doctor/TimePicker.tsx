@@ -17,7 +17,6 @@ const TimePicker = ({
   const [isOpen, setIsOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
-  // Generate time options in 30-minute intervals - AM first, then PM
   const timeOptions = [];
 
   // Generate AM times (1:00AM to 11:30AM)

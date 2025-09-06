@@ -42,7 +42,6 @@ export function LocationsCard() {
     const updatedLocations = [...doctor.locations, newLocation];
     updateDoctor({ locations: updatedLocations });
 
-    // Reset form
     setNewLocation({
       address: "",
       city: "",
@@ -54,7 +53,6 @@ export function LocationsCard() {
   };
 
   const handleRemoveLocation = (index: number) => {
-    // Don't allow removing the first location
     if (index === 0) return;
 
     const updatedLocations = doctor.locations.filter((_, i) => i !== index);

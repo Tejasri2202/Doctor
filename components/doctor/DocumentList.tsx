@@ -14,7 +14,6 @@ interface Doctor {
 const DocumentList = ({ doctor }: { doctor: Doctor }) => {
   return (
     <div className="space-y-2">
-      {/* Practice License */}
       <div className="flex items-center justify-between bg-blue-50 p-3 rounded-md">
         <div>
           <h4 className="text-gray-900 text-sm font-medium">
@@ -43,7 +42,6 @@ const DocumentList = ({ doctor }: { doctor: Doctor }) => {
         </div>
       </div>
 
-      {/* Medical Certificate */}
       <div className="flex items-center justify-between bg-blue-50 p-3 rounded-md">
         <div>
           <h4 className="text-gray-900 text-sm font-medium">
@@ -72,7 +70,6 @@ const DocumentList = ({ doctor }: { doctor: Doctor }) => {
         </div>
       </div>
 
-      {/* Identity Proof */}
       <div className="flex items-center justify-between bg-blue-50 p-3 rounded-md">
         <div>
           <h4 className="text-gray-900 text-sm font-medium">Identity Proof</h4>

@@ -59,7 +59,6 @@ export const BasicInfoCard = () => {
         </h2>
       </div>
 
-      {/* First Name & Last Name */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-1">
@@ -86,8 +85,6 @@ export const BasicInfoCard = () => {
           />
         </div>
       </div>
-
-      {/* Plan Type & Specialty */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-1">
@@ -131,7 +128,6 @@ export const BasicInfoCard = () => {
         </div>
       </div>
 
-      {/* Years of Experience and Primary Location (simplified) side by side */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-1">
@@ -163,8 +159,6 @@ export const BasicInfoCard = () => {
           </div>
         </div>
       </div>
-
-      {/* Professional Bio */}
       <div>
         <label className="block text-sm font-medium text-gray-700 mb-1">
           Professional Bio

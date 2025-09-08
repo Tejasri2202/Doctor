@@ -10,6 +10,7 @@ import {
   FiChevronLeft,
   FiChevronRight,
 } from "react-icons/fi";
+import Link from "next/link";
 
 // Blog interface with image support
 interface Blog {
@@ -291,7 +292,7 @@ const BlogList: React.FC<BlogListProps> = ({
 
                           {/* Bottom Row - Doctor Name + Read More */}
                           <div className="flex items-center justify-between pt-2 border-t border-gray-100">
-                            {/* Doctor Info */}
+                            {/* Doctor Info - Now Clickable */}
                             <div className="flex items-center gap-1">
                               <div className="w-6 h-6 sm:w-8 sm:h-8 bg-blue-100 rounded-full flex items-center justify-center">
                                 <svg
@@ -308,9 +309,21 @@ const BlogList: React.FC<BlogListProps> = ({
                                   />
                                 </svg>
                               </div>
-                              <span className="text-xs sm:text-sm font-medium text-gray-700 truncate max-w-[60px] sm:max-w-[80px]">
-                                {item.doctorName || ""}
-                              </span>
+                              {/* Make doctor name clickable and route to their profile */}
+                              {item.doctorId ? (
+                                <Link
+                                  href={`/doctors/${item.doctorId}`}
+                                  onClick={(e) => e.stopPropagation()}
+                                  className="text-xs sm:text-sm font-medium text-gray-500 hover:text-blue-700 transition-colors truncate max-w-[60px] sm:max-w-[80px] hover:underline"
+                                  title={`View ${item.doctorName || "Doctor"}'s profile`}
+                                >
+                                  {item.doctorName || "Dr. Unknown"}
+                                </Link>
+                              ) : (
+                                <span className="text-xs sm:text-sm font-medium text-gray-700 truncate max-w-[60px] sm:max-w-[80px]">
+                                  {item.doctorName || "Dr. Unknown"}
+                                </span>
+                              )}
                             </div>
 
                             {/* Read More Link */}
@@ -466,7 +479,7 @@ const BlogList: React.FC<BlogListProps> = ({
 
                 {/* Meta Information */}
                 <div className="flex items-center gap-4 sm:gap-6 text-xs sm:text-sm text-gray-600 mb-4 sm:mb-6 flex-wrap">
-                  {/* Doctor Info */}
+                  {/* Doctor Info - Also clickable in modal */}
                   <div className="flex items-center gap-2">
                     <div className="w-8 h-8 sm:w-10 sm:h-10 bg-blue-100 rounded-full flex items-center justify-center">
                       <svg
@@ -483,9 +496,19 @@ const BlogList: React.FC<BlogListProps> = ({
                         />
                       </svg>
                     </div>
-                    <span className="font-medium">
-                      {selectedBlog.doctorName || "Dr. John Doe"}
-                    </span>
+                    {selectedBlog.doctorId ? (
+                      <Link
+                        href={`/doctors/${selectedBlog.doctorId}`}
+                        className="font-medium text-blue-600 hover:text-blue-700 transition-colors hover:underline"
+                        title={`View ${selectedBlog.doctorName || "Doctor"}'s profile`}
+                      >
+                        {selectedBlog.doctorName || "Dr. Unknown"}
+                      </Link>
+                    ) : (
+                      <span className="font-medium">
+                        {selectedBlog.doctorName || "Dr. Unknown"}
+                      </span>
+                    )}
                   </div>
 
                   {/* Read Time */}

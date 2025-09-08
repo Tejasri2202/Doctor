@@ -27,16 +27,16 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
         <div className="min-h-screen bg-gray-50 flex flex-col">
           {/* Header */}
           <header className="border-b bg-white shadow-sm">
-            <div className="flex h-16 items-center justify-between px-4 sm:px-6">
+            <div className="flex h-32 items-center justify-between px-4 sm:px-6">
               {/* Left section */}
               <div className="flex items-center gap-4">
                 <Image
                   src="/img/doctor-logo.png"
                   alt="Logo"
-                  width={80} // intrinsic size
-                  height={80}
+                  width={120} // increased from 80
+                  height={120} // increased from 80
                   priority
-                  className="h-16 w-16 object-contain" // 64px instead of 32px
+                  className="h-36 w-36 object-contain" // increased from h-16 w-16
                 />
 
                 {/* Home link next to title */}
@@ -45,7 +45,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
                   className="inline-flex items-center px-2 sm:px-3 py-1.5 rounded-md text-sm font-medium text-blue-600 hover:text-blue-800 hover:bg-blue-50 transition"
                 >
                   <FaHome className="mr-1 h-4 w-4" />
-                  <span className="hidden sm:inline">Dashbaord</span>
+                  <span className="hidden sm:inline">Dashboard</span>
                 </Link>
               </div>
 

@@ -26,6 +26,28 @@ export const getDoctors = async () => {
   }
 };
 
+export const getContacts = async (doctorId: string) => {
+  try {
+    const response = await axios.get(`/api/contacts?userId=${doctorId}`);
+    return response.data;
+  } catch (error: any) {
+    console.error("Error updating doctor status:", error);
+    throw error;
+  }
+};
+
+export const getMessages = async (doctorId: string, userId: string) => {
+  try {
+    const response = await axios.get(
+      `/api/messages?doctorId=${doctorId}&userId=${userId}`
+    );
+    return response.data;
+  } catch (error: any) {
+    console.error("Error updating doctor status:", error);
+    throw error;
+  }
+};
+
 export const getHomePageData = async () => {
   try {
     const response = await axios.get("/api/home");

@@ -13,6 +13,7 @@ import {
 import { useState, useEffect, useRef } from "react";
 import axios from "axios";
 import { useRouter } from "next/navigation";
+import { getDoctors, getHomePageData } from "service/apiService";
 
 // Specialty options
 const specialties = [
@@ -49,6 +50,25 @@ export default function Hero() {
   const [loadingDoctors, setLoadingDoctors] = useState(false);
   const searchRef = useRef<HTMLDivElement>(null);
   const router = useRouter();
+
+  // Fetch doctors when component mounts
+  useEffect(() => {
+    const fetchDoctors = async () => {
+      setLoadingDoctors(true);
+      try {
+        // Replace with your actual API endpoint
+        const response = await getHomePageData();
+        setDoctors(response.doctors || []);
+      } catch (error) {
+        console.error("Error fetching doctors:", error);
+        setDoctors([]);
+      } finally {
+        setLoadingDoctors(false);
+      }
+    };
+
+    fetchDoctors();
+  }, []);
 
   // Filter doctors based on search query
   useEffect(() => {
@@ -272,6 +292,13 @@ export default function Hero() {
                         onKeyPress={(e) => e.key === "Enter" && handleSearch()}
                       />
 
+                      {/* Loading indicator for doctor search */}
+                      {loadingDoctors && searchType === "doctor" && (
+                        <div className="absolute right-3 top-3.5">
+                          <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-blue-600"></div>
+                        </div>
+                      )}
+
                       {/* Doctor suggestions dropdown */}
                       {searchType === "doctor" &&
                         showDoctorSuggestions &&
@@ -291,6 +318,19 @@ export default function Hero() {
                                   : ""}
                               </button>
                             ))}
+                          </div>
+                        )}
+
+                      {/* No results message */}
+                      {searchType === "doctor" &&
+                        showDoctorSuggestions &&
+                        searchQuery.trim() &&
+                        filteredDoctors.length === 0 &&
+                        !loadingDoctors && (
+                          <div className="absolute z-10 w-full mt-1 bg-white border border-gray-200 rounded-lg shadow-lg p-4">
+                            <p className="text-gray-500">
+                              No doctors found matching "{searchQuery}"
+                            </p>
                           </div>
                         )}
                     </div>

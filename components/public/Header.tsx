@@ -48,13 +48,18 @@ export default function Header() {
         <div className="container mx-auto px-4">
           <div className="flex justify-between items-center py-4">
             {/* Logo and Brand Name - Left Side */}
+            
             <Link href="/#home" className="flex items-center space-x-3">
-              <div className="bg-blue-600 p-2 rounded-lg">
-                <FaStethoscope className="text-white text-xl" />
+              <div className="h-16 flex items-center"> 
+                <Image
+                  src="/img/doctor-logo.png"
+                  alt="Logo"
+                  width={120}   // bigger intrinsic size
+                  height={120}
+                  priority
+                  className="max-h-32 w-32 object-contain" // fill height, keep aspect ratio
+                />
               </div>
-              <h1 className="text-xl font-semibold text-gray-800">
-                Dr. Bridge
-              </h1>
             </Link>
 
             {/* Desktop Navigation - Middle */}

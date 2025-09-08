@@ -4,6 +4,7 @@ import { useDoctorStore } from "@stores/doctorStore";
 import React, { useState, useEffect, useRef } from "react";
 import { FiSearch, FiSend, FiMessageSquare } from "react-icons/fi";
 import { IoCheckmarkDone } from "react-icons/io5";
+import { getContacts, getMessages } from "service/apiService";
 
 interface Contact {
   id: string;
@@ -11,10 +12,11 @@ interface Contact {
   specialty: string;
   image: string;
   online: boolean;
+  unreadCount?: number;
 }
 
 interface Message {
-  id: string;
+  _id: string;
   senderId: string;
   receiverId: string;
   content: string;
@@ -24,8 +26,55 @@ interface Message {
 }
 
 interface ChatScreenProps {
-  doctorId?: string; // Optional prop to automatically select a doctor
+  doctorId?: string;
 }
+
+// Helper function to format date for display
+const formatDateGroup = (dateString: string): string => {
+  const today = new Date();
+  const yesterday = new Date(today);
+  yesterday.setDate(yesterday.getDate() - 1);
+
+  const messageDate = new Date(dateString);
+  const messageDateStr = messageDate.toDateString();
+
+  if (messageDateStr === today.toDateString()) {
+    return "Today";
+  } else if (messageDateStr === yesterday.toDateString()) {
+    return "Yesterday";
+  } else {
+    // Format as "2nd November 2025"
+    const day = messageDate.getDate();
+    const month = messageDate.toLocaleString("default", { month: "long" });
+    const year = messageDate.getFullYear();
+
+    // Add ordinal suffix to day
+    const suffix = ["th", "st", "nd", "rd"][
+      day % 10 > 3 ? 0 : (day % 100) - (day % 10) !== 10 ? day % 10 : 0
+    ];
+
+    return `${day}${suffix} ${month} ${year}`;
+  }
+};
+
+// Group messages by date
+const groupMessagesByDate = (
+  messages: Message[]
+): Record<string, Message[]> => {
+  const grouped: Record<string, Message[]> = {};
+
+  messages.forEach((message) => {
+    const dateKey = new Date(message.createdAt).toISOString().split("T")[0]; // YYYY-MM-DD format
+
+    if (!grouped[dateKey]) {
+      grouped[dateKey] = [];
+    }
+
+    grouped[dateKey].push(message);
+  });
+
+  return grouped;
+};
 
 const ChatScreen: React.FC<ChatScreenProps> = ({ doctorId }) => {
   const doctor = useDoctorStore((state) => state.doctor);
@@ -34,6 +83,9 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ doctorId }) => {
   const [selectedContactData, setSelectedContactData] =
     useState<Contact | null>(null);
   const [messages, setMessages] = useState<Message[]>([]);
+  const [groupedMessages, setGroupedMessages] = useState<
+    Record<string, Message[]>
+  >({});
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState<"messages" | "doctors">("doctors");
@@ -42,14 +94,12 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ doctorId }) => {
   useEffect(() => {
     const fetchContacts = async () => {
       try {
-        const response = await fetch("/api/contacts");
-        const data = await response.json();
-        const filteredContacts = data.filter(
+        const response = await getContacts(doctor?.id || "");
+        const filteredContacts = response.filter(
           (contact: any) => contact.id !== doctor?.id
         );
         setContacts(filteredContacts);
 
-        // If doctorId prop is provided, automatically select that doctor
         if (doctorId) {
           const contactToSelect = filteredContacts.find(
             (contact: Contact) => contact.id === doctorId
@@ -84,13 +134,15 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ doctorId }) => {
     };
   }, [selectedContact, doctor]);
 
+  useEffect(() => {
+    // Group messages whenever messages change
+    setGroupedMessages(groupMessagesByDate(messages));
+  }, [messages]);
+
   const fetchMessages = async (doctorId: string, userId: string) => {
     try {
-      const response = await fetch(
-        `/api/messages?doctorId=${doctorId}&userId=${userId}`
-      );
-      const data = await response.json();
-      setMessages(data);
+      const response = await getMessages(doctorId, userId);
+      setMessages(response);
       scrollToBottom();
     } catch (error) {
       console.error("Error fetching messages:", error);
@@ -106,13 +158,15 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ doctorId }) => {
       scrollToBottom();
 
       if (newMessage.senderId === doctorId) {
-        markAsDelivered(newMessage.id);
+        markAsDelivered(newMessage._id);
       }
     });
   };
 
   const scrollToBottom = () => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+    setTimeout(() => {
+      messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+    }, 100);
   };
 
   const handleSendMessage = async () => {
@@ -194,6 +248,59 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ doctorId }) => {
     );
   }
 
+  // Render messages with date groups
+  const renderMessages = () => {
+    return Object.entries(groupedMessages).map(([date, dateMessages]) => (
+      <div key={date} className="space-y-3">
+        {/* Date separator */}
+        <div className="flex justify-center my-4">
+          <div className="bg-gray-200 text-gray-600 text-xs px-3 py-1 rounded-full">
+            {formatDateGroup(date)}
+          </div>
+        </div>
+
+        {/* Messages for this date */}
+        {dateMessages.map((msg) => (
+          <div
+            key={msg._id}
+            className={`flex ${
+              msg.senderId === doctor?.id ? "justify-end" : "justify-start"
+            }`}
+          >
+            <div
+              className={`max-w-[80%] rounded-lg px-4 py-2 ${
+                msg.senderId === doctor?.id
+                  ? "bg-blue-600 text-white rounded-br-none"
+                  : "bg-white text-gray-800 rounded-bl-none shadow-sm"
+              }`}
+            >
+              <p>{msg.content}</p>
+              <div
+                className={`flex items-center justify-end mt-1 space-x-1 text-xs ${
+                  msg.senderId === doctor?.id
+                    ? "text-blue-200"
+                    : "text-gray-400"
+                }`}
+              >
+                <span>
+                  {new Date(msg.createdAt).toLocaleTimeString([], {
+                    hour: "2-digit",
+                    minute: "2-digit",
+                  })}
+                </span>
+                {msg.senderId === doctor?.id && (
+                  <IoCheckmarkDone
+                    className={msg.status === "read" ? "text-blue-300" : ""}
+                  />
+                )}
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+    ));
+  };
+
   // If doctorId is provided, directly show the chat interface
   if (doctorId && selectedContact && selectedContactData) {
     return (
@@ -226,48 +333,16 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ doctorId }) => {
           </div>
         </div>
 
-        {/* Messages */}
+        {/* Messages with date grouping */}
         <div className="flex-1 overflow-y-auto p-4 bg-gray-50">
-          <div className="space-y-3">
-            {messages.map((msg) => (
-              <div
-                key={msg.id}
-                className={`flex ${
-                  msg.senderId === doctor?.id ? "justify-end" : "justify-start"
-                }`}
-              >
-                <div
-                  className={`max-w-[80%] rounded-lg px-4 py-2 ${
-                    msg.senderId === doctor?.id
-                      ? "bg-blue-600 text-white rounded-br-none"
-                      : "bg-white text-gray-800 rounded-bl-none shadow-sm"
-                  }`}
-                >
-                  <p>{msg.content}</p>
-                  <div
-                    className={`flex items-center justify-end mt-1 space-x-1 text-xs ${
-                      msg.senderId === doctor?.id
-                        ? "text-blue-200"
-                        : "text-gray-400"
-                    }`}
-                  >
-                    <span>
-                      {new Date(msg.createdAt).toLocaleTimeString([], {
-                        hour: "2-digit",
-                        minute: "2-digit",
-                      })}
-                    </span>
-                    {msg.senderId === doctor?.id && (
-                      <IoCheckmarkDone
-                        className={msg.status === "read" ? "text-blue-300" : ""}
-                      />
-                    )}
-                  </div>
-                </div>
-              </div>
-            ))}
-            <div ref={messagesEndRef} />
-          </div>
+          {messages.length > 0 ? (
+            renderMessages()
+          ) : (
+            <div className="flex items-center justify-center h-full text-gray-500">
+              No messages yet. Start a conversation!
+            </div>
+          )}
+          <div ref={messagesEndRef} />
         </div>
 
         {/* Message Input */}
@@ -370,6 +445,11 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ doctorId }) => {
                     {contact.specialty}
                   </p>
                 </div>
+                {(contact.unreadCount ?? 0) > 0 && (
+                  <div className="bg-red-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">
+                    {contact.unreadCount}
+                  </div>
+                )}
               </div>
             ))}
           </div>
@@ -409,52 +489,16 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ doctorId }) => {
             </div>
           </div>
 
-          {/* Messages */}
+          {/* Messages with date grouping */}
           <div className="flex-1 overflow-y-auto p-4 bg-gray-50">
-            <div className="space-y-3">
-              {messages.map((msg) => (
-                <div
-                  key={msg.id}
-                  className={`flex ${
-                    msg.senderId === doctor?.id
-                      ? "justify-end"
-                      : "justify-start"
-                  }`}
-                >
-                  <div
-                    className={`max-w-[80%] rounded-lg px-4 py-2 ${
-                      msg.senderId === doctor?.id
-                        ? "bg-blue-600 text-white rounded-br-none"
-                        : "bg-white text-gray-800 rounded-bl-none shadow-sm"
-                    }`}
-                  >
-                    <p>{msg.content}</p>
-                    <div
-                      className={`flex items-center justify-end mt-1 space-x-1 text-xs ${
-                        msg.senderId === doctor?.id
-                          ? "text-blue-200"
-                          : "text-gray-400"
-                      }`}
-                    >
-                      <span>
-                        {new Date(msg.createdAt).toLocaleTimeString([], {
-                          hour: "2-digit",
-                          minute: "2-digit",
-                        })}
-                      </span>
-                      {msg.senderId === doctor?.id && (
-                        <IoCheckmarkDone
-                          className={
-                            msg.status === "read" ? "text-blue-300" : ""
-                          }
-                        />
-                      )}
-                    </div>
-                  </div>
-                </div>
-              ))}
-              <div ref={messagesEndRef} />
-            </div>
+            {messages.length > 0 ? (
+              renderMessages()
+            ) : (
+              <div className="flex items-center justify-center h-full text-gray-500">
+                No messages yet. Start a conversation!
+              </div>
+            )}
+            <div ref={messagesEndRef} />
           </div>
 
           {/* Message Input */}

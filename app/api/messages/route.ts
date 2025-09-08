@@ -1,7 +1,7 @@
-import { NextRequest, NextResponse } from 'next/server';
-import Pusher from 'pusher';
-import dbConnect from '@lib/dbConnect';
-import MessageSchema from '@models/MessageSchema';
+import { NextRequest, NextResponse } from "next/server";
+import Pusher from "pusher";
+import dbConnect from "@lib/dbConnect";
+import MessageSchema from "@models/MessageSchema";
 
 const pusher = new Pusher({
   appId: process.env.PUSHER_APP_ID!,
@@ -20,18 +20,18 @@ export async function POST(req: NextRequest) {
       senderId,
       receiverId,
       content,
-      status: 'sent'
+      status: "sent",
     });
     await message.save();
 
     // Trigger Pusher event
-    const roomId = [senderId, receiverId].sort().join('-');
-    await pusher.trigger(`chat-${roomId}`, 'new-message', message);
+    const roomId = [senderId, receiverId].sort().join("-");
+    await pusher.trigger(`chat-${roomId}`, "new-message", message);
 
     return NextResponse.json(message);
   } catch (error) {
     return NextResponse.json(
-      { error: 'Failed to send message' },
+      { error: "Failed to send message" },
       { status: 500 }
     );
   }
@@ -40,21 +40,51 @@ export async function POST(req: NextRequest) {
 export async function GET(req: NextRequest) {
   await dbConnect();
   const { searchParams } = new URL(req.url);
-  const userId = searchParams.get('userId');
-  const doctorId = searchParams.get('doctorId');
+  const userId = searchParams.get("userId");
+  const doctorId = searchParams.get("doctorId");
 
   try {
     const messages = await MessageSchema.find({
       $or: [
         { senderId: userId, receiverId: doctorId },
-        { senderId: doctorId, receiverId: userId }
-      ]
-    }).sort('createdAt');
+        { senderId: doctorId, receiverId: userId },
+      ],
+    }).sort("createdAt");
 
-    return NextResponse.json(messages);
+    // Format messages with date information
+    const formattedMessages = messages.map((message) => ({
+      _id: message._id,
+      senderId: message.senderId,
+      receiverId: message.receiverId,
+      content: message.content,
+      status: message.status,
+      readAt: message.readAt,
+      createdAt: message.createdAt,
+      // Add date information for frontend grouping
+      date: message.createdAt.toISOString().split("T")[0], // YYYY-MM-DD
+      time: message.createdAt.toTimeString().split(" ")[0], // HH:MM:SS
+      timestamp: message.createdAt.getTime(),
+    }));
+    const result = await MessageSchema.updateMany(
+      {
+        receiverId: userId,
+        senderId: doctorId,
+        status: { $ne: "read" },
+      },
+      {
+        $set: {
+          status: "read",
+          readAt: new Date(),
+        },
+      }
+    );
+
+    console.log("Messages updated:", result.modifiedCount);
+
+    return NextResponse.json(formattedMessages);
   } catch (error) {
     return NextResponse.json(
-      { error: 'Failed to fetch messages' },
+      { error: "Failed to fetch messages" },
       { status: 500 }
     );
   }

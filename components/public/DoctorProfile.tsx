@@ -31,6 +31,7 @@ import { useDoctorStore } from "@stores/doctorStore";
 import ChatScreen from "@components/common/ChatScreen";
 import DoctorLoginModal from "@components/public/DoctorLoginModal";
 import { getSpecificDoctor, updateDoctorStatus } from "service/apiService";
+import { useChatWidgetStore } from "@stores/chatWidgetStore"; // Add this import
 
 interface Location {
   address: string;
@@ -126,6 +127,7 @@ const DoctorProfile: React.FC<DoctorProfileProps> = ({
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const doctorLoggedIn = useDoctorStore((state) => state.doctor);
+  const setWidgetVisibility = useChatWidgetStore((state) => state.setWidgetVisibility); // Add this line
 
   useEffect(() => {
     const fetchDoctor = async () => {
@@ -154,6 +156,7 @@ const DoctorProfile: React.FC<DoctorProfileProps> = ({
       return;
     }
     setIsChatModalOpen(true);
+    setWidgetVisibility(false); // Hide the chat widget button
   };
 
   const handleReferClick = () => {
@@ -633,7 +636,10 @@ const DoctorProfile: React.FC<DoctorProfileProps> = ({
                     Chat with Dr. {doctor.firstName} {doctor.lastName}
                   </h3>
                   <button
-                    onClick={() => setIsChatModalOpen(false)}
+                    onClick={() => {
+                      setIsChatModalOpen(false);
+                      setWidgetVisibility(true); // Show the chat widget button again
+                    }}
                     className="p-1 rounded-full hover:bg-blue-700 transition-colors"
                   >
                     <FaTimes className="text-xl" />

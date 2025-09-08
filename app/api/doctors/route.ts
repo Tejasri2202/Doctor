@@ -222,7 +222,6 @@ export async function POST(request: Request) {
 export async function GET(req: Request) {
   try {
     await dbConnect();
-    //    await Doctor.collection.dropIndex("email_1");
     const url = new URL(req.url);
     const type = url.searchParams.get("type");
 
@@ -231,9 +230,16 @@ export async function GET(req: Request) {
       return primaryLoc ? `${primaryLoc.city}, ${primaryLoc.state}` : "N/A";
     };
 
+    // Base query to exclude pending doctors
+    const baseQuery = { status: { $ne: "pending" } };
+
     if (type === "specialist" || type === "general") {
-      const doctors = await Doctor.find({ planType: type }).select(
-        "id firstName lastName specialty gender image locations"
+      // Add planType filter to the base query
+      const doctors = await Doctor.find({
+        ...baseQuery,
+        planType: type,
+      }).select(
+        "id firstName lastName specialty gender image locations status"
       );
 
       return NextResponse.json(
@@ -250,13 +256,21 @@ export async function GET(req: Request) {
 
     // Default: Landing page — fetch 8 of each
     const [specialists, generalDoctors] = await Promise.all([
-      Doctor.find({ planType: "specialist" })
+      Doctor.find({
+        ...baseQuery,
+        planType: "specialist",
+      })
         .limit(8)
-        .select("id firstName lastName specialty image locations experience"),
+        .select(
+          "id firstName lastName specialty image locations experience status"
+        ),
 
-      Doctor.find({ planType: "general" })
+      Doctor.find({
+        ...baseQuery,
+        planType: "general",
+      })
         .limit(8)
-        .select("id firstName lastName image locations experience"),
+        .select("id firstName lastName image locations experience status"),
     ]);
 
     return NextResponse.json({

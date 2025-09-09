@@ -1,102 +1,45 @@
 "use client";
 
-import { useRef } from "react";
+import { useRef, useEffect, useState } from "react";
 import Link from "next/link";
+import axios from "axios";
 import {
   FaStethoscope,
-  FaHeart,
-  FaBrain,
-  FaTooth,
-  FaEye,
-  FaBaby,
-  FaLungs,
-  FaBone,
-  FaAllergies,
-  FaSyringe,
-  FaClinicMedical,
-  FaUserMd,
-  FaHospital,
   FaChevronLeft,
   FaChevronRight,
+  FaSpinner,
 } from "react-icons/fa";
 
-const specialties = [
-  {
-    id: 1,
-    name: "Cardiology",
-    description: "Heart and cardiovascular system care",
-    Icon: FaHeart,
-  },
-  {
-    id: 2,
-    name: "Neurology",
-    description: "Brain and nervous system specialists",
-    Icon: FaBrain,
-  },
-  {
-    id: 3,
-    name: "Dentistry",
-    description: "Oral health and dental care",
-    Icon: FaTooth,
-  },
-  {
-    id: 4,
-    name: "Ophthalmology",
-    description: "Eye and vision care",
-    Icon: FaEye,
-  },
-  {
-    id: 5,
-    name: "Pediatrics",
-    description: "Child healthcare specialists",
-    Icon: FaBaby,
-  },
-  {
-    id: 6,
-    name: "Pulmonology",
-    description: "Lung and respiratory health",
-    Icon: FaLungs,
-  },
-  {
-    id: 7,
-    name: "Orthopedics",
-    description: "Bone and joint specialists",
-    Icon: FaBone,
-  },
-  {
-    id: 8,
-    name: "Allergology",
-    description: "Allergy and immune system care",
-    Icon: FaAllergies,
-  },
-  {
-    id: 9,
-    name: "Immunology",
-    description: "Immune system specialists",
-    Icon: FaSyringe,
-  },
-  {
-    id: 10,
-    name: "Surgery",
-    description: "Surgical procedure experts",
-    Icon: FaClinicMedical,
-  },
-  {
-    id: 11,
-    name: "Oncology",
-    description: "Cancer care specialists",
-    Icon: FaHospital,
-  },
-  {
-    id: 12,
-    name: "General",
-    description: "Primary healthcare physicians",
-    Icon: FaUserMd,
-  },
-];
+interface Category {
+  _id: string;
+  title: string;
+  description: string;
+  image: string;
+  createdAt: string;
+}
 
 export default function SpecialtyGrid() {
   const sliderRef = useRef<HTMLDivElement>(null);
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    const fetchCategories = async () => {
+      try {
+        setLoading(true);
+        const response = await axios.get("/api/category");
+        setCategories(response.data);
+      } catch (error) {
+        console.error("Failed to fetch categories:", error);
+        setError("Failed to load categories");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchCategories();
+  }, []);
 
   const scrollLeft = () => {
     if (sliderRef.current) {
@@ -110,15 +53,56 @@ export default function SpecialtyGrid() {
     }
   };
 
-  const getHref = (name: string) => {
-    if (name === "General") {
-      return `/doctors/type/general`;
-    } else {
-      // Convert to URL-friendly format (lowercase, spaces to hyphens)
-      const slug = name.toLowerCase().replace(/\s+/g, "-");
-      return `/doctors/specialty/${slug}`;
-    }
+  const getHref = (title: string) => {
+    // Convert to URL-friendly format (lowercase, spaces to hyphens)
+    const slug = title.toLowerCase().replace(/\s+/g, "-");
+    return `/doctors/specialty/${slug}`;
   };
+
+  if (loading) {
+    return (
+      <div className="w-full px-4 sm:px-6 lg:px-8 py-12">
+        <div className="max-w-7xl mx-auto flex justify-center items-center h-64">
+          <div className="flex items-center gap-3">
+            <FaSpinner className="animate-spin text-blue-600 text-2xl" />
+            <span className="text-gray-600 text-lg">Loading specialties...</span>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="w-full px-4 sm:px-6 lg:px-8 py-12">
+        <div className="max-w-7xl mx-auto flex justify-center items-center h-64">
+          <div className="text-center">
+            <p className="text-red-500 text-lg mb-4">{error}</p>
+            <button
+              onClick={() => window.location.reload()}
+              className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+            >
+              Try Again
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (categories.length === 0) {
+    return (
+      <div className="w-full px-4 sm:px-6 lg:px-8 py-12">
+        <div className="max-w-7xl mx-auto flex justify-center items-center h-64">
+          <div className="text-center text-gray-500">
+            <FaStethoscope className="text-4xl mx-auto mb-4 opacity-50" />
+            <p className="text-lg">No medical specialties available yet</p>
+            <p className="text-sm mt-2">Categories will appear here once added by administrators</p>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="w-full px-4 sm:px-6 lg:px-8 py-12">
@@ -145,13 +129,15 @@ export default function SpecialtyGrid() {
 
       {/* Slider container with arrows */}
       <div className="relative max-w-7xl mx-auto group">
-        {/* Left arrow */}
-        <button
-          onClick={scrollLeft}
-          className="absolute left-0 top-1/2 -translate-y-1/2 z-10 bg-white p-3 rounded-full shadow-md hover:bg-blue-50 transition-all opacity-0 group-hover:opacity-100"
-        >
-          <FaChevronLeft className="text-blue-600 text-xl" />
-        </button>
+        {/* Left arrow - only show if there are more than 4 categories */}
+        {categories.length > 4 && (
+          <button
+            onClick={scrollLeft}
+            className="absolute left-0 top-1/2 -translate-y-1/2 z-10 bg-white p-3 rounded-full shadow-md hover:bg-blue-50 transition-all opacity-0 group-hover:opacity-100"
+          >
+            <FaChevronLeft className="text-blue-600 text-xl" />
+          </button>
+        )}
 
         {/* Slider */}
         <div
@@ -163,21 +149,36 @@ export default function SpecialtyGrid() {
           }}
         >
           <div className="flex space-x-6 w-max py-4 pr-16">
-            {specialties.map((specialty) => (
+            {categories.map((category) => (
               <Link
-                key={specialty.id}
-                href={getHref(specialty.name)}
-                className="flex-shrink-0 w-64 bg-white rounded-xl shadow-sm overflow-hidden border border-gray-100 hover:shadow-md transition-all duration-300 cursor-pointer"
+                key={category._id}
+                href={getHref(category.title)}
+                className="flex-shrink-0 w-64 bg-white rounded-xl shadow-sm overflow-hidden border border-gray-100 hover:shadow-md transition-all duration-300 cursor-pointer group/card"
               >
                 <div className="p-6 flex flex-col items-center text-center h-full">
-                  <div className="bg-blue-50 p-4 rounded-full mb-4">
-                    <specialty.Icon className="text-blue-600 text-3xl" />
+                  {/* Category Image instead of Icon */}
+                  <div className="w-16 h-16 rounded-full mb-4 overflow-hidden border-2 border-blue-100 group-hover/card:border-blue-200 transition-all">
+                    <img
+                      src={category.image}
+                      alt={category.title}
+                      className="w-full h-full object-cover group-hover/card:scale-110 transition-transform duration-300"
+                      onError={(e) => {
+                        // Fallback if image fails to load
+                        const target = e.target as HTMLImageElement;
+                        target.style.display = 'none';
+                        const fallbackDiv = document.createElement('div');
+                        fallbackDiv.className = 'w-full h-full bg-blue-50 flex items-center justify-center';
+                        fallbackDiv.innerHTML = `<span class="text-blue-600 font-bold text-xl">${category.title.charAt(0)}</span>`;
+                        target.parentNode?.appendChild(fallbackDiv);
+                      }}
+                    />
                   </div>
-                  <h3 className="text-lg font-semibold text-gray-800 mb-2">
-                    {specialty.name}
+                  
+                  <h3 className="text-lg font-semibold text-gray-800 mb-2 group-hover/card:text-blue-600 transition-colors">
+                    {category.title}
                   </h3>
-                  <p className="text-sm text-gray-600">
-                    {specialty.description}
+                  <p className="text-sm text-gray-600 line-clamp-3">
+                    {category.description}
                   </p>
                 </div>
               </Link>
@@ -185,13 +186,22 @@ export default function SpecialtyGrid() {
           </div>
         </div>
 
-        {/* Right arrow */}
-        <button
-          onClick={scrollRight}
-          className="absolute right-8 top-1/2 -translate-y-1/2 z-10 bg-white p-3 rounded-full shadow-md hover:bg-blue-50 transition-all opacity-0 group-hover:opacity-100"
-        >
-          <FaChevronRight className="text-blue-600 text-xl" />
-        </button>
+        {/* Right arrow - only show if there are more than 4 categories */}
+        {categories.length > 4 && (
+          <button
+            onClick={scrollRight}
+            className="absolute right-8 top-1/2 -translate-y-1/2 z-10 bg-white p-3 rounded-full shadow-md hover:bg-blue-50 transition-all opacity-0 group-hover:opacity-100"
+          >
+            <FaChevronRight className="text-blue-600 text-xl" />
+          </button>
+        )}
+      </div>
+
+      {/* Categories count indicator */}
+      <div className="max-w-7xl mx-auto mt-8 text-center">
+        <p className="text-sm text-gray-500">
+          {categories.length} medical specialt{categories.length === 1 ? 'y' : 'ies'} available
+        </p>
       </div>
     </div>
   );

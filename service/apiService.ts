@@ -213,3 +213,36 @@ export const getSubscriptions = async () => {
     throw error;
   }
 };
+
+export const sendDoctorOtp = async (phone: string) => {
+  try {
+    const response = await axios.post("/api/doctor-send-otp", {
+      phone: phone.replace(/\D/g, ""),
+    });
+    return response.data.success;
+  } catch (error: any) {
+    throw new Error(error.response?.data?.message || "Failed to send OTP");
+  }
+};
+
+export const verifyDoctorOtp = async (
+  phone: string,
+  otp: string,
+  password?: string
+): Promise<boolean> => {
+  try {
+    const payload: { phone: string; otp: string; password?: string } = {
+      phone: phone.replace(/\D/g, ""),
+      otp,
+    };
+
+    if (password) {
+      payload.password = password;
+    }
+
+    const response = await axios.post("/api/doctor-verify-otp", payload);
+    return response.data.success;
+  } catch (error: any) {
+    throw new Error(error.response?.data?.message || "Failed to verify OTP");
+  }
+};

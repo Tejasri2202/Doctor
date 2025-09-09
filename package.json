@@ -31,6 +31,7 @@
     "slick-carousel": "^1.8.1",
     "socket.io-client": "^4.8.1",
     "sweetalert2": "^11.22.4",
+    "twilio": "^5.9.0",
     "zustand": "^5.0.6"
   },
   "devDependencies": {

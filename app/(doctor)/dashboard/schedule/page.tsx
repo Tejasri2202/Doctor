@@ -151,7 +151,7 @@ const ScheduleCard = () => {
                     className="h-5 w-5 rounded border-gray-300 text-gray-800 focus:ring-gray-800"
                   />
                   <span className="text-gray-700 whitespace-nowrap">
-                    {daySchedule.isAvailable ? "Available" : "Off day"}
+                    {daySchedule.isAvailable ? "Available" : "Available"}
                   </span>
                 </label>
               </div>

@@ -64,6 +64,12 @@ export default function Footer() {
                 Privacy Policy
               </Link>
               <Link
+                href="/subscription"
+                className="block text-blue-100 hover:text-white transition-colors duration-300 text-sm hover:translate-x-1 transform transition-transform"
+              >
+                Susbscription Plans
+              </Link>
+              <Link
                 href="/cancellationandrefund"
                 className="block text-blue-100 hover:text-white transition-colors duration-300 text-sm hover:translate-x-1 transform transition-transform"
               >

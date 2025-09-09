@@ -4,66 +4,111 @@ import { useState, FormEvent } from "react";
 import axios from "axios";
 import { toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
-import { FaTimes, FaSpinner, FaArrowLeft, FaPhone } from "react-icons/fa";
+import {
+  FaTimes,
+  FaSpinner,
+  FaArrowLeft,
+  FaPhone,
+  FaCheck,
+  FaRedo,
+  FaEye,
+  FaEyeSlash,
+} from "react-icons/fa";
 import Image from "next/image";
 import { useDoctorStore } from "@stores/doctorStore";
 import { useRouter } from "next/navigation";
-import { doctorLogin } from "service/apiService";
+import {
+  doctorLogin,
+  sendDoctorOtp,
+  verifyDoctorOtp,
+} from "service/apiService";
 
 interface DoctorLoginModalProps {
   isOpen: boolean;
   onClose: () => void;
 }
 
+type ViewType = "login" | "forgotPassword" | "verifyOTP" | "resetPassword";
+
 export default function DoctorLoginModal({
   isOpen,
   onClose,
 }: DoctorLoginModalProps) {
+  const [currentView, setCurrentView] = useState<ViewType>("login");
   const [loginData, setLoginData] = useState({
     emailOrPhone: "",
     password: "",
   });
-
   const [forgotPasswordData, setForgotPasswordData] = useState({
     phone: "",
   });
+  const [otpData, setOtpData] = useState({
+    phone: "",
+    otp: "",
+    newPassword: "",
+    confirmPassword: "",
+  });
+  const [showPassword, setShowPassword] = useState(false);
+  const [showNewPassword, setShowNewPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
-  const [isLoginView, setIsLoginView] = useState(true);
   const { setDoctor } = useDoctorStore();
   const router = useRouter();
-  const [isLoggingIn, setIsLoggingIn] = useState(false);
-  const [isSendingReset, setIsSendingReset] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+  const [countdown, setCountdown] = useState(0);
 
   const [touched, setTouched] = useState({
     emailOrPhone: false,
     password: false,
     phone: false,
+    otp: false,
+    newPassword: false,
+    confirmPassword: false,
   });
 
   const [errors, setErrors] = useState({
     emailOrPhone: "",
     password: "",
     phone: "",
+    otp: "",
+    newPassword: "",
+    confirmPassword: "",
   });
+
+  // Countdown timer for OTP resend
+  const startCountdown = () => {
+    setCountdown(60);
+    const interval = setInterval(() => {
+      setCountdown((prev) => {
+        if (prev <= 1) {
+          clearInterval(interval);
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+  };
 
   const validate = () => {
     let valid = true;
-    const newErrors = { emailOrPhone: "", password: "", phone: "" };
+    const newErrors = {
+      emailOrPhone: "",
+      password: "",
+      phone: "",
+      otp: "",
+      newPassword: "",
+      confirmPassword: "",
+    };
 
-    if (isLoginView) {
-      // Login validation
+    if (currentView === "login") {
       if (!loginData.emailOrPhone) {
         newErrors.emailOrPhone = "Email or phone number is required";
         valid = false;
       } else {
-        // Check if it's a valid email
         const isEmail = /\S+@\S+\.\S+/.test(loginData.emailOrPhone);
-
-        // Check if it's a valid 10-digit phone number
         const isPhone = /^\d{10}$/.test(
           loginData.emailOrPhone.replace(/\D/g, "")
         );
-
         if (!isEmail && !isPhone) {
           newErrors.emailOrPhone =
             "Enter a valid email address or 10-digit phone number";
@@ -78,8 +123,7 @@ export default function DoctorLoginModal({
         newErrors.password = "Password must be at least 4 characters";
         valid = false;
       }
-    } else {
-      // Forgot password validation - Phone only
+    } else if (currentView === "forgotPassword") {
       if (!forgotPasswordData.phone) {
         newErrors.phone = "Phone number is required";
         valid = false;
@@ -90,21 +134,45 @@ export default function DoctorLoginModal({
           valid = false;
         }
       }
+    } else if (currentView === "verifyOTP") {
+      if (!otpData.otp) {
+        newErrors.otp = "OTP is required";
+        valid = false;
+      } else if (!/^\d{6}$/.test(otpData.otp)) {
+        newErrors.otp = "OTP must be 6 digits";
+        valid = false;
+      }
+    } else if (currentView === "resetPassword") {
+      if (!otpData.newPassword) {
+        newErrors.newPassword = "New password is required";
+        valid = false;
+      } else if (otpData.newPassword.length < 4) {
+        newErrors.newPassword = "Password must be at least 4 characters";
+        valid = false;
+      }
+
+      if (!otpData.confirmPassword) {
+        newErrors.confirmPassword = "Please confirm your password";
+        valid = false;
+      } else if (otpData.newPassword !== otpData.confirmPassword) {
+        newErrors.confirmPassword = "Passwords do not match";
+        valid = false;
+      }
     }
 
     setErrors(newErrors);
     return valid;
   };
 
-  const handleBlur = (e: React.FocusEvent<HTMLInputElement>) => {
-    setTouched({ ...touched, [e.target.name]: true });
+  const handleBlur = (field: string) => {
+    setTouched({ ...touched, [field]: true });
     validate();
   };
 
   const handleLoginSubmit = async (e: FormEvent) => {
     e.preventDefault();
     if (!validate()) return;
-    setIsLoggingIn(true);
+    setIsLoading(true);
 
     try {
       // Determine if the input is email or phone
@@ -129,103 +197,205 @@ export default function DoctorLoginModal({
         return;
       }
     } catch (error: any) {
-      toast.error(error.response.data.error);
+      toast.error(error.response?.data?.error || "Login failed");
     } finally {
-      setIsLoggingIn(false);
+      setIsLoading(false);
     }
   };
 
-  const handleForgotPasswordSubmit = async (e: FormEvent) => {
-    e.preventDefault();
+  const handleSendOTP = async () => {
     if (!validate()) return;
-    setIsSendingReset(true);
+    setIsLoading(true);
 
     try {
-      const cleanedPhone = forgotPasswordData.phone.replace(/\D/g, "");
+      const response = await sendDoctorOtp(forgotPasswordData.phone);
 
-      const response = await axios.post("/api/doctor-forgot-password", {
-        phone: cleanedPhone,
-      });
+      if (response) {
+        toast.success("OTP sent to your phone!");
+        setOtpData({
+          ...otpData,
+          phone: forgotPasswordData.phone.replace(/\D/g, ""),
+        });
+        setCurrentView("verifyOTP");
+        startCountdown();
+      }
+    } catch (error: any) {
+      const errorMessage = error.response?.data?.error || "Failed to send OTP";
+      toast.error(errorMessage);
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
-      if (response.data.success) {
-        toast.success("Password reset OTP sent to your phone!");
-        // Reset form and switch back to login after successful submission
-        setForgotPasswordData({ phone: "" });
-        setTouched({ emailOrPhone: false, password: false, phone: false });
-        setErrors({ emailOrPhone: "", password: "", phone: "" });
-        setTimeout(() => {
-          setIsLoginView(true);
-        }, 2000);
+  const handleVerifyOTP = async () => {
+    if (!validate()) return;
+    setIsLoading(true);
+
+    try {
+      const response = await verifyDoctorOtp(otpData.phone, otpData.otp);
+
+      if (response) {
+        toast.success("OTP verified successfully!");
+        setCurrentView("resetPassword");
       }
     } catch (error: any) {
       const errorMessage =
-        error.response?.data?.message ||
-        "Failed to send reset OTP. Please try again.";
+        error.response?.data?.error || "Failed to verify OTP";
       toast.error(errorMessage);
     } finally {
-      setIsSendingReset(false);
+      setIsLoading(false);
+    }
+  };
+
+  const handleResetPassword = async () => {
+    if (!validate()) return;
+    setIsLoading(true);
+
+    try {
+      const response = await verifyDoctorOtp(
+        otpData.phone,
+        otpData.otp,
+        otpData.newPassword
+      );
+
+      if (response) {
+        toast.success("Password reset successfully!");
+        // Reset all states and go back to login
+        resetAllStates();
+        setCurrentView("login");
+      }
+    } catch (error: any) {
+      const errorMessage =
+        error.response?.data?.error || "Failed to reset password";
+      toast.error(errorMessage);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleResendOTP = async () => {
+    if (countdown > 0) return;
+
+    try {
+      const response = await axios.post("/api/doctor-send-otp", {
+        phone: otpData.phone,
+      });
+
+      if (response.data.success) {
+        toast.success("New OTP sent to your phone!");
+        startCountdown();
+      }
+    } catch (error: any) {
+      const errorMessage =
+        error.response?.data?.error || "Failed to resend OTP";
+      toast.error(errorMessage);
     }
   };
 
   const handlePhoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    // Remove any non-digit characters and limit to 10 digits
     const cleaned = e.target.value.replace(/\D/g, "").slice(0, 10);
     setForgotPasswordData({ phone: cleaned });
   };
 
-  const toggleView = () => {
-    setIsLoginView(!isLoginView);
-    // Reset errors and touched state when switching views
-    setErrors({ emailOrPhone: "", password: "", phone: "" });
-    setTouched({ emailOrPhone: false, password: false, phone: false });
+  const resetAllStates = () => {
+    setLoginData({ emailOrPhone: "", password: "" });
+    setForgotPasswordData({ phone: "" });
+    setOtpData({ phone: "", otp: "", newPassword: "", confirmPassword: "" });
+    setErrors({
+      emailOrPhone: "",
+      password: "",
+      phone: "",
+      otp: "",
+      newPassword: "",
+      confirmPassword: "",
+    });
+    setTouched({
+      emailOrPhone: false,
+      password: false,
+      phone: false,
+      otp: false,
+      newPassword: false,
+      confirmPassword: false,
+    });
+    setShowPassword(false);
+    setShowNewPassword(false);
+    setShowConfirmPassword(false);
+    setCountdown(0);
   };
 
   const handleClose = () => {
     onClose();
-    // Reset all state when closing
-    setLoginData({ emailOrPhone: "", password: "" });
-    setForgotPasswordData({ phone: "" });
-    setErrors({ emailOrPhone: "", password: "", phone: "" });
-    setTouched({ emailOrPhone: false, password: false, phone: false });
-    setIsLoginView(true);
+    resetAllStates();
+    setCurrentView("login");
   };
 
   if (!isOpen) return null;
 
+  const getTitle = () => {
+    switch (currentView) {
+      case "login":
+        return "Welcome Back";
+      case "forgotPassword":
+        return "Reset Password";
+      case "verifyOTP":
+        return "Verify OTP";
+      case "resetPassword":
+        return "Set New Password";
+      default:
+        return "Welcome Back";
+    }
+  };
+
+  const getSubtitle = () => {
+    switch (currentView) {
+      case "login":
+        return "Please sign in to your account";
+      case "forgotPassword":
+        return "Enter your phone number to receive OTP";
+      case "verifyOTP":
+        return `Enter the 6-digit code sent to ${otpData.phone}`;
+      case "resetPassword":
+        return "Create a new password for your account";
+      default:
+        return "Please sign in to your account";
+    }
+  };
+
   return (
     <div className="fixed inset-0 flex items-center justify-center z-50 p-4 backdrop-blur-sm">
-      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md transform transition-all duration-300 scale-100 opacity-100">
-        {/* Header with blue gradient background */}
+      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md">
+        {/* Header */}
         <div className="relative bg-gradient-to-r from-blue-500 to-blue-700 rounded-t-2xl p-6">
           <div className="flex flex-col items-center text-white">
             <div className="mb-4 relative">
-              <div className="absolute inset-0 bg-white rounded-full blur-xl opacity-10"></div>
               <Image
                 src="/img/doctor-logo.png"
                 alt="Doctor Logo"
                 width={80}
                 height={80}
-                className="rounded-full border-4 border-white/20 shadow-xl relative z-10 bg-white p-1"
+                className="rounded-full border-4 border-white/20 shadow-xl bg-white p-1"
                 priority
               />
             </div>
-            <h2 className="text-2xl font-bold mb-1">
-              {isLoginView ? "Welcome Back" : "Reset Password"}
-            </h2>
-            <p className="text-blue-100 text-sm">
-              {isLoginView
-                ? "Please sign in to your account"
-                : "Enter your phone number to receive OTP"}
-            </p>
+            <h2 className="text-2xl font-bold mb-1">{getTitle()}</h2>
+            <p className="text-blue-100 text-sm text-center">{getSubtitle()}</p>
           </div>
 
-          {/* Navigation buttons */}
+          {/* Navigation */}
           <div className="absolute top-4 left-4 right-4 flex justify-between items-center">
-            {!isLoginView && (
+            {currentView !== "login" && (
               <button
-                onClick={toggleView}
-                className="text-white/80 hover:text-white transition-colors duration-200 p-2 rounded-full hover:bg-white/10"
-                disabled={isSendingReset}
+                onClick={() => {
+                  if (currentView === "forgotPassword") {
+                    setCurrentView("login");
+                  } else if (currentView === "verifyOTP") {
+                    setCurrentView("forgotPassword");
+                  } else if (currentView === "resetPassword") {
+                    setCurrentView("verifyOTP");
+                  }
+                }}
+                className="text-white/80 hover:text-white transition-colors p-2 rounded-full hover:bg-white/10"
+                disabled={isLoading}
               >
                 <FaArrowLeft size={18} />
               </button>
@@ -233,18 +403,17 @@ export default function DoctorLoginModal({
 
             <button
               onClick={handleClose}
-              className="text-white/80 hover:text-white transition-colors duration-200 p-2 rounded-full hover:bg-white/10 ml-auto"
-              disabled={isLoggingIn || isSendingReset}
+              className="text-white/80 hover:text-white transition-colors p-2 rounded-full hover:bg-white/10 ml-auto"
+              disabled={isLoading}
             >
               <FaTimes size={18} />
             </button>
           </div>
         </div>
 
-        {/* Form section */}
+        {/* Form Content */}
         <div className="p-8">
-          {isLoginView ? (
-            // Login Form
+          {currentView === "login" && (
             <form onSubmit={handleLoginSubmit} className="space-y-6">
               {/* Email or Phone field */}
               <div className="space-y-2">
@@ -262,7 +431,7 @@ export default function DoctorLoginModal({
                         emailOrPhone: e.target.value,
                       })
                     }
-                    onBlur={handleBlur}
+                    onBlur={() => handleBlur("emailOrPhone")}
                     className={`w-full px-4 py-3 border-2 rounded-xl transition-all duration-200 bg-gray-50 focus:bg-white ${
                       errors.emailOrPhone && touched.emailOrPhone
                         ? "border-red-500 focus:border-red-500 focus:ring-red-400/30"
@@ -270,18 +439,8 @@ export default function DoctorLoginModal({
                     }`}
                     placeholder="Enter email or 10-digit phone number"
                     required
-                    disabled={isLoggingIn}
+                    disabled={isLoading}
                   />
-                  <div className="absolute inset-y-0 right-3 flex items-center pointer-events-none">
-                    <svg
-                      className="w-5 h-5 text-gray-400"
-                      fill="currentColor"
-                      viewBox="0 0 20 20"
-                    >
-                      <path d="M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z" />
-                      <path d="M18 8.118l-8 4-8-4V14a2 2 0 002 2h12a2 2 0 002-2V8.118z" />
-                    </svg>
-                  </div>
                 </div>
                 {errors.emailOrPhone && touched.emailOrPhone && (
                   <p className="text-sm text-red-600">{errors.emailOrPhone}</p>
@@ -299,13 +458,13 @@ export default function DoctorLoginModal({
                 </label>
                 <div className="relative">
                   <input
-                    type="password"
+                    type={showPassword ? "text" : "password"}
                     name="password"
                     value={loginData.password}
                     onChange={(e) =>
                       setLoginData({ ...loginData, password: e.target.value })
                     }
-                    onBlur={handleBlur}
+                    onBlur={() => handleBlur("password")}
                     className={`w-full px-4 py-3 border-2 rounded-xl transition-all duration-200 bg-gray-50 focus:bg-white ${
                       errors.password && touched.password
                         ? "border-red-500 focus:border-red-500 focus:ring-red-400/30"
@@ -313,21 +472,19 @@ export default function DoctorLoginModal({
                     }`}
                     placeholder="Enter password"
                     required
-                    disabled={isLoggingIn}
+                    disabled={isLoading}
                   />
-                  <div className="absolute inset-y-0 right-3 flex items-center pointer-events-none">
-                    <svg
-                      className="w-5 h-5 text-gray-400"
-                      fill="currentColor"
-                      viewBox="0 0 20 20"
-                    >
-                      <path
-                        fillRule="evenodd"
-                        d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z"
-                        clipRule="evenodd"
-                      />
-                    </svg>
-                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(!showPassword)}
+                    className="absolute inset-y-0 right-3 flex items-center text-gray-400 hover:text-gray-600"
+                  >
+                    {showPassword ? (
+                      <FaEyeSlash size={18} />
+                    ) : (
+                      <FaEye size={18} />
+                    )}
+                  </button>
                 </div>
                 {errors.password && touched.password && (
                   <p className="text-sm text-red-600">{errors.password}</p>
@@ -339,39 +496,46 @@ export default function DoctorLoginModal({
                 <button
                   type="submit"
                   className="w-full px-6 py-3 bg-gradient-to-r from-blue-500 to-blue-700 text-white rounded-xl hover:from-blue-600 hover:to-blue-800 font-semibold flex items-center justify-center transition-all duration-200 transform hover:scale-[1.02] hover:shadow-lg disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none"
-                  disabled={isLoggingIn}
+                  disabled={isLoading}
                 >
-                  {isLoggingIn ? (
+                  {isLoading ? (
                     <>
                       <FaSpinner className="animate-spin mr-2" />
                       Signing in...
                     </>
                   ) : (
-                    <>
-                      <svg
-                        className="w-5 h-5 mr-2"
-                        fill="currentColor"
-                        viewBox="0 0 20 20"
-                      >
-                        <path
-                          fillRule="evenodd"
-                          d="M3 3a1 1 0 000 2v8a2 2 0 002 2h2.586l-1.293 1.293a1 1 0 101.414 1.414L10 15.414l2.293 2.293a1 1 0 001.414-1.414L12.414 15H15a2 2 0 002-2V5a1 1 0 100-2H3zm11.707 4.707a1 1 0 00-1.414-1.414L10 9.586 8.707 8.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
-                          clipRule="evenodd"
-                        />
-                      </svg>
-                      Sign In
-                    </>
+                    "Sign In"
                   )}
                 </button>
               </div>
+
+              {/* Forgot password link */}
+              <div className="text-center">
+                <button
+                  type="button"
+                  onClick={() => setCurrentView("forgotPassword")}
+                  className="text-sm text-blue-600 hover:text-blue-800 transition-colors duration-200 font-medium"
+                  disabled={isLoading}
+                >
+                  Forgot your password?
+                </button>
+              </div>
             </form>
-          ) : (
-            // Forgot Password Form - Phone only
-            <form onSubmit={handleForgotPasswordSubmit} className="space-y-6">
+          )}
+
+          {currentView === "forgotPassword" && (
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                handleSendOTP();
+              }}
+              className="space-y-6"
+            >
               {/* Phone field */}
               <div className="space-y-2">
                 <label className="block text-sm font-semibold text-gray-700">
-                  Phone Number <span className="text-red-500">*</span>
+                  Phone Number (No country code){" "}
+                  <span className="text-red-500">*</span>
                 </label>
                 <div className="relative">
                   <input
@@ -379,7 +543,7 @@ export default function DoctorLoginModal({
                     name="phone"
                     value={forgotPasswordData.phone}
                     onChange={handlePhoneChange}
-                    onBlur={handleBlur}
+                    onBlur={() => handleBlur("phone")}
                     className={`w-full px-4 py-3 border-2 rounded-xl transition-all duration-200 bg-gray-50 focus:bg-white ${
                       errors.phone && touched.phone
                         ? "border-red-500 focus:border-red-500 focus:ring-red-400/30"
@@ -387,7 +551,7 @@ export default function DoctorLoginModal({
                     }`}
                     placeholder="1234567890"
                     required
-                    disabled={isSendingReset}
+                    disabled={isLoading}
                     maxLength={10}
                   />
                   <div className="absolute inset-y-0 right-3 flex items-center pointer-events-none">
@@ -402,14 +566,14 @@ export default function DoctorLoginModal({
                 </p>
               </div>
 
-              {/* Send Reset button */}
+              {/* Send OTP button */}
               <div className="pt-4">
                 <button
                   type="submit"
                   className="w-full px-6 py-3 bg-gradient-to-r from-blue-500 to-blue-700 text-white rounded-xl hover:from-blue-600 hover:to-blue-800 font-semibold flex items-center justify-center transition-all duration-200 transform hover:scale-[1.02] hover:shadow-lg disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none"
-                  disabled={isSendingReset}
+                  disabled={isLoading}
                 >
-                  {isSendingReset ? (
+                  {isLoading ? (
                     <>
                       <FaSpinner className="animate-spin mr-2" />
                       Sending OTP...
@@ -425,26 +589,181 @@ export default function DoctorLoginModal({
             </form>
           )}
 
-          {/* Additional options */}
-          <div className="mt-6 text-center">
-            {isLoginView ? (
-              <button
-                onClick={toggleView}
-                className="text-sm text-blue-600 hover:text-blue-800 transition-colors duration-200 font-medium"
-                disabled={isLoggingIn}
-              >
-                Forgot your password?
-              </button>
-            ) : (
-              <button
-                onClick={toggleView}
-                className="text-sm text-blue-600 hover:text-blue-800 transition-colors duration-200 font-medium"
-                disabled={isSendingReset}
-              >
-                Back to login
-              </button>
-            )}
-          </div>
+          {currentView === "verifyOTP" && (
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                handleVerifyOTP();
+              }}
+              className="space-y-6"
+            >
+              <div className="space-y-2">
+                <label className="block text-sm font-semibold text-gray-700">
+                  OTP Code <span className="text-red-500">*</span>
+                </label>
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  pattern="[0-9]*"
+                  value={otpData.otp}
+                  onChange={(e) =>
+                    setOtpData({
+                      ...otpData,
+                      otp: e.target.value.replace(/\D/g, "").slice(0, 6),
+                    })
+                  }
+                  onBlur={() => handleBlur("otp")}
+                  className={`w-full px-4 py-3 border-2 rounded-xl transition-all duration-200 bg-gray-50 focus:bg-white ${
+                    errors.otp && touched.otp
+                      ? "border-red-500 focus:border-red-500"
+                      : "border-gray-200 focus:border-blue-500"
+                  }`}
+                  placeholder="Enter 6-digit OTP"
+                  disabled={isLoading}
+                />
+                {errors.otp && touched.otp && (
+                  <p className="text-sm text-red-600">{errors.otp}</p>
+                )}
+              </div>
+
+              <div className="pt-4">
+                <button
+                  type="submit"
+                  className="w-full px-6 py-3 bg-blue-600 text-white rounded-xl font-semibold flex items-center justify-center disabled:opacity-50"
+                  disabled={isLoading}
+                >
+                  {isLoading ? (
+                    <FaSpinner className="animate-spin mr-2" />
+                  ) : (
+                    <FaCheck className="mr-2" />
+                  )}
+                  Verify OTP
+                </button>
+              </div>
+
+              <div className="text-center">
+                <button
+                  type="button"
+                  onClick={handleResendOTP}
+                  disabled={countdown > 0 || isLoading}
+                  className="text-sm text-blue-600 hover:text-blue-800 disabled:text-gray-400"
+                >
+                  {countdown > 0 ? (
+                    `Resend OTP in ${countdown}s`
+                  ) : (
+                    <>
+                      <FaRedo className="inline mr-1" />
+                      Resend OTP
+                    </>
+                  )}
+                </button>
+              </div>
+            </form>
+          )}
+
+          {currentView === "resetPassword" && (
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                handleResetPassword();
+              }}
+              className="space-y-6"
+            >
+              <div className="space-y-2">
+                <label className="block text-sm font-semibold text-gray-700">
+                  New Password <span className="text-red-500">*</span>
+                </label>
+                <div className="relative">
+                  <input
+                    type={showNewPassword ? "text" : "password"}
+                    value={otpData.newPassword}
+                    onChange={(e) =>
+                      setOtpData({ ...otpData, newPassword: e.target.value })
+                    }
+                    onBlur={() => handleBlur("newPassword")}
+                    className={`w-full px-4 py-3 border-2 rounded-xl transition-all duration-200 bg-gray-50 focus:bg-white ${
+                      errors.newPassword && touched.newPassword
+                        ? "border-red-500 focus:border-red-500"
+                        : "border-gray-200 focus:border-blue-500"
+                    }`}
+                    placeholder="Enter new password"
+                    disabled={isLoading}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowNewPassword(!showNewPassword)}
+                    className="absolute inset-y-0 right-3 flex items-center text-gray-400 hover:text-gray-600"
+                  >
+                    {showNewPassword ? (
+                      <FaEyeSlash size={18} />
+                    ) : (
+                      <FaEye size={18} />
+                    )}
+                  </button>
+                </div>
+                {errors.newPassword && touched.newPassword && (
+                  <p className="text-sm text-red-600">{errors.newPassword}</p>
+                )}
+              </div>
+
+              <div className="space-y-2">
+                <label className="block text-sm font-semibold text-gray-700">
+                  Confirm Password <span className="text-red-500">*</span>
+                </label>
+                <div className="relative">
+                  <input
+                    type={showConfirmPassword ? "text" : "password"}
+                    value={otpData.confirmPassword}
+                    onChange={(e) =>
+                      setOtpData({
+                        ...otpData,
+                        confirmPassword: e.target.value,
+                      })
+                    }
+                    onBlur={() => handleBlur("confirmPassword")}
+                    className={`w-full px-4 py-3 border-2 rounded-xl transition-all duration-200 bg-gray-50 focus:bg-white ${
+                      errors.confirmPassword && touched.confirmPassword
+                        ? "border-red-500 focus:border-red-500"
+                        : "border-gray-200 focus:border-blue-500"
+                    }`}
+                    placeholder="Confirm new password"
+                    disabled={isLoading}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                    className="absolute inset-y-0 right-3 flex items-center text-gray-400 hover:text-gray-600"
+                  >
+                    {showConfirmPassword ? (
+                      <FaEyeSlash size={18} />
+                    ) : (
+                      <FaEye size={18} />
+                    )}
+                  </button>
+                </div>
+                {errors.confirmPassword && touched.confirmPassword && (
+                  <p className="text-sm text-red-600">
+                    {errors.confirmPassword}
+                  </p>
+                )}
+              </div>
+
+              <div className="pt-4">
+                <button
+                  type="submit"
+                  className="w-full px-6 py-3 bg-green-600 text-white rounded-xl font-semibold flex items-center justify-center disabled:opacity-50"
+                  disabled={isLoading}
+                >
+                  {isLoading ? (
+                    <FaSpinner className="animate-spin mr-2" />
+                  ) : (
+                    <FaCheck className="mr-2" />
+                  )}
+                  Reset Password
+                </button>
+              </div>
+            </form>
+          )}
         </div>
       </div>
     </div>

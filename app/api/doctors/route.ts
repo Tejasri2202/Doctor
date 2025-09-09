@@ -26,14 +26,6 @@ const uploadImage = async (
     const cleanLast = lastName.toLowerCase().replace(/\s+/g, "_");
 
     const filename = `${cleanFirst}_${cleanLast}_${timestamp}${ext}`;
-    // const uploadDir = path.join(process.cwd(), "public/uploads/doctors");
-
-    // // Create directory if it doesn't exist
-    // //await mkdir(uploadDir, { recursive: true });
-
-    // const filePath = path.join(uploadDir, filename);
-    // await writeFile(filePath, buffer);
-    //return `/uploads/doctors/${filename}`;
     const imageUrl = await uploadToImageKit(buffer, filename, "doctors");
     return imageUrl;
   } catch (error) {
@@ -101,7 +93,6 @@ export async function POST(request: Request) {
       ) {
         errorMessage = "Phone already in use";
       }
-      console.log("Registration error:", errorMessage);
       return NextResponse.json(
         { success: false, error: errorMessage },
         { status: 400 }

@@ -6,6 +6,7 @@ import {
   FaFileAlt,
   FaEnvelope,
   FaPaperPlane,
+  FaTags,
   FaEye,
   FaCheck,
   FaTimes,
@@ -15,6 +16,7 @@ import { updateDoctorStatus } from "service/apiService";
 import ReferralsList from "@components/admin/ReferralsList";
 import DoctorsList from "@components/admin/DoctorsList";
 import MessagesPanel from "@components/admin/MessagesPanel";
+import CategoryList from "@components/admin/CategoryList";
 
 export default function AdminDashboard() {
   const [tab, setTab] = useState("doctors");
@@ -23,6 +25,7 @@ export default function AdminDashboard() {
   const [doctors, setDoctors] = useState<any[]>([]);
   const [messagesData, setMessagesData] = useState<any[]>([]);
   const [referralsData, setReferralsData] = useState<any[]>([]);
+  const [categoriesData, setCategoriesData] = useState<any[]>([]);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -43,6 +46,58 @@ export default function AdminDashboard() {
     };
     fetchDashboard();
   }, []);
+
+  // Fetch categories when categories tab is selected
+  useEffect(() => {
+    if (tab === "categories") {
+      fetchCategories();
+    }
+  }, [tab]);
+
+  const fetchCategories = async () => {
+    try {
+      const response = await axios.get("/api/category");
+      setCategoriesData(response.data);
+    } catch (error) {
+      console.error("Failed to fetch categories:", error);
+      setError("Failed to load categories");
+    }
+  };
+
+  const handleAddCategory = async (
+    formData: { title: string; description: string },
+    imageFile: File
+  ) => {
+    try {
+      const data = new FormData();
+      data.append("title", formData.title);
+      data.append("description", formData.description);
+      data.append("image", imageFile);
+
+      const response = await axios.post("/api/category", data, {
+        headers: {
+          "Content-Type": "multipart/form-data",
+        },
+      });
+
+      if (response.data.success) {
+        // Refresh categories list
+        await fetchCategories();
+        // Update stats if needed
+        setStats((prev: any) => ({
+          ...prev,
+          totalCategories: (prev?.totalCategories ?? 0) + 1,
+        }));
+        alert("Category added successfully!");
+      } else {
+        alert("Failed to add category");
+      }
+    } catch (error) {
+      console.error("Error adding category:", error);
+      alert("Failed to add category");
+    }
+  };
+
   const updateDoctorStatusClick = async (
     doctorId: string,
     status: "approved" | "rejected"
@@ -70,6 +125,7 @@ export default function AdminDashboard() {
       alert("Failed to update doctor status");
     }
   };
+
   const getStatusBadge = (status: string) => {
     const colors: Record<string, string> = {
       pending: "bg-amber-100 text-amber-700",
@@ -147,21 +203,21 @@ export default function AdminDashboard() {
         </div>
         <div className="bg-white shadow-lg rounded-xl p-6 flex flex-col justify-between h-36">
           <div className="flex justify-between items-center">
-            <h3 className="text-sm font-medium text-gray-500">Messages</h3>
-            <FaPaperPlane className="text-gray-700" />
+            <h3 className="text-sm font-medium text-gray-500">Categories</h3>
+            <FaTags className="text-gray-700" />
           </div>
           <div>
             <p className="text-3xl font-bold text-gray-800">
-              {stats?.allMessages ?? 0}
+              {categoriesData?.length ?? 0}
             </p>
-            <p className="text-sm text-gray-500">All Messages</p>
+            <p className="text-sm text-gray-500">Total Categories</p>
           </div>
         </div>
       </div>
 
       {/* Tabs Navigation */}
       <div className="flex gap-4 border-b border-gray-200 pb-2">
-        {["doctors", "referrals", "messages"].map((t) => (
+        {["doctors", "referrals", "messages", "categories"].map((t) => (
           <button
             key={t}
             onClick={() => setTab(t)}
@@ -187,11 +243,25 @@ export default function AdminDashboard() {
 
       {tab === "referrals" && <ReferralsList referrals={referralsData} />}
 
-      {/* Messages Tab (simple broadcast input) */}
+      {/* Messages Tab */}
       {tab === "messages" && (
         <MessagesPanel
           messages={messagesData}
           onSendMessage={(msg) => console.log("Send:", msg)}
+        />
+      )}
+
+      {/* Categories Tab */}
+      {tab === "categories" && (
+        <CategoryList
+          categories={categoriesData.map((cat) => ({
+            id: cat._id || cat.id,
+            title: cat.title,
+            subtitle: cat.description, // Map description to subtitle for display
+            imageUrl: cat.image,
+            createdAt: new Date(cat.createdAt || Date.now()).toLocaleDateString(),
+          }))}
+          onAddCategory={handleAddCategory}
         />
       )}
     </div>

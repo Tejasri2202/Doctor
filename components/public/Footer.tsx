@@ -33,7 +33,7 @@ export default function Footer() {
             </p>
           </div>
 
-          {/* Column 2 - Quick Links */}
+          {/* Column 2 - Quick Links   */}
           <div className="space-y-4">
             <h4 className="text-lg font-semibold text-white mb-6">
               Quick Links

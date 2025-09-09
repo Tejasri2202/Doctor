@@ -8,7 +8,6 @@ export async function POST(request: Request) {
   try {
     const { email, phone, password } = await request.json();
 
-    // Check if both email and phone are provided or neither
     if ((email && phone) || (!email && !phone)) {
       return NextResponse.json(
         {
@@ -26,7 +25,6 @@ export async function POST(request: Request) {
       );
     }
 
-    // Build query based on whether email or phone was provided
     let query = {};
     let identifierType = "";
 
@@ -34,13 +32,11 @@ export async function POST(request: Request) {
       query = { email };
       identifierType = "email";
     } else if (phone) {
-      // Clean phone number by removing non-digit characters for consistent querying
       const cleanedPhone = phone.replace(/\D/g, "");
       query = { phone: cleanedPhone };
       identifierType = "phone";
     }
 
-    // Fetch doctor with password for verification
     const doctor = await Doctor.findOne(query).select("+password");
 
     if (!doctor) {
@@ -50,6 +46,16 @@ export async function POST(request: Request) {
           error: `Invalid Credentials.`,
         },
         { status: 401 }
+      );
+    }
+
+    if (doctor.status !== "approved") {
+      return NextResponse.json(
+        {
+          success: false,
+          error: `Your account is not yet approved. Please contact administrator.`,
+        },
+        { status: 403 }
       );
     }
 

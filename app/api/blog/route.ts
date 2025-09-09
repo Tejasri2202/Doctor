@@ -3,24 +3,7 @@ import BlogSchema from "@models/BlogSchema";
 import Doctor from "@models/DoctorSchema";
 import { NextResponse } from "next/server";
 import { uploadToImageKit } from "@lib/imagekit";
-
-// Format date as MM/DD/YYYY
-const formatDate = (date: Date) => {
-  return new Intl.DateTimeFormat("en-US").format(new Date(date));
-};
-
-function getExtension(filename: string) {
-  return filename.substring(filename.lastIndexOf("."));
-}
-
-function generateRandomDigits(length: number): string {
-  const digits = "0123456789";
-  let result = "";
-  for (let i = 0; i < length; i++) {
-    result += digits.charAt(Math.floor(Math.random() * digits.length));
-  }
-  return result;
-}
+import { formatDate, generateRandomDigits, getExtension } from "utils/helpers";
 
 // POST: Add blog item
 export async function POST(req: Request) {

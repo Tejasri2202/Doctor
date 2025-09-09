@@ -95,7 +95,10 @@ export async function POST(request: Request) {
       let errorMessage = "";
       if (existingDoctor.email === email && email && email !== "") {
         errorMessage = "Email already in use";
-      } else if (existingDoctor.phone === phone) {
+      } else if (
+        existingDoctor.phone === phone ||
+        existingDoctor.clinicPhone === phone
+      ) {
         errorMessage = "Phone already in use";
       }
       console.log("Registration error:", errorMessage);

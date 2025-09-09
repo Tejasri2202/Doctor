@@ -203,3 +203,13 @@ export const updateReferralStatus = async (
     );
   }
 };
+
+export const getSubscriptions = async () => {
+  try {
+    const response = await axios.get(`/api/subscription`);
+    return response.data;
+  } catch (error: any) {
+    console.error("Error updating doctor status:", error);
+    throw error;
+  }
+};

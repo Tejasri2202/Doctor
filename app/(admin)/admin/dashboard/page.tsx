@@ -10,6 +10,7 @@ import {
   FaEye,
   FaCheck,
   FaTimes,
+  FaCreditCard,
 } from "react-icons/fa";
 import Link from "next/link";
 import { updateDoctorStatus } from "service/apiService";
@@ -17,6 +18,7 @@ import ReferralsList from "@components/admin/ReferralsList";
 import DoctorsList from "@components/admin/DoctorsList";
 import MessagesPanel from "@components/admin/MessagesPanel";
 import CategoryList from "@components/admin/CategoryList";
+import SubscriptionPanel from "@components/admin/SubscriptionPanel";
 
 export default function AdminDashboard() {
   const [tab, setTab] = useState("doctors");
@@ -26,7 +28,32 @@ export default function AdminDashboard() {
   const [messagesData, setMessagesData] = useState<any[]>([]);
   const [referralsData, setReferralsData] = useState<any[]>([]);
   const [categoriesData, setCategoriesData] = useState<any[]>([]);
+  const [subscriptionsData, setSubscriptionsData] = useState<any[]>([]);
   const [error, setError] = useState<string | null>(null);
+
+  // Mock subscription data
+  const mockSubscriptions = [
+    {
+      id: '1',
+      doctorName: 'Dr. Sarah Johnson',
+      email: 'sarah.johnson@email.com',
+      planType: 'Premium' as const,
+      startDate: '2024-01-01',
+      endDate: '2024-12-31',
+      amount: '$99.99/monthly',
+      status: 'active' as const
+    },
+    {
+      id: '2',
+      doctorName: 'Dr. Emily Davis',
+      email: 'emily.davis@email.com',
+      planType: 'Enterprise' as const,
+      startDate: '2023-12-01',
+      endDate: '2024-12-20',
+      amount: '$199.99/monthly',
+      status: 'canceled' as const
+    }
+  ];
 
   useEffect(() => {
     const fetchDashboard = async () => {
@@ -37,6 +64,9 @@ export default function AdminDashboard() {
         setDoctors(res.data.doctors);
         setReferralsData(res.data.referrals);
         setMessagesData(res.data.messages);
+        
+        // Set mock subscription data for now
+        setSubscriptionsData(mockSubscriptions);
       } catch (err) {
         setError("Failed to load dashboard data");
         console.error(err);
@@ -217,7 +247,7 @@ export default function AdminDashboard() {
 
       {/* Tabs Navigation */}
       <div className="flex gap-4 border-b border-gray-200 pb-2">
-        {["doctors", "referrals", "messages", "categories"].map((t) => (
+        {["doctors", "referrals", "messages", "categories", "subscriptions"].map((t) => (
           <button
             key={t}
             onClick={() => setTab(t)}
@@ -263,6 +293,11 @@ export default function AdminDashboard() {
           }))}
           onAddCategory={handleAddCategory}
         />
+      )}
+
+      {/* Subscriptions Tab */}
+      {tab === "subscriptions" && (
+        <SubscriptionPanel subscriptions={subscriptionsData} />
       )}
     </div>
   );

@@ -40,10 +40,10 @@ export const sendOTP = async (
     const message = await client.messages.create({
       body: `Your DrBridge OTP code is: ${otp}. This code expires in 5 minutes.`,
       from: twilioPhoneNumber,
-      to: `+91${phone}`, // Assuming Indian numbers, adjust country code as needed
+      to: `+91${phone}`, // Assuming Indian numbers,
     });
 
-    console.log(`OTP sent to ${phone}: ${otp}`);
+    //console.log(`OTP sent to ${phone}: ${otp}`);
     return { success: true, message: "OTP sent successfully" };
   } catch (error) {
     console.error("Twilio or database error:", error);
@@ -98,22 +98,15 @@ export const verifyOTP = async (
   }
 };
 
-// Optional: Cleanup expired OTPs periodically (not strictly necessary but good practice)
-setInterval(async () => {
+// Optional: Cleanup expired OTPs periodically
+export const cleanupExpiredOTPs = async () => {
   try {
     await dbConnect();
-    const now = new Date();
-
     await Doctor.updateMany(
-      {
-        otpExpires: { $lt: now }, // Find documents where OTP has expired
-      },
-      {
-        otp: undefined,
-        otpExpires: undefined,
-      }
+      { otpExpires: { $lt: new Date() } },
+      { otp: undefined, otpExpires: undefined }
     );
   } catch (error) {
-    console.error("Error cleaning expired OTPs:", error);
+    console.error("Error cleaning up expired OTPs:", error);
   }
-}, 60 * 1000); // Clean every minute
+};

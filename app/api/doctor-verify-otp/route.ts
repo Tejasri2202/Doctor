@@ -20,8 +20,7 @@ export async function POST(request: NextRequest) {
     const cleanedPhone = phone.replace(/\D/g, "");
 
     // Verify OTP
-    const isValidOTP = verifyOTP(cleanedPhone, otp);
-
+    const isValidOTP = await verifyOTP(cleanedPhone, otp);
     if (!isValidOTP) {
       return NextResponse.json(
         { success: false, error: "Invalid or expired OTP" },

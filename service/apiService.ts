@@ -228,16 +228,16 @@ export const sendDoctorOtp = async (phone: string) => {
 export const verifyDoctorOtp = async (
   phone: string,
   otp: string,
-  password?: string
+  newPassword?: string
 ): Promise<boolean> => {
   try {
-    const payload: { phone: string; otp: string; password?: string } = {
+    const payload: { phone: string; otp: string; newPassword?: string } = {
       phone: phone.replace(/\D/g, ""),
       otp,
     };
 
-    if (password) {
-      payload.password = password;
+    if (newPassword) {
+      payload.newPassword = newPassword;
     }
 
     const response = await axios.post("/api/doctor-verify-otp", payload);

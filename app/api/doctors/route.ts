@@ -224,7 +224,7 @@ export async function GET(req: Request) {
       return primaryLoc ? `${primaryLoc.city}, ${primaryLoc.state}` : "N/A";
     };
 
-    // Base query to exclude pending doctorss
+    // Base query to exclude pending doctors
     const baseQuery = { status: { $ne: "pending" } };
 
     if (type === "specialist" || type === "general") {

@@ -1,6 +1,6 @@
 import twilio from "twilio";
-import Doctor from "@models/DoctorSchema"; // Import your Doctor model
-import dbConnect from "@lib/dbConnect"; // Import your database connection
+import Doctor from "@models/DoctorSchema";
+import dbConnect from "@lib/dbConnect";
 
 const accountSid = process.env.TWILIO_ACCOUNT_SID;
 const authToken = process.env.TWILIO_AUTH_TOKEN;

@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import { FiEdit3, FiEye, FiX, FiCheck } from "react-icons/fi";
-import { FaDollarSign, FaUsers, FaTrendingUp, FaCalendarAlt } from "react-icons/fa";
+import { FaDollarSign, FaUsers, FaCalendarAlt } from "react-icons/fa";
 import axios from "axios";
 
 interface Subscription {

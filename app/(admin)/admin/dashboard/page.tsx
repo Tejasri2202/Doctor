@@ -31,30 +31,6 @@ export default function AdminDashboard() {
   const [subscriptionsData, setSubscriptionsData] = useState<any[]>([]);
   const [error, setError] = useState<string | null>(null);
 
-  // Mock subscription data
-  const mockSubscriptions = [
-    {
-      id: '1',
-      doctorName: 'Dr. Sarah Johnson',
-      email: 'sarah.johnson@email.com',
-      planType: 'Premium' as const,
-      startDate: '2024-01-01',
-      endDate: '2024-12-31',
-      amount: '$99.99/monthly',
-      status: 'active' as const
-    },
-    {
-      id: '2',
-      doctorName: 'Dr. Emily Davis',
-      email: 'emily.davis@email.com',
-      planType: 'Enterprise' as const,
-      startDate: '2023-12-01',
-      endDate: '2024-12-20',
-      amount: '$199.99/monthly',
-      status: 'canceled' as const
-    }
-  ];
-
   useEffect(() => {
     const fetchDashboard = async () => {
       try {
@@ -64,9 +40,6 @@ export default function AdminDashboard() {
         setDoctors(res.data.doctors);
         setReferralsData(res.data.referrals);
         setMessagesData(res.data.messages);
-        
-        // Set mock subscription data for now
-        setSubscriptionsData(mockSubscriptions);
       } catch (err) {
         setError("Failed to load dashboard data");
         console.error(err);
@@ -84,6 +57,13 @@ export default function AdminDashboard() {
     }
   }, [tab]);
 
+  // Fetch subscriptions when subscriptions tab is selected
+  useEffect(() => {
+    if (tab === "subscriptions") {
+      fetchSubscriptions();
+    }
+  }, [tab]);
+
   const fetchCategories = async () => {
     try {
       const response = await axios.get("/api/category");
@@ -91,6 +71,16 @@ export default function AdminDashboard() {
     } catch (error) {
       console.error("Failed to fetch categories:", error);
       setError("Failed to load categories");
+    }
+  };
+
+  const fetchSubscriptions = async () => {
+    try {
+      const response = await axios.get("/api/subscription");
+      setSubscriptionsData(response.data);
+    } catch (error) {
+      console.error("Failed to fetch subscriptions:", error);
+      setError("Failed to load subscriptions");
     }
   };
 
@@ -297,7 +287,14 @@ export default function AdminDashboard() {
 
       {/* Subscriptions Tab */}
       {tab === "subscriptions" && (
-        <SubscriptionPanel subscriptions={subscriptionsData} />
+        <SubscriptionPanel 
+          subscriptions={subscriptionsData}
+          stats={{
+            totalRevenue: subscriptionsData.reduce((total, sub) => total + sub.fee, 0),
+            activeSubscriptions: subscriptionsData.length,
+            growthRate: 12 // You can calculate this from historical data if available
+          }}
+        />
       )}
     </div>
   );

@@ -97,7 +97,30 @@ const SubscriptionPanel: React.FC<SubscriptionPanelProps> = ({ stats = {} }) => 
     growthRate: stats.growthRate || 12,
   };
 
-  // Recent transactions = map subscriptions into a "doctor purchased this plan" style list
+  const mockAllSubscriptions = [
+    {
+      id: 1,
+      doctorName: "Dr. Sarah Johnson",
+      email: "sarah.johnson@email.com",
+      plan: "Premium",
+      amount: 99.99,
+      startDate: "2024-01-01",
+      endDate: "2024-12-31",
+      status: "active",
+    },
+    {
+      id: 2,
+      doctorName: "Dr. Emily Davis",
+      email: "emily.davis@email.com",
+      plan: "Enterprise",
+      amount: 199.99,
+      startDate: "2023-12-01",
+      endDate: "2024-12-20",
+      status: "canceled",
+    },
+  ];
+
+  // Map subscriptions into a "doctor purchased this plan" style list
   const recentTransactions = subscriptions.map((sub, idx) => ({
     id: sub._id,
     doctorName: `Dr. User ${idx + 1}`,
@@ -228,10 +251,7 @@ const SubscriptionPanel: React.FC<SubscriptionPanelProps> = ({ stats = {} }) => 
                 <h3 className="text-lg font-semibold text-gray-900 mb-6">Recent Transactions</h3>
                 <div className="space-y-4">
                   {recentTransactions.map((t) => (
-                    <div
-                      key={t.id}
-                      className="bg-white p-4 rounded-lg border border-gray-200"
-                    >
+                    <div key={t.id} className="bg-white p-4 rounded-lg border border-gray-200">
                       <div className="flex items-center justify-between">
                         <div>
                           <p className="font-medium text-gray-900">{t.doctorName}</p>
@@ -263,27 +283,84 @@ const SubscriptionPanel: React.FC<SubscriptionPanelProps> = ({ stats = {} }) => 
                 <thead className="bg-gray-50">
                   <tr className="border-b border-gray-200">
                     <th className="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase">
-                      Subscription Title
+                      Doctor
                     </th>
                     <th className="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase">
-                      Fee
+                      Plan
                     </th>
                     <th className="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase">
-                      Created
+                      Period
+                    </th>
+                    <th className="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase">
+                      Amount
+                    </th>
+                    <th className="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase">
+                      Status
+                    </th>
+                    <th className="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase">
+                      Actions
                     </th>
                   </tr>
                 </thead>
                 <tbody className="bg-white divide-y divide-gray-100">
-                  {subscriptions.map((s) => (
-                    <tr key={s._id} className="hover:bg-gray-50">
-                      <td className="px-6 py-4">{s.title}</td>
-                      <td className="px-6 py-4">${s.fee}/month</td>
-                      <td className="px-6 py-4">{new Date(s.createdAt).toLocaleDateString()}</td>
+                  {mockAllSubscriptions.map((s) => (
+                    <tr key={s.id} className="hover:bg-gray-50">
+                      <td className="px-6 py-4">
+                        <p className="text-sm font-medium text-gray-900">{s.doctorName}</p>
+                        <p className="text-sm text-gray-500">{s.email}</p>
+                      </td>
+                      <td className="px-6 py-4">
+                        <span
+                          className={`px-2.5 py-0.5 text-xs font-medium rounded-full 
+                          ${
+                            s.plan === "Premium"
+                              ? "bg-green-100 text-green-800"
+                              : s.plan === "Enterprise"
+                              ? "bg-purple-100 text-purple-800"
+                              : "bg-blue-100 text-blue-800"
+                          }
+                          `}
+                        >
+                          {s.plan}
+                        </span>
+                      </td>
+                      <td className="px-6 py-4 text-sm text-gray-500 flex items-center">
+                        <FaCalendarAlt className="w-3 h-3 mr-2 text-gray-400" />
+                        {new Date(s.startDate).toLocaleDateString()} -{" "}
+                        {new Date(s.endDate).toLocaleDateString()}
+                      </td>
+                      <td className="px-6 py-4 text-sm font-medium text-gray-900">
+                        ${s.amount}/monthly
+                      </td>
+                      <td className="px-6 py-4">
+                        <span
+                          className={`px-2.5 py-0.5 text-xs font-medium rounded-full ${
+                            s.status === "active"
+                              ? "bg-green-100 text-green-800"
+                              : "bg-red-100 text-red-800"
+                          }`}
+                        >
+                          {s.status}
+                        </span>
+                      </td>
+                      <td className="px-6 py-4 text-sm font-medium">
+                        <div className="flex items-center space-x-3">
+                          <button className="text-blue-600 hover:text-blue-800">View</button>
+                          {s.status === "canceled" ? (
+                            <button className="px-3 py-1 bg-blue-600 text-white text-xs rounded-md hover:bg-blue-700">
+                              Reactivate
+                            </button>
+                          ) : (
+                            <button className="text-red-600 hover:text-red-800">Cancel</button>
+                          )}
+                        </div>
+                      </td>
                     </tr>
                   ))}
-                  {subscriptions.length === 0 && (
+
+                  {mockAllSubscriptions.length === 0 && (
                     <tr>
-                      <td colSpan={3} className="px-6 py-12 text-center text-gray-400">
+                      <td colSpan={6} className="px-6 py-12 text-center text-gray-400">
                         No subscriptions found
                       </td>
                     </tr>
@@ -370,20 +447,20 @@ const SubscriptionPanel: React.FC<SubscriptionPanelProps> = ({ stats = {} }) => 
                   />
                 </div>
               </div>
-            </div>
-            <div className="mt-6 flex justify-end space-x-3">
-              <button
-                onClick={() => setEditModalOpen(false)}
-                className="px-4 py-2 text-sm font-medium text-gray-600 hover:text-gray-800"
-              >
-                Cancel
-              </button>
-              <button
-                onClick={handleUpdateFee}
-                className="px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700"
-              >
-                Save Changes
-              </button>
+              <div className="flex justify-end space-x-3 mt-6">
+                <button
+                  onClick={() => setEditModalOpen(false)}
+                  className="px-4 py-2 text-sm font-medium text-gray-600 hover:text-gray-800"
+                >
+                  Cancel
+                </button>
+                <button
+                  onClick={handleUpdateFee}
+                  className="px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700"
+                >
+                  Save Changes
+                </button>
+              </div>
             </div>
           </div>
         </div>

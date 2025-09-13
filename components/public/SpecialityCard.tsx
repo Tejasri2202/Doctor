@@ -2,6 +2,8 @@
 
 import { useRef } from "react";
 import Link from "next/link";
+
+
 import {
   FaStethoscope,
   FaHeart,
@@ -16,9 +18,27 @@ import {
   FaClinicMedical,
   FaUserMd,
   FaHospital,
+  FaBandAid,
+  FaVial,
+  FaUserNurse,
+  FaNotesMedical,
+  FaMicroscope,
+  FaBriefcaseMedical,
+  FaRadiation,
+  FaXRay,
+  FaCapsules,
+  FaFlask,
+  FaHeartbeat,
+  FaUserInjured,
+  FaUserShield,
+  FaBabyCarriage,
   FaChevronLeft,
   FaChevronRight,
 } from "react-icons/fa";
+
+
+
+
 
 const specialties = [
   {
@@ -93,7 +113,140 @@ const specialties = [
     description: "Primary healthcare physicians",
     Icon: FaUserMd,
   },
+  {
+    id: 13,
+    name: "Anesthesiology",
+    description: "Pain management and surgical anesthesia",
+    Icon: FaStethoscope,
+  },
+  {
+    id: 14,
+    name: "Critical Care",
+    description: "Specialists in intensive and emergency care",
+    Icon: FaUserNurse,
+  },
+  {
+    id: 15,
+    name: "Dermatology",
+    description: "Skin, hair, and nail health",
+    Icon: FaBandAid,
+  },
+  {
+    id: 16,
+    name: "Endocrinology",
+    description: "Hormonal and metabolic disorders",
+    Icon: FaVial,
+  },
+  {
+    id: 17,
+    name: "Otolaryngology",
+    description: "Ear, nose, and throat care (ENT)",
+    Icon: FaNotesMedical,
+  },
+  {
+    id: 18,
+    name: "Gastroenterology",
+    description: "Digestive system and gastrointestinal care",
+    Icon: FaMicroscope,
+  },
+  {
+    id: 19,
+    name: "Gynecology",
+    description: "Female reproductive health",
+    Icon: FaUserInjured,
+  },
+  {
+    id: 20,
+    name: "Hematology",
+    description: "Blood disorders and diseases",
+    Icon: FaFlask,
+  },
+  {
+    id: 21,
+    name: "Internal Medicine",
+    description: "Comprehensive adult care (Internist)",
+    Icon: FaUserShield,
+  },
+  {
+    id: 22,
+    name: "Laparoscopic Surgery",
+    description: "Minimally invasive surgical specialists",
+    Icon: FaHeartbeat,
+  },
+  {
+    id: 23,
+    name: "Nephrology",
+    description: "Kidney and renal system specialists",
+    Icon: FaCapsules,
+  },
+  {
+    id: 24,
+    name: "Pathology",
+    description: "Laboratory testing and diagnosis",
+    Icon: FaMicroscope,
+  },
+  {
+    id: 25,
+    name: "Physiotherapy",
+    description: "Physical rehabilitation and therapy",
+    Icon: FaUserInjured,
+  },
+  {
+    id: 26,
+    name: "Plastic Surgery",
+    description: "Reconstructive and cosmetic surgery",
+    Icon: FaBriefcaseMedical,
+  },
+  {
+    id: 27,
+    name: "Psychiatry",
+    description: "Mental health and emotional wellbeing",
+    Icon: FaBrain,
+  },
+  {
+    id: 28,
+    name: "Radiology",
+    description: "Imaging and diagnostic specialists",
+    Icon: FaXRay,
+  },
+  {
+    id: 29,
+    name: "Rheumatology",
+    description: "Joint, muscle, and autoimmune conditions",
+    Icon: FaStethoscope,
+  },
+  {
+    id: 30,
+    name: "Urology",
+    description: "Urinary tract and male reproductive system",
+    Icon: FaUserMd,
+  },
+  {
+    id: 31,
+    name: "Intensivist",
+    description: "Doctors specializing in ICU patient care",
+    Icon: FaUserNurse,
+  },
+  {
+    id: 32,
+    name: "Infectious Disease",
+    description: "Prevention and treatment of infections",
+    Icon: FaRadiation,
+  },
+  {
+    id: 33,
+    name: "Occupational Medicine",
+    description: "Workplace health and safety specialists",
+    Icon: FaUserShield,
+  },
+  {
+    id: 34,
+    name: "Neonatology",
+    description: "Care for newborns and premature babies",
+    Icon: FaBabyCarriage,
+  },
 ];
+
 
 export default function SpecialtyGrid() {
   const sliderRef = useRef<HTMLDivElement>(null);

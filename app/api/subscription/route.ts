@@ -20,7 +20,7 @@ export async function GET() {
 
 export async function PUT(req: Request) {
   await dbConnect();
-
+  // d
   try {
     const { searchParams } = new URL(req.url);
     const id = searchParams.get("id");

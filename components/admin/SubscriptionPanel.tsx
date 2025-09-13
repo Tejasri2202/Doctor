@@ -1,7 +1,14 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
-import { FiEdit3, FiEye, FiX, FiCheck } from "react-icons/fi";
+import React, { useEffect, useState } from "react";
+import {
+  FiEdit3,
+  FiEye,
+  FiX,
+  FiCheck,
+  FiPlus,
+  FiMinus,
+} from "react-icons/fi";
 import { FaDollarSign, FaUsers, FaCalendarAlt } from "react-icons/fa";
 import axios from "axios";
 
@@ -27,11 +34,23 @@ const SubscriptionPanel: React.FC<SubscriptionPanelProps> = ({ stats = {} }) => 
   const [activeTab, setActiveTab] = useState<"overview" | "all">("overview");
   const [subscriptions, setSubscriptions] = useState<Subscription[]>([]);
   const [loading, setLoading] = useState(true);
+
+  // view/edit modal state
   const [viewModalOpen, setViewModalOpen] = useState(false);
   const [editModalOpen, setEditModalOpen] = useState(false);
-  const [selectedSubscription, setSelectedSubscription] = useState<Subscription | null>(null);
-  const [editFee, setEditFee] = useState<string>("");
+  const [selectedSubscription, setSelectedSubscription] = useState<
+    Subscription | null
+  >(null);
+
+  // read-only display for title/fee in edit modal (user requested title/fee stay constant)
   const [editTitle, setEditTitle] = useState<string>("");
+  const [editFee, setEditFee] = useState<string>("");
+
+  // dynamic description inputs
+  const [editDescriptions, setEditDescriptions] = useState<string[]>([]);
+
+  // saving state
+  const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     fetchSubscriptions();
@@ -41,7 +60,7 @@ const SubscriptionPanel: React.FC<SubscriptionPanelProps> = ({ stats = {} }) => 
     try {
       setLoading(true);
       const response = await axios.get("/api/subscription");
-      setSubscriptions(response.data);
+      setSubscriptions(response.data || []);
     } catch (error) {
       console.error("Failed to fetch subscriptions:", error);
     } finally {
@@ -54,36 +73,76 @@ const SubscriptionPanel: React.FC<SubscriptionPanelProps> = ({ stats = {} }) => 
     setViewModalOpen(true);
   };
 
+  // When opening Edit modal: populate the dynamic description inputs
   const handleEditClick = (subscription: Subscription) => {
     setSelectedSubscription(subscription);
-    setEditFee(subscription.fee.toString());
-    setEditTitle(subscription.title);
+    setEditTitle(subscription.title ?? "");
+    setEditFee(String(subscription.fee ?? ""));
+    // Use a copy of descriptions; ensure at least one input exists
+    const initial = Array.isArray(subscription.descriptions) && subscription.descriptions.length > 0
+      ? subscription.descriptions.slice()
+      : [""];
+    setEditDescriptions(initial);
     setEditModalOpen(true);
   };
 
-  const handleUpdateFee = async () => {
+  // Edit description helpers
+  const addDescriptionField = () => {
+    setEditDescriptions((prev) => [...prev, ""]);
+  };
+
+  const removeLastDescriptionField = () => {
+    setEditDescriptions((prev) => {
+      if (prev.length === 0) return [];
+      const copy = prev.slice();
+      copy.pop();
+      // If popped to empty, keep at least one blank for UX or allow empty array — here we allow empty array
+      return copy.length > 0 ? copy : [];
+    });
+  };
+
+  const removeDescriptionAt = (index: number) => {
+    setEditDescriptions((prev) => prev.filter((_, i) => i !== index));
+  };
+
+  const handleDescriptionChange = (index: number, value: string) => {
+    setEditDescriptions((prev) => prev.map((d, i) => (i === index ? value : d)));
+  };
+
+  // Save only descriptions to the backend (title/fee remain unchanged)
+  const handleSaveDescriptions = async () => {
     if (!selectedSubscription) return;
-
     try {
-      await axios.put(`/api/subscription?id=${selectedSubscription._id}`, {
-        title: editTitle,
-        fee: parseFloat(editFee) || 0,
-      });
+      setSaving(true);
 
+      // Optionally trim and remove fully empty descriptions
+      const payloadDescriptions = editDescriptions
+        .map((d) => d.trim())
+        .filter(() => true); // keep all trimmed strings, even empty; change filter to `d => d.length > 0` if you want to remove empties
+
+      const body = {
+        descriptions: payloadDescriptions,
+      };
+
+      await axios.put(`/api/subscription?id=${selectedSubscription._id}`, body);
+
+      // Update local state to reflect new descriptions
       setSubscriptions((prev) =>
         prev.map((sub) =>
           sub._id === selectedSubscription._id
-            ? { ...sub, title: editTitle, fee: parseFloat(editFee) || 0 }
+            ? { ...sub, descriptions: payloadDescriptions }
             : sub
         )
       );
 
       setEditModalOpen(false);
       setSelectedSubscription(null);
-      alert("Subscription updated successfully!");
+      alert("Descriptions updated successfully!");
     } catch (error) {
-      console.error("Failed to update subscription:", error);
-      alert("Failed to update subscription");
+      console.error("Failed to update descriptions:", error);
+      alert("Failed to update descriptions");
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -92,42 +151,20 @@ const SubscriptionPanel: React.FC<SubscriptionPanelProps> = ({ stats = {} }) => 
   };
 
   const mockStats = {
-    totalRevenue: stats.totalRevenue || subscriptions.reduce((sum, s) => sum + s.fee, 0),
+    totalRevenue:
+      stats.totalRevenue || subscriptions.reduce((sum, s) => sum + (s.fee || 0), 0),
     activeSubscriptions: stats.activeSubscriptions || subscriptions.length,
     growthRate: stats.growthRate || 12,
   };
 
-  const mockAllSubscriptions = [
-    {
-      id: 1,
-      doctorName: "Dr. Sarah Johnson",
-      email: "sarah.johnson@email.com",
-      plan: "Premium",
-      amount: 99.99,
-      startDate: "2024-01-01",
-      endDate: "2024-12-31",
-      status: "active",
-    },
-    {
-      id: 2,
-      doctorName: "Dr. Emily Davis",
-      email: "emily.davis@email.com",
-      plan: "Enterprise",
-      amount: 199.99,
-      startDate: "2023-12-01",
-      endDate: "2024-12-20",
-      status: "canceled",
-    },
-  ];
-
-  // Map subscriptions into a "doctor purchased this plan" style list
+  // recent transactions based on current subscriptions array (title and fee come from API)
   const recentTransactions = subscriptions.map((sub, idx) => ({
     id: sub._id,
     doctorName: `Dr. User ${idx + 1}`,
     plan: sub.title,
     amount: sub.fee,
     status: "Paid",
-    date: new Date(sub.updatedAt || Date.now()).toLocaleDateString(),
+    date: new Date(sub.updatedAt || sub.createdAt || Date.now()).toLocaleDateString(),
   }));
 
   return (
@@ -197,6 +234,7 @@ const SubscriptionPanel: React.FC<SubscriptionPanelProps> = ({ stats = {} }) => 
                   <h3 className="text-lg font-semibold text-gray-900">Subscription Plans</h3>
                   <p className="text-sm text-gray-500">Manage available tiers</p>
                 </div>
+
                 {loading ? (
                   <div className="flex justify-center py-8">
                     <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
@@ -211,20 +249,15 @@ const SubscriptionPanel: React.FC<SubscriptionPanelProps> = ({ stats = {} }) => 
                         <div className="flex items-center space-x-3">
                           <div
                             className={`w-3 h-3 rounded-full ${
-                              index === 0
-                                ? "bg-blue-500"
-                                : index === 1
-                                ? "bg-green-500"
-                                : "bg-purple-500"
+                              index === 0 ? "bg-blue-500" : index === 1 ? "bg-green-500" : "bg-purple-500"
                             }`}
-                          ></div>
+                          />
                           <div>
                             <p className="font-medium text-gray-900">{subscription.title}</p>
-                            <p className="text-sm text-gray-500">
-                              {formatFee(subscription.fee)}/month
-                            </p>
+                            <p className="text-sm text-gray-500">{formatFee(subscription.fee)}/month</p>
                           </div>
                         </div>
+
                         <div className="flex items-center space-x-2">
                           <button
                             onClick={() => handleEditClick(subscription)}
@@ -282,64 +315,60 @@ const SubscriptionPanel: React.FC<SubscriptionPanelProps> = ({ stats = {} }) => 
               <table className="w-full">
                 <thead className="bg-gray-50">
                   <tr className="border-b border-gray-200">
-                    <th className="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase">
-                      Doctor
-                    </th>
-                    <th className="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase">
-                      Plan
-                    </th>
-                    <th className="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase">
-                      Period
-                    </th>
-                    <th className="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase">
-                      Amount
-                    </th>
-                    <th className="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase">
-                      Status
-                    </th>
-                    <th className="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase">
-                      Actions
-                    </th>
+                    <th className="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase">Doctor</th>
+                    <th className="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase">Plan</th>
+                    <th className="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase">Period</th>
+                    <th className="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase">Amount</th>
+                    <th className="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase">Status</th>
+                    <th className="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase">Actions</th>
                   </tr>
                 </thead>
                 <tbody className="bg-white divide-y divide-gray-100">
-                  {mockAllSubscriptions.map((s) => (
+                  {/* mockAllSubscriptions is left as demo data for table */}
+                  {[
+                    {
+                      id: 1,
+                      doctorName: "Dr. Sarah Johnson",
+                      email: "sarah.johnson@email.com",
+                      plan: "Premium",
+                      amount: 99.99,
+                      startDate: "2024-01-01",
+                      endDate: "2024-12-31",
+                      status: "active",
+                    },
+                    {
+                      id: 2,
+                      doctorName: "Dr. Emily Davis",
+                      email: "emily.davis@email.com",
+                      plan: "Enterprise",
+                      amount: 199.99,
+                      startDate: "2023-12-01",
+                      endDate: "2024-12-20",
+                      status: "canceled",
+                    },
+                  ].map((s) => (
                     <tr key={s.id} className="hover:bg-gray-50">
                       <td className="px-6 py-4">
                         <p className="text-sm font-medium text-gray-900">{s.doctorName}</p>
                         <p className="text-sm text-gray-500">{s.email}</p>
                       </td>
                       <td className="px-6 py-4">
-                        <span
-                          className={`px-2.5 py-0.5 text-xs font-medium rounded-full 
-                          ${
-                            s.plan === "Premium"
-                              ? "bg-green-100 text-green-800"
-                              : s.plan === "Enterprise"
-                              ? "bg-purple-100 text-purple-800"
-                              : "bg-blue-100 text-blue-800"
-                          }
-                          `}
-                        >
+                        <span className={`px-2.5 py-0.5 text-xs font-medium rounded-full ${
+                          s.plan === "Premium" ? "bg-green-100 text-green-800" :
+                          s.plan === "Enterprise" ? "bg-purple-100 text-purple-800" : "bg-blue-100 text-blue-800"
+                        }`}>
                           {s.plan}
                         </span>
                       </td>
                       <td className="px-6 py-4 text-sm text-gray-500 flex items-center">
                         <FaCalendarAlt className="w-3 h-3 mr-2 text-gray-400" />
-                        {new Date(s.startDate).toLocaleDateString()} -{" "}
-                        {new Date(s.endDate).toLocaleDateString()}
+                        {new Date(s.startDate).toLocaleDateString()} - {new Date(s.endDate).toLocaleDateString()}
                       </td>
-                      <td className="px-6 py-4 text-sm font-medium text-gray-900">
-                        ${s.amount}/monthly
-                      </td>
+                      <td className="px-6 py-4 text-sm font-medium text-gray-900">${s.amount}/monthly</td>
                       <td className="px-6 py-4">
-                        <span
-                          className={`px-2.5 py-0.5 text-xs font-medium rounded-full ${
-                            s.status === "active"
-                              ? "bg-green-100 text-green-800"
-                              : "bg-red-100 text-red-800"
-                          }`}
-                        >
+                        <span className={`px-2.5 py-0.5 text-xs font-medium rounded-full ${
+                          s.status === "active" ? "bg-green-100 text-green-800" : "bg-red-100 text-red-800"
+                        }`}>
                           {s.status}
                         </span>
                       </td>
@@ -347,9 +376,7 @@ const SubscriptionPanel: React.FC<SubscriptionPanelProps> = ({ stats = {} }) => 
                         <div className="flex items-center space-x-3">
                           <button className="text-blue-600 hover:text-blue-800">View</button>
                           {s.status === "canceled" ? (
-                            <button className="px-3 py-1 bg-blue-600 text-white text-xs rounded-md hover:bg-blue-700">
-                              Reactivate
-                            </button>
+                            <button className="px-3 py-1 bg-blue-600 text-white text-xs rounded-md hover:bg-blue-700">Reactivate</button>
                           ) : (
                             <button className="text-red-600 hover:text-red-800">Cancel</button>
                           )}
@@ -358,13 +385,7 @@ const SubscriptionPanel: React.FC<SubscriptionPanelProps> = ({ stats = {} }) => 
                     </tr>
                   ))}
 
-                  {mockAllSubscriptions.length === 0 && (
-                    <tr>
-                      <td colSpan={6} className="px-6 py-12 text-center text-gray-400">
-                        No subscriptions found
-                      </td>
-                    </tr>
-                  )}
+                  {/* fallback */}
                 </tbody>
               </table>
             </div>
@@ -372,7 +393,7 @@ const SubscriptionPanel: React.FC<SubscriptionPanelProps> = ({ stats = {} }) => 
         )}
       </div>
 
-      {/* View Modal */}
+      {/* View Modal (unchanged) */}
       {viewModalOpen && selectedSubscription && (
         <div className="fixed inset-0 backdrop-blur-md bg-white/30 flex items-center justify-center z-50 p-4">
           <div className="bg-white rounded-2xl shadow-2xl w-full max-w-sm mx-4 relative">
@@ -383,15 +404,12 @@ const SubscriptionPanel: React.FC<SubscriptionPanelProps> = ({ stats = {} }) => 
               <FiX className="w-6 h-6" />
             </button>
             <div className="p-8 text-center">
-              <h3 className="text-2xl font-bold text-gray-900 mb-6">
-                {selectedSubscription.title}
-              </h3>
+              <h3 className="text-2xl font-bold text-gray-900 mb-6">{selectedSubscription.title}</h3>
               <p className="text-4xl font-bold text-blue-600">
                 {formatFee(selectedSubscription.fee)}
-                {selectedSubscription.fee > 0 && (
-                  <span className="text-lg text-gray-500 font-normal">/month</span>
-                )}
+                {selectedSubscription.fee > 0 && <span className="text-lg text-gray-500 font-normal">/month</span>}
               </p>
+
               <div className="text-left mb-8 space-y-4 mt-6">
                 {selectedSubscription.descriptions.map((desc, i) => (
                   <div key={i} className="flex items-start space-x-3">
@@ -407,60 +425,105 @@ const SubscriptionPanel: React.FC<SubscriptionPanelProps> = ({ stats = {} }) => 
         </div>
       )}
 
-      {/* Edit Modal */}
+      {/* Edit Modal (with dynamic description inputs) */}
       {editModalOpen && selectedSubscription && (
         <div className="fixed inset-0 backdrop-blur-md bg-white/30 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-xl shadow-2xl w-full max-w-md p-6 relative">
+          <div className="bg-white rounded-xl shadow-2xl w-full max-w-lg p-6 relative">
             <button
               onClick={() => setEditModalOpen(false)}
               className="absolute top-4 right-4 text-gray-400 hover:text-gray-600"
             >
               <FiX className="w-6 h-6" />
             </button>
-            <h3 className="text-xl font-bold text-gray-900 mb-6">Edit Subscription</h3>
-            <div className="space-y-4">
+
+            <h3 className="text-xl font-bold text-gray-900 mb-4">Edit Subscription - Descriptions</h3>
+
+            {/* Display title & fee as read-only (user requested title & fee stay constant) */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Plan Title
-                </label>
-                <input
-                  type="text"
-                  value={editTitle}
-                  onChange={(e) => setEditTitle(e.target.value)}
-                  className="px-3 py-2 w-full border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Subscription Fee
-                </label>
-                <div className="relative">
-                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500">
-                    $
-                  </span>
-                  <input
-                    type="number"
-                    min="0"
-                    value={editFee}
-                    onChange={(e) => setEditFee(e.target.value)}
-                    className="pl-7 pr-3 py-2 w-full border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                  />
+                <label className="block text-sm font-medium text-gray-700 mb-1">Plan Title</label>
+                <div className="px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-gray-900">
+                  {editTitle}
                 </div>
               </div>
-              <div className="flex justify-end space-x-3 mt-6">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Monthly Fee</label>
+                <div className="px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-gray-900">
+                  {formatFee(Number(editFee))}
+                </div>
+              </div>
+            </div>
+
+            {/* Dynamic description inputs */}
+            <div className="space-y-3">
+              <label className="block text-sm font-medium text-gray-700">Descriptions</label>
+
+              {editDescriptions.length === 0 && (
+                <div className="text-sm text-gray-500 mb-2">No description items — add one using the + button.</div>
+              )}
+
+              {editDescriptions.map((desc, i) => (
+                <div key={i} className="relative">
+                  <input
+                    type="text"
+                    value={desc}
+                    onChange={(e) => handleDescriptionChange(i, e.target.value)}
+                    placeholder={`Description ${i + 1}`}
+                    className="w-full pl-3 pr-10 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500"
+                  />
+                  {/* per-field remove (small X) */}
+                  <button
+                    type="button"
+                    onClick={() => removeDescriptionAt(i)}
+                    aria-label={`Remove description ${i + 1}`}
+                    className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 hover:text-red-600"
+                  >
+                    <FiX />
+                  </button>
+                </div>
+              ))}
+            </div>
+
+            {/* Footer: left '-' (remove last), middle Cancel + Save, right '+' (add) */}
+            <div className="mt-6 flex items-center justify-between">
+              {/* Remove last */}
+              <button
+                type="button"
+                onClick={removeLastDescriptionField}
+                className="flex items-center gap-2 px-3 py-2 rounded-md border border-gray-200 text-sm text-gray-700 hover:bg-gray-50"
+                title="Remove last description"
+              >
+                <FiMinus /> Remove
+              </button>
+
+              {/* Cancel / Save */}
+              <div className="flex items-center gap-3">
                 <button
+                  type="button"
                   onClick={() => setEditModalOpen(false)}
                   className="px-4 py-2 text-sm font-medium text-gray-600 hover:text-gray-800"
                 >
                   Cancel
                 </button>
                 <button
-                  onClick={handleUpdateFee}
-                  className="px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700"
+                  type="button"
+                  onClick={handleSaveDescriptions}
+                  disabled={saving}
+                  className="px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 disabled:opacity-60"
                 >
-                  Save Changes
+                  {saving ? "Saving..." : "Save Changes"}
                 </button>
               </div>
+
+              {/* Add new */}
+              <button
+                type="button"
+                onClick={addDescriptionField}
+                className="flex items-center gap-2 px-3 py-2 rounded-md border border-gray-200 text-sm text-gray-700 hover:bg-gray-50"
+                title="Add new description"
+              >
+                <FiPlus /> Add
+              </button>
             </div>
           </div>
         </div>

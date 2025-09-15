@@ -8,6 +8,8 @@ import { useRouter } from "next/navigation";
 import axios from "axios";
 import { FiPower, FiMenu, FiX } from "react-icons/fi";
 import { changeDoctorProfile } from "service/apiService";
+//import ProfileImageUpload from "./components/ProfileImageUpload"; // Adjust path as needed
+import ProfileImageUpload from "@components/public/ProfileImageUpload";
 
 export default function DoctorDashboardLayout({
   children,
@@ -17,6 +19,7 @@ export default function DoctorDashboardLayout({
   const pathname = usePathname();
   const router = useRouter();
   const doctor = useDoctorStore((state) => state.doctor);
+  const updateDoctor = useDoctorStore((state) => state.updateDoctor);
   const clearDoctor = useDoctorStore((state) => state.resetDoctor);
   const fullName = doctor ? `${doctor.firstName} ${doctor.lastName}` : "";
   const [isLoading, setIsLoading] = useState(true);
@@ -53,6 +56,15 @@ export default function DoctorDashboardLayout({
     router.push("/");
   };
 
+  const handleImageUpdate = (imageUrl: string) => {
+    if (doctor) {
+      updateDoctor({
+        ...doctor,
+        profileImage: imageUrl,
+      });
+    }
+  };
+
   return (
     <html>
       <body>
@@ -84,22 +96,38 @@ export default function DoctorDashboardLayout({
               </div>
 
               <div
-                className={`flex flex-col sm:flex-row gap-3 ${
+                className={`flex flex-col sm:flex-row gap-3 items-center ${
                   isMobileMenuOpen ? "flex" : "hidden md:flex"
                 }`}
               >
+                {/* Profile Image Upload - First in order */}
+                {doctor && (
+                  <div className="flex items-center">
+                    <ProfileImageUpload
+                      doctorId={doctor.id}
+                      currentImage={doctor.profileImage}
+                      onImageUpdate={handleImageUpdate}
+                    />
+                  </div>
+                )}
+
+                {/* Back to Profile Button - Second in order */}
                 <Link
                   href="/dashboard"
                   className="px-4 py-2 text-sm bg-white hover:bg-gray-200 text-gray-700 rounded-md transition-colors text-center"
                 >
                   Back to Profile
                 </Link>
+
+                {/* Save Changes Button - Third in order */}
                 <button
                   onClick={handleSaveChanges}
                   className="px-4 py-2 text-sm bg-cyan-400 hover:bg-cyan-500 text-white rounded-md transition-colors shadow-sm"
                 >
                   Save Changes
                 </button>
+
+                {/* Logout Button - Last */}
                 <button
                   onClick={handleLogout}
                   className="p-2 text-red-500 hover:text-red-700 hover:bg-red-100 rounded-full transition-colors flex items-center justify-center"

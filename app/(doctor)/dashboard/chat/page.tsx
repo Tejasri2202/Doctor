@@ -13,6 +13,7 @@ import {
 import { IoCheckmarkDone } from "react-icons/io5";
 import { pusherClient } from "@lib/pusher";
 import { useDoctorStore } from "@stores/doctorStore";
+import { getContacts } from "service/apiService";
 
 interface Contact {
   id: string;
@@ -48,8 +49,8 @@ const ChatScreen: React.FC = () => {
   useEffect(() => {
     const fetchContacts = async () => {
       try {
-        const response = await fetch("/api/contacts");
-        const data = await response.json();
+        const response = await getContacts(doctor?.id || "");
+        const data = response;
         const filteredContacts = data.filter(
           (contact: any) => contact.id !== doctor?.id
         );

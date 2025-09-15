@@ -14,6 +14,7 @@ type Doctor = {
   gender: "male" | "female" | "other";
   email: string;
   phone: string;
+  status: "pending" | "approved" | "rejected";
   clinicPhone: string;
   planType: "general" | "specialist";
   specialty?: string;

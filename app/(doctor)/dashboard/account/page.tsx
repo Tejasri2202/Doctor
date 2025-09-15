@@ -25,6 +25,7 @@ interface DoctorDocument {
 
 interface Doctor {
   id: string;
+  status: "pending" | "approved" | "rejected";
   name: string;
   documents?: DoctorDocument;
 }
@@ -38,7 +39,6 @@ interface UploadState {
 const DoctorDashboard: React.FC = () => {
   const doctor = useDoctorStore((state) => state.doctor) as Doctor | null;
   const updateDoctor = useDoctorStore((state) => state.updateDoctor);
-
   const [uploading, setUploading] = useState<UploadState>({
     practiceLicense: false,
     medicalCertificate: false,
@@ -221,8 +221,15 @@ const DoctorDashboard: React.FC = () => {
           <h2 className="text-gray-900 text-md font-medium">
             Verified Documents
           </h2>
-          <span className="px-2 py-1 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">
-            Pending
+          <span
+            className={`px-2 py-1 rounded-full text-xs font-medium 
+    ${
+      doctor?.status === "approved"
+        ? "bg-green-100 text-green-800"
+        : "bg-yellow-100 text-yellow-800"
+    }`}
+          >
+            {doctor?.status === "approved" ? "Approved" : "Pending"}
           </span>
         </div>
 

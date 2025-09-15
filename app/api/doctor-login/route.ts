@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import dbConnect from "@lib/dbConnect";
 import Doctor from "@models/DoctorSchema";
+import Referral from "@models/ReferralSchema"; // Import the Referral model
 
 export async function POST(request: Request) {
   await dbConnect();
@@ -69,6 +70,19 @@ export async function POST(request: Request) {
       );
     }
 
+    // Get referral counts
+    const doctorId = doctor.id.toString();
+
+    // Count total sent referrals (where doctorId matches)
+    const totalSentReferrals = await Referral.countDocuments({
+      doctorId: doctorId,
+    });
+
+    // Count total received referrals (where referredTo matches)
+    const totalReceivedReferrals = await Referral.countDocuments({
+      referredTo: doctorId,
+    });
+
     // Convert to plain object and remove password
     const doctorObj = doctor.toObject();
     delete doctorObj.password;
@@ -76,6 +90,8 @@ export async function POST(request: Request) {
     return NextResponse.json({
       success: true,
       doctor: doctorObj,
+      totalSentReferrals,
+      totalReceivedReferrals,
     });
   } catch (err) {
     console.error("Login error:", err);

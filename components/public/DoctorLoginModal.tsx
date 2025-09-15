@@ -169,13 +169,47 @@ export default function DoctorLoginModal({
     validate();
   };
 
+  // const handleLoginSubmit = async (e: FormEvent) => {
+  //   e.preventDefault();
+  //   if (!validate()) return;
+  //   setIsLoading(true);
+
+  //   try {
+  //     // Determine if the input is email or phone
+  //     const isEmail = /\S+@\S+\.\S+/.test(loginData.emailOrPhone);
+  //     const loginPayload = isEmail
+  //       ? { email: loginData.emailOrPhone, password: loginData.password }
+  //       : {
+  //           phone: loginData.emailOrPhone.replace(/\D/g, ""),
+  //           password: loginData.password,
+  //         };
+
+  //     const response = await doctorLogin(loginPayload);
+  //     if (response.success) {
+  //       const doctorData = response.doctor;
+  //       // Clean the data before storing (remove server metadata)
+  //       const { createdAt, updatedAt, __v, ...cleanDoctorData } = doctorData;
+  //       setDoctor(cleanDoctorData);
+  //       toast.success("Login successful!");
+  //       setTimeout(() => {
+  //         onClose();
+  //       }, 300);
+  //       return;
+  //     }
+  //   } catch (error: any) {
+  //     toast.error(error.response?.data?.error || "Login failed");
+  //   } finally {
+  //     setIsLoading(false);
+  //   }
+  // };
+
+
   const handleLoginSubmit = async (e: FormEvent) => {
     e.preventDefault();
     if (!validate()) return;
     setIsLoading(true);
-
+  
     try {
-      // Determine if the input is email or phone
       const isEmail = /\S+@\S+\.\S+/.test(loginData.emailOrPhone);
       const loginPayload = isEmail
         ? { email: loginData.emailOrPhone, password: loginData.password }
@@ -183,13 +217,19 @@ export default function DoctorLoginModal({
             phone: loginData.emailOrPhone.replace(/\D/g, ""),
             password: loginData.password,
           };
-
+  
       const response = await doctorLogin(loginPayload);
+      console.log("Login API full response:", response); // 👈 See referrals here
+  
       if (response.success) {
         const doctorData = response.doctor;
-        // Clean the data before storing (remove server metadata)
         const { createdAt, updatedAt, __v, ...cleanDoctorData } = doctorData;
-        setDoctor(cleanDoctorData);
+  
+        setDoctor(cleanDoctorData, {
+          sent: response?.totalSentReferrals ?? 0,
+          received: response?.totalReceivedReferrals ?? 0,
+        });
+  
         toast.success("Login successful!");
         setTimeout(() => {
           onClose();
@@ -202,6 +242,7 @@ export default function DoctorLoginModal({
       setIsLoading(false);
     }
   };
+ 
 
   const handleSendOTP = async () => {
     if (!validate()) return;

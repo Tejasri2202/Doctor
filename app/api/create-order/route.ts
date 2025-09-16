@@ -1,8 +1,6 @@
-import Razorpay from "razorpay";
-
-import dbConnect from "@lib/dbConnect";
-import Transaction from "@models/TransactionSchema";
+// app/api/create-order/route.ts
 import { NextRequest, NextResponse } from "next/server";
+import Razorpay from "razorpay";
 
 const razorpay = new Razorpay({
   key_id: process.env.RAZORPAY_KEY_ID!,
@@ -11,9 +9,14 @@ const razorpay = new Razorpay({
 
 export async function POST(req: NextRequest) {
   try {
-    await dbConnect();
-
     const { amount, currency, doctorId } = await req.json();
+
+    if (!amount || !doctorId) {
+      return NextResponse.json(
+        { error: "Amount and doctorId are required" },
+        { status: 400 }
+      );
+    }
 
     const options = {
       amount: amount * 100, // amount in paise
@@ -23,22 +26,11 @@ export async function POST(req: NextRequest) {
 
     const order = await razorpay.orders.create(options);
 
-    // Save transaction to database
-    const transaction = new Transaction({
-      doctorId: doctorId,
-      razorpayOrderId: order.id,
-      amount: amount,
-      currency: order.currency,
-      status: "created",
-      receipt: options.receipt,
-    });
-
-    await transaction.save();
-
     return NextResponse.json({
       id: order.id,
       currency: order.currency,
       amount: order.amount,
+      receipt: options.receipt,
     });
   } catch (error) {
     console.error("Error creating order:", error);

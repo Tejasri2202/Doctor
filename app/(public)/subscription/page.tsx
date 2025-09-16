@@ -146,29 +146,51 @@ export default function SubscriptionPage() {
       }
 
       // Create order on server using axios
-      const response = await axios.post("/api/create-order", {
+      const orderResponse = await axios.post("/api/create-order", {
         amount: selectedPlan.fee,
         currency: "INR",
         doctorId: doctor.id,
       });
 
-      const order = response.data;
+      const order = orderResponse.data;
 
       // Open Razorpay checkout
       openRazorpay({
         key: process.env.NEXT_PUBLIC_RAZORPAY_KEY!,
         amount: order.amount,
         currency: order.currency,
-        name: "DrBridge",
+        name: "MedConnect Pro",
         description: `Payment for ${selectedPlan.title}`,
         order_id: order.id,
-        handler: function (response: any) {
-          // Handle successful payment
-          setPaymentStatus("success");
-          setProcessingPayment(false);
+        handler: async function (response: any) {
+          try {
+            // Verify payment with backend
+            const verificationResponse = await axios.post(
+              "/api/verify-payment",
+              {
+                orderId: order.id,
+                paymentId: response.razorpay_payment_id,
+                signature: response.razorpay_signature,
+                planId: selectedPlan._id,
+                doctorId: doctor.id,
+                receipt: order.receipt,
+                amount: selectedPlan.fee,
+                currency: order.currency,
+              }
+            );
 
-          // Send payment verification to backend
-          verifyPayment(response, order.id);
+            if (verificationResponse.data.success) {
+              setPaymentStatus("success");
+              setProcessingPayment(false);
+              console.log("Payment verified successfully");
+            } else {
+              throw new Error("Payment verification failed");
+            }
+          } catch (error) {
+            console.error("Payment verification error:", error);
+            setPaymentStatus("failed");
+            setProcessingPayment(false);
+          }
         },
         prefill: {
           name: `${doctor.firstName} ${doctor.lastName}`,

@@ -40,6 +40,14 @@ const DoctorSchema = new mongoose.Schema({
     type: String,
     maxlength: 20,
   },
+  isSubscribed: {
+    type: Boolean,
+    default: false,
+  },
+  subscriptionPlan: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: "Subscription",
+  },
   otp: String, // Stores the OTP code
   otpExpires: Date, // OTP expiration time
   phoneVerified: { type: Boolean, default: false }, // Verification status

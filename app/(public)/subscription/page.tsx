@@ -159,7 +159,7 @@ export default function SubscriptionPage() {
         key: process.env.NEXT_PUBLIC_RAZORPAY_KEY!,
         amount: order.amount,
         currency: order.currency,
-        name: "MedConnect Pro",
+        name: "Dr Bridge",
         description: `Payment for ${selectedPlan.title}`,
         order_id: order.id,
         handler: async function (response: any) {

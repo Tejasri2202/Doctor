@@ -63,7 +63,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // Payment is legitimate, save to database
+    // Payment is legitimate, save to database.
     const transaction = new Transaction({
       doctorId: doctorId,
       razorpayOrderId: orderId,

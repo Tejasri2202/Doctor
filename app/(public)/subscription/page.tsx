@@ -9,6 +9,7 @@ import {
   FaSpinner,
   FaExclamationTriangle,
   FaTimes,
+  FaCalendarAlt,
 } from "react-icons/fa";
 import { useEffect, useState } from "react";
 import { getSubscriptions } from "service/apiService";
@@ -24,6 +25,14 @@ interface SubscriptionPlan {
   createdAt: string;
   updatedAt: string;
   __v: number;
+}
+
+interface SubscriptionDuration {
+  months: number;
+  label: string;
+  discount?: number;
+  totalAmount: number;
+  monthlyEquivalent: number;
 }
 
 // Razorpay utility functions
@@ -88,6 +97,7 @@ export default function SubscriptionPage() {
   const [selectedPlan, setSelectedPlan] = useState<SubscriptionPlan | null>(
     null
   );
+  const [selectedDuration, setSelectedDuration] = useState<number>(1); // Default to 1 month
   const [showPaymentModal, setShowPaymentModal] = useState(false);
   const [showLoginModal, setShowLoginModal] = useState(false);
   const [paymentStatus, setPaymentStatus] = useState<
@@ -95,6 +105,30 @@ export default function SubscriptionPage() {
   >("idle");
 
   const doctor = useDoctorStore((state) => state.doctor);
+
+  // Subscription duration options
+  const subscriptionDurations: SubscriptionDuration[] = [
+    {
+      months: 1,
+      label: "1 Month",
+      totalAmount: 2000,
+      monthlyEquivalent: 2000,
+    },
+    {
+      months: 6,
+      label: "6 Months",
+      discount: 17,
+      totalAmount: 10000,
+      monthlyEquivalent: 1667,
+    },
+    {
+      months: 12,
+      label: "12 Months",
+      discount: 37,
+      totalAmount: 15000,
+      monthlyEquivalent: 1250,
+    },
+  ];
 
   useEffect(() => {
     const fetchSubscriptionPlans = async () => {
@@ -133,6 +167,18 @@ export default function SubscriptionPage() {
     setPaymentStatus("idle");
   };
 
+  const getSelectedDuration = () => {
+    return (
+      subscriptionDurations.find((d) => d.months === selectedDuration) ||
+      subscriptionDurations[0]
+    );
+  };
+
+  const calculateSavings = (duration: SubscriptionDuration) => {
+    const standardPrice = 2000 * duration.months;
+    return standardPrice - duration.totalAmount;
+  };
+
   const initiatePayment = async () => {
     if (!selectedPlan || !doctor) return;
 
@@ -145,9 +191,12 @@ export default function SubscriptionPage() {
         throw new Error("Failed to load payment gateway");
       }
 
+      const duration = getSelectedDuration();
+      const amount = duration.totalAmount;
+
       // Create order on server using axios
       const orderResponse = await axios.post("/api/create-order", {
-        amount: selectedPlan.fee,
+        amount: amount,
         currency: "INR",
         doctorId: doctor.id,
       });
@@ -160,7 +209,7 @@ export default function SubscriptionPage() {
         amount: order.amount,
         currency: order.currency,
         name: "Dr Bridge",
-        description: `Payment for ${selectedPlan.title}`,
+        description: `Payment for ${selectedPlan.title} - ${duration.label}`,
         order_id: order.id,
         handler: async function (response: any) {
           try {
@@ -174,8 +223,11 @@ export default function SubscriptionPage() {
                 planId: selectedPlan._id,
                 doctorId: doctor.id,
                 receipt: order.receipt,
-                amount: selectedPlan.fee,
+                amount: amount,
                 currency: order.currency,
+                durationMonths: duration.months,
+                totalAmount: amount,
+                monthlyEquivalent: duration.monthlyEquivalent,
               }
             );
 
@@ -214,27 +266,11 @@ export default function SubscriptionPage() {
     }
   };
 
-  const verifyPayment = async (paymentResponse: any, orderId: string) => {
-    try {
-      await axios.post("/api/verify-payment", {
-        orderId,
-        paymentId: paymentResponse.razorpay_payment_id,
-        signature: paymentResponse.razorpay_signature,
-        planId: selectedPlan?._id,
-        doctorId: doctor?.id,
-      });
-
-      // Payment verified successfully
-      console.log("Payment verified successfully");
-    } catch (error) {
-      console.error("Payment verification failed:", error);
-    }
-  };
-
   const closeModal = () => {
     setShowPaymentModal(false);
     setProcessingPayment(false);
     setPaymentStatus("idle");
+    setSelectedDuration(1); // Reset to default
   };
 
   const handleLoginSuccess = () => {
@@ -242,6 +278,51 @@ export default function SubscriptionPage() {
     if (selectedPlan) {
       setShowPaymentModal(true);
     }
+  };
+
+  const DurationOption = ({ duration }: { duration: SubscriptionDuration }) => {
+    const isSelected = selectedDuration === duration.months;
+    const savings = calculateSavings(duration);
+
+    return (
+      <div
+        className={`border-2 rounded-lg p-4 cursor-pointer transition-all ${
+          isSelected
+            ? "border-blue-500 bg-blue-50"
+            : "border-gray-300 hover:border-blue-300"
+        }`}
+        onClick={() => setSelectedDuration(duration.months)}
+      >
+        <div className="flex items-center justify-between mb-2">
+          <span className="font-semibold text-gray-900">{duration.label}</span>
+          {isSelected && (
+            <div className="w-5 h-5 bg-blue-500 rounded-full flex items-center justify-center">
+              <FaCheck className="w-3 h-3 text-white" />
+            </div>
+          )}
+        </div>
+
+        <div className="flex items-baseline mb-1">
+          <span className="text-2xl font-bold text-gray-900">
+            ₹{duration.totalAmount.toLocaleString()}
+          </span>
+          {duration.months > 1 && (
+            <span className="text-sm text-gray-500 ml-2">
+              ₹{duration.monthlyEquivalent.toLocaleString()}/mo
+            </span>
+          )}
+        </div>
+
+        {duration.discount && (
+          <div className="flex items-center text-sm text-green-600">
+            <span>Save {duration.discount}%</span>
+            {savings > 0 && (
+              <span className="ml-2">(₹{savings.toLocaleString()})</span>
+            )}
+          </div>
+        )}
+      </div>
+    );
   };
 
   const renderPricingCards = () => {
@@ -344,7 +425,7 @@ export default function SubscriptionPage() {
                 <p className="text-sm text-gray-500">
                   {isFree
                     ? "No credit card required."
-                    : "Billed monthly. Cancel anytime."}
+                    : "Choose duration for better savings."}
                 </p>
               </div>
 
@@ -372,13 +453,11 @@ export default function SubscriptionPage() {
                       onClick={() => handleSubscription(plan)}
                       className="w-full md:w-auto bg-blue-600 text-white py-3 px-4 rounded-lg font-semibold hover:bg-blue-700 transition-colors flex items-center justify-center space-x-2"
                     >
-                      <span className="whitespace-nowrap">
-                        Start Your Subscription
-                      </span>
+                      <span className="whitespace-nowrap">Choose Plan</span>
                       <FaArrowRight className="w-4 h-4 hidden md:block" />
                     </button>
                     <p className="text-xs text-gray-500 text-center md:text-left">
-                      30-day money back guarantee
+                      Save up to 37% with longer plans
                     </p>
                   </div>
                 )}
@@ -399,7 +478,7 @@ export default function SubscriptionPage() {
       />
 
       {/* Payment Modal */}
-      {showPaymentModal && (
+      {showPaymentModal && selectedPlan && (
         <div className="fixed inset-0 bg-black/30 backdrop-blur-sm flex items-center justify-center z-50 p-4">
           <div className="bg-white rounded-lg max-w-md w-full p-6 relative">
             <button
@@ -412,23 +491,88 @@ export default function SubscriptionPage() {
             {paymentStatus === "idle" && (
               <>
                 <h3 className="text-xl font-bold text-gray-900 mb-2">
-                  Confirm Subscription
+                  Choose Subscription Duration
                 </h3>
-                <p className="text-gray-600 mb-6">
-                  You're about to subscribe to the{" "}
-                  <strong>{selectedPlan?.title}</strong> plan for ₹
-                  {selectedPlan?.fee}/month.
+                <p className="text-gray-600 mb-4 text-sm">
+                  Select your preferred duration for the{" "}
+                  <strong>{selectedPlan.title}</strong> plan.
                 </p>
 
-                <div className="bg-gray-50 p-4 rounded-lg mb-6">
-                  <h4 className="font-semibold text-gray-900 mb-2">
-                    Plan includes:
+                {/* Compact horizontal duration options */}
+                <div className="flex flex-row gap-2 mb-6">
+                  {subscriptionDurations.map((duration) => {
+                    const isSelected = selectedDuration === duration.months;
+
+                    return (
+                      <div
+                        key={duration.months}
+                        className={`flex-1 border-2 rounded-lg p-2 cursor-pointer transition-all text-center ${
+                          isSelected
+                            ? "border-blue-500 bg-blue-50"
+                            : "border-gray-200 hover:border-blue-300"
+                        }`}
+                        onClick={() => setSelectedDuration(duration.months)}
+                      >
+                        <div className="font-semibold text-gray-900 text-sm mb-1">
+                          {duration.months}{" "}
+                          {duration.months === 1 ? "Mo" : "Mos"}
+                        </div>
+                        <div className="text-xs font-bold text-gray-900">
+                          ₹{duration.totalAmount.toLocaleString()}
+                        </div>
+                        {duration.months > 1 && (
+                          <div className="text-[10px] text-gray-500 mt-1">
+                            ₹{duration.monthlyEquivalent.toLocaleString()}/mo
+                          </div>
+                        )}
+                        {isSelected && (
+                          <div className="w-3 h-3 bg-blue-500 rounded-full flex items-center justify-center mx-auto mt-1">
+                            <FaCheck className="w-2 h-2 text-white" />
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+
+                {/* Selected plan summary */}
+                <div className="bg-blue-50 rounded-lg p-3 mb-4">
+                  <div className="flex justify-between items-center">
+                    <div className="flex items-center">
+                      <FaCalendarAlt className="w-4 h-4 text-blue-600 mr-2" />
+                      <span className="font-medium text-sm">
+                        {getSelectedDuration().months}-Month Plan
+                      </span>
+                    </div>
+                    <div className="text-right">
+                      <div className="font-bold text-gray-900">
+                        ₹{getSelectedDuration().totalAmount.toLocaleString()}
+                      </div>
+                      {getSelectedDuration().months > 1 && (
+                        <div className="text-xs text-gray-600">
+                          ₹
+                          {getSelectedDuration().monthlyEquivalent.toLocaleString()}
+                          /mo
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                  {getSelectedDuration().discount && (
+                    <div className="text-xs text-green-600 mt-1 text-center">
+                      You save {getSelectedDuration().discount}% with this plan
+                    </div>
+                  )}
+                </div>
+
+                <div className="bg-gray-50 p-3 rounded-lg mb-4">
+                  <h4 className="font-semibold text-gray-900 mb-2 text-sm">
+                    Plan Includes:
                   </h4>
-                  <ul className="space-y-2">
-                    {selectedPlan?.descriptions.map((desc, index) => (
+                  <ul className="space-y-1">
+                    {selectedPlan.descriptions.map((desc, index) => (
                       <li key={index} className="flex items-start">
-                        <FaCheck className="w-4 h-4 text-green-500 mt-1 mr-2 flex-shrink-0" />
-                        <span className="text-gray-700">{desc}</span>
+                        <FaCheck className="w-3 h-3 text-green-500 mt-0.5 mr-2 flex-shrink-0" />
+                        <span className="text-gray-700 text-xs">{desc}</span>
                       </li>
                     ))}
                   </ul>
@@ -437,7 +581,7 @@ export default function SubscriptionPage() {
                 <button
                   onClick={initiatePayment}
                   disabled={processingPayment}
-                  className="w-full bg-blue-600 text-white py-3 px-4 rounded-lg font-semibold hover:bg-blue-700 transition-colors flex items-center justify-center"
+                  className="w-full bg-blue-600 text-white py-3 px-4 rounded-lg font-semibold hover:bg-blue-700 transition-colors flex items-center justify-center text-sm"
                 >
                   {processingPayment ? (
                     <>
@@ -445,7 +589,7 @@ export default function SubscriptionPage() {
                       Processing...
                     </>
                   ) : (
-                    `Pay ₹${selectedPlan?.fee}`
+                    `Pay ₹${getSelectedDuration().totalAmount.toLocaleString()}`
                   )}
                 </button>
               </>
@@ -460,7 +604,8 @@ export default function SubscriptionPage() {
                   Payment Successful!
                 </h3>
                 <p className="text-gray-600 mb-6">
-                  Your subscription to {selectedPlan?.title} has been activated.
+                  Your {getSelectedDuration().label.toLowerCase()} subscription
+                  to {selectedPlan.title} has been activated.
                 </p>
                 <button
                   onClick={closeModal}
@@ -615,7 +760,7 @@ export default function SubscriptionPage() {
           <div className="grid md:grid-cols-3 gap-8">
             <div className="flex items-start space-x-3">
               <FaCheck className="w-6 h-6 text-green-500 flex-shrink-0 mt-1" />
-              <p className="text-gray-700 font-medium">No setup fees.</p>
+              <p className="text-gray-700 font-medium">Save up to 37%</p>
             </div>
             <div className="flex items-start space-x-3">
               <FaCheck className="w-6 h-6 text-green-500 flex-shrink-0 mt-1" />

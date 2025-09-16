@@ -8,9 +8,13 @@ import {
   FaArrowRight,
   FaSpinner,
   FaExclamationTriangle,
+  FaTimes,
 } from "react-icons/fa";
 import { useEffect, useState } from "react";
 import { getSubscriptions } from "service/apiService";
+import axios from "axios";
+import { useDoctorStore } from "@stores/doctorStore";
+import DoctorLoginModal from "@components/public/DoctorLoginModal";
 
 interface SubscriptionPlan {
   _id: string;
@@ -22,12 +26,75 @@ interface SubscriptionPlan {
   __v: number;
 }
 
+// Razorpay utility functions
+const loadRazorpay = (): Promise<boolean> => {
+  return new Promise((resolve) => {
+    if (typeof window !== "undefined" && (window as any).Razorpay) {
+      resolve(true);
+      return;
+    }
+
+    const script = document.createElement("script");
+    script.src = "https://checkout.razorpay.com/v1/checkout.js";
+    script.onload = () => {
+      resolve(true);
+    };
+    script.onerror = () => {
+      resolve(false);
+    };
+    document.body.appendChild(script);
+  });
+};
+
+interface RazorpayOptions {
+  key: string;
+  amount: number;
+  currency: string;
+  name: string;
+  description: string;
+  order_id?: string;
+  handler: (response: any) => void;
+  prefill?: {
+    name?: string;
+    email?: string;
+    contact?: string;
+  };
+  theme?: {
+    color: string;
+  };
+  modal?: {
+    ondismiss: () => void;
+  };
+}
+
+declare global {
+  interface Window {
+    Razorpay: any;
+  }
+}
+
+const openRazorpay = (options: RazorpayOptions) => {
+  const rzp = new (window as any).Razorpay(options);
+  rzp.open();
+};
+
 export default function SubscriptionPage() {
   const [subscriptionPlans, setSubscriptionPlans] = useState<
     SubscriptionPlan[]
   >([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [processingPayment, setProcessingPayment] = useState(false);
+  const [selectedPlan, setSelectedPlan] = useState<SubscriptionPlan | null>(
+    null
+  );
+  const [showPaymentModal, setShowPaymentModal] = useState(false);
+  const [showLoginModal, setShowLoginModal] = useState(false);
+  const [paymentStatus, setPaymentStatus] = useState<
+    "idle" | "success" | "failed"
+  >("idle");
+
+  const doctor = useDoctorStore((state) => state.doctor);
 
   useEffect(() => {
     const fetchSubscriptionPlans = async () => {
@@ -46,6 +113,114 @@ export default function SubscriptionPage() {
 
     fetchSubscriptionPlans();
   }, []);
+
+  const handleSubscription = async (plan: SubscriptionPlan) => {
+    if (plan.fee === 0) {
+      // Handle free plan registration
+      // You can redirect to registration page or show a form
+      return;
+    }
+
+    // Check if user is logged in
+    if (!doctor || !doctor.id) {
+      setSelectedPlan(plan);
+      setShowLoginModal(true);
+      return;
+    }
+
+    setSelectedPlan(plan);
+    setShowPaymentModal(true);
+    setPaymentStatus("idle");
+  };
+
+  const initiatePayment = async () => {
+    if (!selectedPlan || !doctor) return;
+
+    setProcessingPayment(true);
+
+    try {
+      // Load Razorpay script if not already loaded
+      const razorpayLoaded = await loadRazorpay();
+      if (!razorpayLoaded) {
+        throw new Error("Failed to load payment gateway");
+      }
+
+      // Create order on server using axios
+      const response = await axios.post("/api/create-order", {
+        amount: selectedPlan.fee,
+        currency: "INR",
+        doctorId: doctor.id,
+      });
+
+      const order = response.data;
+
+      // Open Razorpay checkout
+      openRazorpay({
+        key: process.env.NEXT_PUBLIC_RAZORPAY_KEY!,
+        amount: order.amount,
+        currency: order.currency,
+        name: "DrBridge",
+        description: `Payment for ${selectedPlan.title}`,
+        order_id: order.id,
+        handler: function (response: any) {
+          // Handle successful payment
+          setPaymentStatus("success");
+          setProcessingPayment(false);
+
+          // Send payment verification to backend
+          verifyPayment(response, order.id);
+        },
+        prefill: {
+          name: `${doctor.firstName} ${doctor.lastName}`,
+          email: doctor.email,
+          contact: doctor.phone,
+        },
+        theme: {
+          color: "#4361EE",
+        },
+        modal: {
+          ondismiss: function () {
+            setProcessingPayment(false);
+            setShowPaymentModal(false);
+          },
+        },
+      });
+    } catch (error) {
+      console.error("Payment error:", error);
+      setPaymentStatus("failed");
+      setProcessingPayment(false);
+    }
+  };
+
+  const verifyPayment = async (paymentResponse: any, orderId: string) => {
+    try {
+      await axios.post("/api/verify-payment", {
+        orderId,
+        paymentId: paymentResponse.razorpay_payment_id,
+        signature: paymentResponse.razorpay_signature,
+        planId: selectedPlan?._id,
+        doctorId: doctor?.id,
+      });
+
+      // Payment verified successfully
+      console.log("Payment verified successfully");
+    } catch (error) {
+      console.error("Payment verification failed:", error);
+    }
+  };
+
+  const closeModal = () => {
+    setShowPaymentModal(false);
+    setProcessingPayment(false);
+    setPaymentStatus("idle");
+  };
+
+  const handleLoginSuccess = () => {
+    setShowLoginModal(false);
+    if (selectedPlan) {
+      setShowPaymentModal(true);
+    }
+  };
 
   const renderPricingCards = () => {
     if (loading) {
@@ -138,7 +313,7 @@ export default function SubscriptionPage() {
                   ) : (
                     <>
                       <span className="text-4xl font-bold text-blue-600">
-                        ${plan.fee}
+                        ₹{plan.fee}
                       </span>
                       <span className="text-lg text-gray-600">/month</span>
                     </>
@@ -162,13 +337,19 @@ export default function SubscriptionPage() {
 
               <div className="mt-auto">
                 {isFree ? (
-                  <button className="w-full text-green-600 border border-green-600 bg-green-50/40 py-3 px-4 rounded-lg font-semibold hover:bg-green-100 transition-colors flex items-center justify-center space-x-2">
+                  <button
+                    onClick={() => handleSubscription(plan)}
+                    className="w-full text-green-600 border border-green-600 bg-green-50/40 py-3 px-4 rounded-lg font-semibold hover:bg-green-100 transition-colors flex items-center justify-center space-x-2"
+                  >
                     <span>Register for Free</span>
                     <FaArrowRight className="w-4 h-4" />
                   </button>
                 ) : (
                   <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
-                    <button className="w-full md:w-auto bg-blue-600 text-white py-3 px-4 rounded-lg font-semibold hover:bg-blue-700 transition-colors flex items-center justify-center space-x-2">
+                    <button
+                      onClick={() => handleSubscription(plan)}
+                      className="w-full md:w-auto bg-blue-600 text-white py-3 px-4 rounded-lg font-semibold hover:bg-blue-700 transition-colors flex items-center justify-center space-x-2"
+                    >
                       <span className="whitespace-nowrap">
                         Start Your Subscription
                       </span>
@@ -189,6 +370,116 @@ export default function SubscriptionPage() {
 
   return (
     <div className="min-h-screen bg-blue-50 py-12 px-4">
+      {/* Login Modal */}
+      <DoctorLoginModal
+        isOpen={showLoginModal}
+        onClose={() => setShowLoginModal(false)}
+      />
+
+      {/* Payment Modal */}
+      {showPaymentModal && (
+        <div className="fixed inset-0 bg-black/30 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-lg max-w-md w-full p-6 relative">
+            <button
+              onClick={closeModal}
+              className="absolute top-4 right-4 text-gray-500 hover:text-gray-700"
+            >
+              <FaTimes className="w-5 h-5" />
+            </button>
+
+            {paymentStatus === "idle" && (
+              <>
+                <h3 className="text-xl font-bold text-gray-900 mb-2">
+                  Confirm Subscription
+                </h3>
+                <p className="text-gray-600 mb-6">
+                  You're about to subscribe to the{" "}
+                  <strong>{selectedPlan?.title}</strong> plan for ₹
+                  {selectedPlan?.fee}/month.
+                </p>
+
+                <div className="bg-gray-50 p-4 rounded-lg mb-6">
+                  <h4 className="font-semibold text-gray-900 mb-2">
+                    Plan includes:
+                  </h4>
+                  <ul className="space-y-2">
+                    {selectedPlan?.descriptions.map((desc, index) => (
+                      <li key={index} className="flex items-start">
+                        <FaCheck className="w-4 h-4 text-green-500 mt-1 mr-2 flex-shrink-0" />
+                        <span className="text-gray-700">{desc}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <button
+                  onClick={initiatePayment}
+                  disabled={processingPayment}
+                  className="w-full bg-blue-600 text-white py-3 px-4 rounded-lg font-semibold hover:bg-blue-700 transition-colors flex items-center justify-center"
+                >
+                  {processingPayment ? (
+                    <>
+                      <FaSpinner className="animate-spin mr-2" />
+                      Processing...
+                    </>
+                  ) : (
+                    `Pay ₹${selectedPlan?.fee}`
+                  )}
+                </button>
+              </>
+            )}
+
+            {paymentStatus === "success" && (
+              <div className="text-center py-4">
+                <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                  <FaCheck className="w-8 h-8 text-green-600" />
+                </div>
+                <h3 className="text-xl font-bold text-gray-900 mb-2">
+                  Payment Successful!
+                </h3>
+                <p className="text-gray-600 mb-6">
+                  Your subscription to {selectedPlan?.title} has been activated.
+                </p>
+                <button
+                  onClick={closeModal}
+                  className="bg-blue-600 text-white py-2 px-6 rounded-lg font-semibold hover:bg-blue-700 transition-colors"
+                >
+                  Continue
+                </button>
+              </div>
+            )}
+
+            {paymentStatus === "failed" && (
+              <div className="text-center py-4">
+                <div className="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                  <FaExclamationTriangle className="w-8 h-8 text-red-600" />
+                </div>
+                <h3 className="text-xl font-bold text-gray-900 mb-2">
+                  Payment Failed
+                </h3>
+                <p className="text-gray-600 mb-6">
+                  There was an issue processing your payment. Please try again.
+                </p>
+                <div className="flex gap-3">
+                  <button
+                    onClick={closeModal}
+                    className="flex-1 bg-gray-200 text-gray-800 py-2 px-4 rounded-lg font-semibold hover:bg-gray-300 transition-colors"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    onClick={initiatePayment}
+                    className="flex-1 bg-blue-600 text-white py-2 px-4 rounded-lg font-semibold hover:bg-blue-700 transition-colors"
+                  >
+                    Try Again
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
       <div className="max-w-6xl mx-auto">
         <div className="flex justify-center mb-8">
           <span className="bg-blue-600 text-white px-6 py-2 rounded-full text-sm font-semibold uppercase tracking-wide">

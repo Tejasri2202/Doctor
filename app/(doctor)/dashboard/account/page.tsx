@@ -16,7 +16,6 @@ import {
 } from "react-icons/fa";
 import axios from "axios";
 
-// Define TypeScript interfaces
 interface DoctorDocument {
   practiceLicense?: string;
   medicalCertificate?: string;
@@ -39,6 +38,9 @@ interface UploadState {
 const DoctorDashboard: React.FC = () => {
   const doctor = useDoctorStore((state) => state.doctor) as Doctor | null;
   const updateDoctor = useDoctorStore((state) => state.updateDoctor);
+  const sent = useDoctorStore((state) => state.totalSentReferrals);
+  const received = useDoctorStore((state) => state.totalReceivedReferrals);
+
   const [uploading, setUploading] = useState<UploadState>({
     practiceLicense: false,
     medicalCertificate: false,
@@ -57,7 +59,6 @@ const DoctorDashboard: React.FC = () => {
   ) => {
     if (!file || !doctor) return;
 
-    // Check if file is PDF
     if (file.type !== "application/pdf") {
       alert("Please upload a PDF file");
       return;
@@ -74,11 +75,10 @@ const DoctorDashboard: React.FC = () => {
         headers: {
           "Content-Type": "multipart/form-data",
         },
-        timeout: 60000, // 60 second timeout for large files
+        timeout: 60000,
       });
 
       if (response.data.success) {
-        // Update the doctor store with the new document URL
         const updatedDoctor = {
           ...doctor,
           documents: {
@@ -116,11 +116,9 @@ const DoctorDashboard: React.FC = () => {
     if (file) {
       handleFileUpload(docType, file);
     }
-    // Reset the input value to allow uploading the same file again if needed
     e.target.value = "";
   };
 
-  // Check if a document exists
   const hasDocument = (docType: keyof DoctorDocument): boolean => {
     return !!(doctor?.documents && doctor.documents[docType]);
   };
@@ -129,14 +127,25 @@ const DoctorDashboard: React.FC = () => {
     <div className="p-4 space-y-4">
       {/* First Row - 3 Cards */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        {/* Total Referrals Card */}
+        {/* Referrals Card */}
         <div className="bg-white rounded-lg shadow-md p-4">
-          <h3 className="text-gray-600 text-xs font-medium mb-1">
-            Total Referrals
-          </h3>
+          <h3 className="text-gray-600 text-xs font-medium mb-2">Referrals</h3>
           <div className="flex justify-between items-center">
-            <p className="text-2xl font-bold text-gray-900">24</p>
-            <FaUsers className="w-6 h-6 text-blue-500" />
+            <div className="flex-1 text-center">
+              <p className="text-lg font-bold text-gray-900">
+                {(sent ?? 0) + (received ?? 0)}
+              </p>
+              <p className="text-xs text-gray-500">Total</p>
+            </div>
+            <div className="flex-1 text-center border-l border-gray-200">
+              <p className="text-lg font-bold text-gray-900">{sent ?? 0}</p>
+              <p className="text-xs text-gray-500">Sent</p>
+            </div>
+            <div className="flex-1 text-center border-l border-gray-200">
+              <p className="text-lg font-bold text-gray-900">{received ?? 0}</p>
+              <p className="text-xs text-gray-500">Received</p>
+            </div>
+            <FaUsers className="w-6 h-6 text-blue-500 ml-2" />
           </div>
         </div>
 

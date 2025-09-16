@@ -1,11 +1,12 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
+
 interface Documents {
   practiceLicense?: string;
   medicalCertificate?: string;
   identityProof?: string;
 }
-// Update the Doctor type in your store
+
 type Doctor = {
   _id?: string;
   id: string;
@@ -53,7 +54,12 @@ type Doctor = {
 
 interface DoctorStore {
   doctor: Doctor | null;
-  setDoctor: (doctor: Doctor) => void;
+  totalSentReferrals?: number;
+  totalReceivedReferrals?: number;
+  setDoctor: (
+    doctor: Doctor,
+    referrals?: { sent: number; received: number }
+  ) => void;
   updateDoctor: (updates: Partial<Doctor>) => void;
   resetDoctor: () => void;
 }
@@ -62,15 +68,27 @@ export const useDoctorStore = create<DoctorStore>()(
   persist(
     (set) => ({
       doctor: null,
-      setDoctor: (doctor) => set({ doctor }),
+      totalSentReferrals: 0,
+      totalReceivedReferrals: 0,
+      setDoctor: (doctor, referrals) =>
+        set({
+          doctor,
+          totalSentReferrals: referrals?.sent ?? 0,
+          totalReceivedReferrals: referrals?.received ?? 0,
+        }),
       updateDoctor: (updates) =>
         set((state) => ({
           doctor: state.doctor ? { ...state.doctor, ...updates } : null,
         })),
-      resetDoctor: () => set({ doctor: null }),
+      resetDoctor: () =>
+        set({
+          doctor: null,
+          totalSentReferrals: 0,
+          totalReceivedReferrals: 0,
+        }),
     }),
     {
-      name: "doctor-storage", // name of the item in the storage
+      name: "doctor-storage",
     }
   )
 );

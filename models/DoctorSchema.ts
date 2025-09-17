@@ -48,6 +48,21 @@ const DoctorSchema = new mongoose.Schema({
     type: mongoose.Schema.Types.ObjectId,
     ref: "Subscription",
   },
+  subscriptionStartDate: {
+    type: Date,
+  },
+  subscriptionEndDate: {
+    type: Date,
+  },
+  subscriptionStatus: {
+    type: String,
+    enum: ["active", "expired", "canceled"],
+    default: "expired",
+  },
+  subscriptionDuration: {
+    type: Number,
+    default: 0, // Duration in months
+  },
   otp: String, // Stores the OTP code
   otpExpires: Date, // OTP expiration time
   phoneVerified: { type: Boolean, default: false }, // Verification status
@@ -229,6 +244,26 @@ DoctorSchema.pre("save", function (next) {
 // Password comparison method
 DoctorSchema.methods.comparePassword = async function (password: string) {
   return await bcrypt.compare(password, this.password);
+};
+
+// Method to check if subscription is active
+DoctorSchema.methods.isSubscriptionActive = function () {
+  return (
+    this.subscriptionStatus === "active" &&
+    this.subscriptionEndDate &&
+    this.subscriptionEndDate > new Date()
+  );
+};
+
+// Method to get remaining subscription days
+DoctorSchema.methods.getRemainingSubscriptionDays = function () {
+  if (!this.subscriptionEndDate || !this.isSubscriptionActive()) {
+    return 0;
+  }
+  const now = new Date();
+  const end = new Date(this.subscriptionEndDate);
+  const diffTime = Math.max(0, end.getTime() - now.getTime());
+  return Math.ceil(diffTime / (1000 * 60 * 60 * 24));
 };
 
 const Doctor = mongoose.models.Doctor || mongoose.model("Doctor", DoctorSchema);

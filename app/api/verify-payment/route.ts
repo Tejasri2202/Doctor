@@ -23,9 +23,12 @@ export async function POST(req: NextRequest) {
       receipt,
       amount,
       currency,
+      durationMonths,
+      totalAmount,
+      monthlyEquivalent,
     } = await req.json();
 
-    if (!orderId || !paymentId || !signature || !doctorId) {
+    if (!orderId || !paymentId || !signature || !doctorId || !planId) {
       return NextResponse.json(
         { error: "Missing required fields" },
         { status: 400 }
@@ -63,30 +66,41 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // Payment is legitimate, save to database.
+    // Calculate subscription end date based on duration
+    const subscriptionStartDate = new Date();
+    const subscriptionEndDate = new Date();
+    subscriptionEndDate.setMonth(
+      subscriptionEndDate.getMonth() + (durationMonths || 1)
+    );
+
+    // Payment is legitimate, save to database
     const transaction = new Transaction({
       doctorId: doctorId,
       razorpayOrderId: orderId,
       razorpayPaymentId: paymentId,
       razorpaySignature: signature,
       planId: planId,
-      amount: amount,
-      currency: currency,
+      amount: totalAmount || amount,
+      currency: currency || "INR",
       status: "completed",
       receipt: receipt,
       paymentDate: new Date(),
+      durationMonths: durationMonths || 1,
+      monthlyEquivalent: monthlyEquivalent || totalAmount || amount,
     });
 
     await transaction.save();
 
+    // Update doctor's subscription status
     await Doctor.findOneAndUpdate(
-      { id: doctorId }, // Find by custom id field
+      { id: doctorId },
       {
         isSubscribed: true,
         subscriptionPlan: planId,
-        //    subscriptionStartDate: new Date(),
-        //    subscriptionEndDate: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000), // 30 days from now
-        //    subscriptionStatus: "active",
+        subscriptionStartDate: subscriptionStartDate,
+        subscriptionEndDate: subscriptionEndDate,
+        subscriptionStatus: "active",
+        subscriptionDuration: durationMonths || 1,
       }
     );
 
@@ -94,6 +108,7 @@ export async function POST(req: NextRequest) {
       success: true,
       message: "Payment verified successfully",
       transactionId: transaction._id,
+      subscriptionEndDate: subscriptionEndDate.toISOString(),
     });
   } catch (error) {
     console.error("Error verifying payment:", error);

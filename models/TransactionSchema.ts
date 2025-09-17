@@ -48,6 +48,15 @@ const TransactionSchema = new Schema(
       required: true,
       default: Date.now,
     },
+    durationMonths: {
+      type: Number,
+      required: true,
+      default: 1,
+    },
+    monthlyEquivalent: {
+      type: Number,
+      required: true,
+    },
   },
   {
     timestamps: true,
@@ -58,6 +67,8 @@ const TransactionSchema = new Schema(
 TransactionSchema.index({ doctorId: 1, createdAt: -1 });
 TransactionSchema.index({ razorpayOrderId: 1 }, { unique: true });
 TransactionSchema.index({ razorpayPaymentId: 1 }, { unique: true });
+TransactionSchema.index({ planId: 1 });
+TransactionSchema.index({ status: 1 });
 
 const Transaction =
   mongoose.models.Transaction ||

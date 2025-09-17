@@ -210,7 +210,7 @@ export default function DoctorLoginModal({
     setIsLoading(true);
   
     try {
-      const l = /\S+@\S+\.\S+/.test(loginData.emailOrPhone);
+      const isEmail = /\S+@\S+\.\S+/.test(loginData.emailOrPhone);
       const loginPayload = isEmail
         ? { email: loginData.emailOrPhone, password: loginData.password }
         : {
@@ -220,6 +220,7 @@ export default function DoctorLoginModal({
   
       const response = await doctorLogin(loginPayload);
       console.log("Login API full response:", response); // 👈 See referrals here
+      
   
       // if (response.success) {
       //   const doctorData = response.doctor;

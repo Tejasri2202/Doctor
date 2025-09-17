@@ -1,6 +1,7 @@
 "use client";
 
 import { useDoctorStore } from "@stores/doctorStore";
+import ProfileImageUpload from "@components/ProfileImageUpload";
 
 const specialties = [
   "Cardiology",
@@ -44,6 +45,11 @@ export const BasicInfoCard = () => {
     updateDoctor({ locations: updatedLocations });
   };
 
+  // Handle image update from ProfileImageUpload component
+  const handleImageUpdate = (imageUrl: string) => {
+    updateDoctor({ image: imageUrl });
+  };
+
   const primaryLocation = doctor.locations?.[0] || {
     address: "",
     state: "",
@@ -51,8 +57,27 @@ export const BasicInfoCard = () => {
   };
 
   return (
-    <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
-      <div className="flex items-center mb-6">
+    <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6 relative">
+      {/* Profile Image Upload - Top Right Corner */}
+      <div className="absolute top-4 right-4">
+        <div className="flex flex-col items-center space-y-2">
+          <div className="w-20 h-20 md:w-24 md:h-24">
+            <ProfileImageUpload
+              doctorId={doctor.id}
+              currentImage={doctor.image}
+              onImageUpdate={handleImageUpdate}
+              independent={false} // Set to false to sync with store
+              skipApiUpload={false} // Set to false to enable API calls
+            />
+          </div>
+          <span className="text-xs text-gray-500 text-center">
+            Profile Photo
+          </span>
+        </div>
+      </div>
+
+      {/* Header with extra right padding to avoid overlap */}
+      <div className="flex items-center mb-6 pr-32">
         <div className="w-1 h-8 bg-cyan-500 mr-3 rounded-full"></div>
         <h2 className="text-xl font-semibold text-gray-800">
           Basic Information
@@ -85,6 +110,7 @@ export const BasicInfoCard = () => {
           />
         </div>
       </div>
+      
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-1">
@@ -118,6 +144,7 @@ export const BasicInfoCard = () => {
               value={doctor.specialty || ""}
               onChange={handleChange}
             >
+              <option value="">Select a specialty</option>
               {specialties.map((specialty) => (
                 <option key={specialty} value={specialty}>
                   {specialty}
@@ -150,7 +177,6 @@ export const BasicInfoCard = () => {
             <input
               type="text"
               name="address"
-              readOnly
               placeholder="Address"
               className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-cyan-500"
               value={primaryLocation.address}
@@ -159,6 +185,7 @@ export const BasicInfoCard = () => {
           </div>
         </div>
       </div>
+      
       <div>
         <label className="block text-sm font-medium text-gray-700 mb-1">
           Professional Bio
@@ -168,6 +195,7 @@ export const BasicInfoCard = () => {
           className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-cyan-500 min-h-[120px]"
           value={doctor.bio || ""}
           onChange={handleChange}
+          placeholder="Enter your professional bio..."
         />
       </div>
     </div>

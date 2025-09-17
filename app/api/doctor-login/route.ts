@@ -84,20 +84,42 @@ export async function POST(request: Request) {
     });
 
     // Convert to plain object and remove password
-    const doctorObj = doctor.toObject();
-    delete doctorObj.password;
+//     const doctorObj = doctor.toObject();
+//     delete doctorObj.password;
 
-    return NextResponse.json({
-      success: true,
-      doctor: doctorObj,
-      totalSentReferrals,
-      totalReceivedReferrals,
-    });
-  } catch (err) {
-    console.error("Login error:", err);
-    return NextResponse.json(
-      { success: false, error: "Internal server error." },
-      { status: 500 }
-    );
-  }
-}
+//     return NextResponse.json({
+//       success: true,
+//       doctor: doctorObj,
+//       totalSentReferrals,
+//       totalReceivedReferrals,
+//     });
+//   } catch (err) {
+//     console.error("Login error:", err);
+//     return NextResponse.json(
+//       { success: false, error: "Internal server error." },
+//       { status: 500 }
+//     );
+//   }
+// }
+
+
+const doctorObj = doctor.toObject();
+delete doctorObj.password;
+
+return NextResponse.json({
+  success: true,
+  doctor: {
+    ...doctorObj,
+    image: doctorObj.image || "/img/doctor-default-avatar.png",
+  },
+  totalSentReferrals,
+  totalReceivedReferrals,
+})
+} catch (err) {
+     console.error("Login error:", err);
+      return NextResponse.json(
+        { success: false, error: "Internal server error." },
+        { status: 500 }
+      );
+     }
+   }

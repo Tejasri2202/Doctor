@@ -210,7 +210,7 @@ export default function DoctorLoginModal({
     setIsLoading(true);
   
     try {
-      const isEmail = /\S+@\S+\.\S+/.test(loginData.emailOrPhone);
+      const l = /\S+@\S+\.\S+/.test(loginData.emailOrPhone);
       const loginPayload = isEmail
         ? { email: loginData.emailOrPhone, password: loginData.password }
         : {
@@ -221,21 +221,40 @@ export default function DoctorLoginModal({
       const response = await doctorLogin(loginPayload);
       console.log("Login API full response:", response); // 👈 See referrals here
   
+      // if (response.success) {
+      //   const doctorData = response.doctor;
+      //   const { createdAt, updatedAt, __v, ...cleanDoctorData } = doctorData;
+  
+      //   setDoctor(cleanDoctorData, {
+      //     sent: response?.totalSentReferrals ?? 0,
+      //     received: response?.totalReceivedReferrals ?? 0,
+      //   });
+  
+      //   toast.success("Login successful!");
+      //   setTimeout(() => {
+      //     onClose();
+      //   }, 300);
+      //   return;
+      // }
+
+
       if (response.success) {
         const doctorData = response.doctor;
+        // Keep all fields including image
         const { createdAt, updatedAt, __v, ...cleanDoctorData } = doctorData;
-  
-        setDoctor(cleanDoctorData, {
-          sent: response?.totalSentReferrals ?? 0,
-          received: response?.totalReceivedReferrals ?? 0,
+      
+        setDoctor({
+          ...cleanDoctorData,
+          image: doctorData.image || "/img/doctor-default-avatar.png",
         });
-  
+      
         toast.success("Login successful!");
         setTimeout(() => {
           onClose();
         }, 300);
         return;
       }
+      
     } catch (error: any) {
       toast.error(error.response?.data?.error || "Login failed");
     } finally {

@@ -9,7 +9,7 @@ import axios from "axios";
 import { FiPower, FiMenu, FiX } from "react-icons/fi";
 import { changeDoctorProfile } from "service/apiService";
 //import ProfileImageUpload from "./components/ProfileImageUpload"; // Adjust path as needed
-import ProfileImageUpload from "@components/public/ProfileImageUpload";
+import ProfileImageUpload from "@components/ProfileImageUpload";
 
 export default function DoctorDashboardLayout({
   children,
@@ -60,7 +60,7 @@ export default function DoctorDashboardLayout({
     if (doctor) {
       updateDoctor({
         ...doctor,
-        profileImage: imageUrl,
+        image: imageUrl, // Use 'image' field to match database schema
       });
     }
   };
@@ -78,7 +78,7 @@ export default function DoctorDashboardLayout({
                     Dr. {fullName}'s Dashboard
                   </h1>
                   <p className="text-xs text-gray-500 mt-1">
-                    Manage your profile and schedule.
+                    c profile and schedule.
                   </p>
                 </div>
 
@@ -101,15 +101,15 @@ export default function DoctorDashboardLayout({
                 }`}
               >
                 {/* Profile Image Upload - First in order */}
-                {doctor && (
+                {/* {doctor && (
                   <div className="flex items-center">
                     <ProfileImageUpload
                       doctorId={doctor.id}
-                      currentImage={doctor.profileImage}
+                      currentImage={doctor.image}
                       onImageUpdate={handleImageUpdate}
                     />
                   </div>
-                )}
+                )} */}
 
                 {/* Back to Profile Button - Second in order */}
                 <Link

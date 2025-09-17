@@ -15,6 +15,8 @@ import {
   FaSpinner,
 } from "react-icons/fa";
 import axios from "axios";
+//import ChangePasswordModal from "@components/common/ChangePasswordModal";
+import ChangePasswordModal from "@components/common/changePasswordModal";
 
 interface DoctorDocument {
   practiceLicense?: string;
@@ -46,6 +48,8 @@ const DoctorDashboard: React.FC = () => {
     medicalCertificate: false,
     identityProof: false,
   });
+
+  const [isChangePasswordOpen, setChangePasswordOpen] = useState(false);
 
   const fileInputRefs = {
     practiceLicense: useRef<HTMLInputElement>(null),
@@ -94,8 +98,7 @@ const DoctorDashboard: React.FC = () => {
         alert("Document uploaded successfully!");
       }
     } catch (error: any) {
-      toast.error(error.response.data.error);
-      alert("Failed to upload document. Please try again.");
+      toast.error(error.response?.data?.error || "Upload failed");
     } finally {
       setUploading((prev) => ({ ...prev, [docType]: false }));
     }
@@ -218,12 +221,21 @@ const DoctorDashboard: React.FC = () => {
             <p className="text-gray-600 text-sm">
               Manage notifications, privacy, and security preferences.
             </p>
-            <button className="bg-transparent border border-gray-400 hover:bg-gray-100 text-gray-700 px-4 py-2 rounded-md text-sm font-medium transition-colors ml-4 shrink-0">
+            <button
+              onClick={() => setChangePasswordOpen(true)}
+              className="bg-transparent border border-gray-400 hover:bg-gray-100 text-gray-700 px-4 py-2 rounded-md text-sm font-medium transition-colors ml-4 shrink-0"
+            >
               Manage Account
             </button>
           </div>
         </div>
       </div>
+
+      {/* Change Password Modal */}
+      <ChangePasswordModal
+        isOpen={isChangePasswordOpen}
+        onClose={() => setChangePasswordOpen(false)}
+      />
 
       <div className="bg-white rounded-lg shadow-md p-4">
         <div className="flex items-center justify-between mb-4">
@@ -266,143 +278,139 @@ const DoctorDashboard: React.FC = () => {
         />
 
         {/* Document Items */}
-        <div className="space-y-2">
-          {/* Practice License */}
-          <div className="flex items-center justify-between bg-blue-50 p-3 rounded-md">
-            <div>
-              <h4 className="text-gray-900 text-sm font-medium">
-                Practice License
-              </h4>
-              <p className="text-gray-600 text-xs">
-                Upload your valid practice license
-              </p>
-            </div>
-            <div className="flex gap-2">
-              {!hasDocument("practiceLicense") && (
-                <button
-                  onClick={() => handleUploadClick("practiceLicense")}
-                  disabled={uploading.practiceLicense}
-                  className="flex items-center gap-2 bg-transparent border border-blue-500 text-blue-500 hover:bg-blue-50 px-3 py-1 rounded-md text-xs font-medium transition-colors disabled:opacity-50"
-                >
-                  {uploading.practiceLicense ? (
-                    <>
-                      <FaSpinner className="w-3 h-3 animate-spin" />
-                      Uploading...
-                    </>
-                  ) : (
-                    <>
-                      <FaUpload className="w-3 h-3" />
-                      Upload
-                    </>
-                  )}
-                </button>
-              )}
-              {hasDocument("practiceLicense") && (
-                <a
-                  href={doctor?.documents?.practiceLicense}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center gap-2 bg-blue-500 text-white hover:bg-blue-600 px-3 py-1 rounded-md text-xs font-medium transition-colors"
-                >
-                  <FaEye className="w-3 h-3" />
-                  View
-                </a>
-              )}
-            </div>
+        {/* Practice License */}
+        <div className="flex items-center justify-between bg-blue-50 p-3 rounded-md mb-2">
+          <div>
+            <h4 className="text-gray-900 text-sm font-medium">
+              Practice License
+            </h4>
+            <p className="text-gray-600 text-xs">
+              Upload your valid practice license
+            </p>
           </div>
-
-          {/* Medical Certificate */}
-          <div className="flex items-center justify-between bg-blue-50 p-3 rounded-md">
-            <div>
-              <h4 className="text-gray-900 text-sm font-medium">
-                Medical Certificate
-              </h4>
-              <p className="text-gray-600 text-xs">
-                Submit your recent medical certificate
-              </p>
-            </div>
-            <div className="flex gap-2">
-              {!hasDocument("medicalCertificate") && (
-                <button
-                  onClick={() => handleUploadClick("medicalCertificate")}
-                  disabled={uploading.medicalCertificate}
-                  className="flex items-center gap-2 bg-transparent border border-blue-500 text-blue-500 hover:bg-blue-50 px-3 py-1 rounded-md text-xs font-medium transition-colors disabled:opacity-50"
-                >
-                  {uploading.medicalCertificate ? (
-                    <>
-                      <FaSpinner className="w-3 h-3 animate-spin" />
-                      Uploading...
-                    </>
-                  ) : (
-                    <>
-                      <FaUpload className="w-3 h-3" />
-                      Upload
-                    </>
-                  )}
-                </button>
-              )}
-              {hasDocument("medicalCertificate") && (
-                <a
-                  href={doctor?.documents?.medicalCertificate}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center gap-2 bg-blue-500 text-white hover:bg-blue-600 px-3 py-1 rounded-md text-xs font-medium transition-colors"
-                >
-                  <FaEye className="w-3 h-3" />
-                  View
-                </a>
-              )}
-            </div>
+          <div className="flex gap-2">
+            {!hasDocument("practiceLicense") && (
+              <button
+                onClick={() => handleUploadClick("practiceLicense")}
+                disabled={uploading.practiceLicense}
+                className="flex items-center gap-2 bg-transparent border border-blue-500 text-blue-500 hover:bg-blue-50 px-3 py-1 rounded-md text-xs font-medium transition-colors disabled:opacity-50"
+              >
+                {uploading.practiceLicense ? (
+                  <>
+                    <FaSpinner className="w-3 h-3 animate-spin" />
+                    Uploading...
+                  </>
+                ) : (
+                  <>
+                    <FaUpload className="w-3 h-3" />
+                    Upload
+                  </>
+                )}
+              </button>
+            )}
+            {hasDocument("practiceLicense") && (
+              <a
+                href={doctor?.documents?.practiceLicense}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-2 bg-blue-500 text-white hover:bg-blue-600 px-3 py-1 rounded-md text-xs font-medium transition-colors"
+              >
+                <FaEye className="w-3 h-3" />
+                View
+              </a>
+            )}
           </div>
-
-          {/* Identity Proof */}
-          <div className="flex items-center justify-between bg-blue-50 p-3 rounded-md">
-            <div>
-              <h4 className="text-gray-900 text-sm font-medium">
-                Identity Proof
-              </h4>
-              <p className="text-gray-600 text-xs">
-                Upload a valid government-issued identity proof
-              </p>
-            </div>
-            <div className="flex gap-2">
-              {!hasDocument("identityProof") && (
-                <button
-                  onClick={() => handleUploadClick("identityProof")}
-                  disabled={uploading.identityProof}
-                  className="flex items-center gap-2 bg-transparent border border-blue-500 text-blue-500 hover:bg-blue-50 px-3 py-1 rounded-md text-xs font-medium transition-colors disabled:opacity-50"
-                >
-                  {uploading.identityProof ? (
-                    <>
-                      <FaSpinner className="w-3 h-3 animate-spin" />
-                      Uploading...
-                    </>
-                  ) : (
-                    <>
-                      <FaUpload className="w-3 h-3" />
-                      Upload
-                    </>
-                  )}
-                </button>
-              )}
-              {hasDocument("identityProof") && (
-                <a
-                  href={doctor?.documents?.identityProof}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center gap-2 bg-blue-500 text-white hover:bg-blue-600 px-3 py-1 rounded-md text-xs font-medium transition-colors"
-                >
-                  <FaEye className="w-3 h-3" />
-                  View
-                </a>
-              )}
-            </div>
-          </div>
-
-          <p className="text-gray-600 text-xs">
-            Your documents are under review. This usually takes up to 48 hours.
-          </p>
         </div>
+
+        {/* Medical Certificate */}
+        <div className="flex items-center justify-between bg-blue-50 p-3 rounded-md mb-2">
+          <div>
+            <h4 className="text-gray-900 text-sm font-medium">
+              Medical Certificate
+            </h4>
+            <p className="text-gray-600 text-xs">
+              Submit your recent medical certificate
+            </p>
+          </div>
+          <div className="flex gap-2">
+            {!hasDocument("medicalCertificate") && (
+              <button
+                onClick={() => handleUploadClick("medicalCertificate")}
+                disabled={uploading.medicalCertificate}
+                className="flex items-center gap-2 bg-transparent border border-blue-500 text-blue-500 hover:bg-blue-50 px-3 py-1 rounded-md text-xs font-medium transition-colors disabled:opacity-50"
+              >
+                {uploading.medicalCertificate ? (
+                  <>
+                    <FaSpinner className="w-3 h-3 animate-spin" />
+                    Uploading...
+                  </>
+                ) : (
+                  <>
+                    <FaUpload className="w-3 h-3" />
+                    Upload
+                  </>
+                )}
+              </button>
+            )}
+            {hasDocument("medicalCertificate") && (
+              <a
+                href={doctor?.documents?.medicalCertificate}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-2 bg-blue-500 text-white hover:bg-blue-600 px-3 py-1 rounded-md text-xs font-medium transition-colors"
+              >
+                <FaEye className="w-3 h-3" />
+                View
+              </a>
+            )}
+          </div>
+        </div>
+
+        {/* Identity Proof */}
+        <div className="flex items-center justify-between bg-blue-50 p-3 rounded-md">
+          <div>
+            <h4 className="text-gray-900 text-sm font-medium">Identity Proof</h4>
+            <p className="text-gray-600 text-xs">
+              Upload a valid government-issued identity proof
+            </p>
+          </div>
+          <div className="flex gap-2">
+            {!hasDocument("identityProof") && (
+              <button
+                onClick={() => handleUploadClick("identityProof")}
+                disabled={uploading.identityProof}
+                className="flex items-center gap-2 bg-transparent border border-blue-500 text-blue-500 hover:bg-blue-50 px-3 py-1 rounded-md text-xs font-medium transition-colors disabled:opacity-50"
+              >
+                {uploading.identityProof ? (
+                  <>
+                    <FaSpinner className="w-3 h-3 animate-spin" />
+                    Uploading...
+                  </>
+                ) : (
+                  <>
+                    <FaUpload className="w-3 h-3" />
+                    Upload
+                  </>
+                )}
+              </button>
+            )}
+            {hasDocument("identityProof") && (
+              <a
+                href={doctor?.documents?.identityProof}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-2 bg-blue-500 text-white hover:bg-blue-600 px-3 py-1 rounded-md text-xs font-medium transition-colors"
+              >
+                <FaEye className="w-3 h-3" />
+                View
+              </a>
+            )}
+          </div>
+        </div>
+
+        <p className="text-gray-600 text-xs mt-3">
+          Your documents are under review. This usually takes up to 48 hours.
+        </p>
       </div>
     </div>
   );

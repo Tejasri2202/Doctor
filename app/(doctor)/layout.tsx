@@ -77,9 +77,9 @@ export default function DoctorDashboardLayout({
                   <h1 className="text-lg md:text-xl font-bold text-gray-800">
                     Dr. {fullName}'s Dashboard
                   </h1>
-                  <p className="text-xs text-gray-500 mt-1">
+                  {/* <p className="text-xs text-gray-500 mt-1">
                     c profile and schedule.
-                  </p>
+                  </p> */}
                 </div>
 
                 {/* Mobile menu button */}

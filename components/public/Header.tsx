@@ -48,13 +48,13 @@ export default function Header() {
         <div className="container mx-auto px-4">
           <div className="flex justify-between items-center py-4">
             {/* Logo and Brand Name - Left Side */}
-            
+
             <Link href="/#home" className="flex items-center space-x-3">
-              <div className="h-16 flex items-center"> 
+              <div className="h-16 flex items-center">
                 <Image
                   src="/img/doctor-logo.png"
                   alt="Logo"
-                  width={120}   // bigger intrinsic size
+                  width={120} // bigger intrinsic size
                   height={120}
                   priority
                   className="max-h-32 w-32 object-contain" // fill height, keep aspect ratio
@@ -118,6 +118,7 @@ export default function Header() {
                       </span> */}
                       <Link
                         href="/dashboard/account"
+                        target="_blank"
                         onClick={() => setIsProfileDropdownOpen(false)}
                         className="block px-4 py-2 text-gray-700 hover:bg-gray-100"
                       >

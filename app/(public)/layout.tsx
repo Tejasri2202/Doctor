@@ -8,7 +8,6 @@ import "react-toastify/dist/ReactToastify.css";
 import "../globals.css";
 import ScrollToTop from "@components/public/ScrollToTop";
 import ChatWidget from "@components/common/ChatWidget";
-import OneSignalPushManager from "@components/common/OneSignalPushManager";
 
 const inter = Inter({ subsets: ["latin"] });
 
@@ -24,34 +23,6 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en">
-      <head>
-        {/* OneSignal Script */}
-        <script
-          src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js"
-          async
-        />
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `
-        window.OneSignal = window.OneSignal || [];
-        OneSignal.push(function() {
-          OneSignal.init({
-            appId: "${process.env.NEXT_PUBLIC_ONESIGNAL_APP_ID}",
-            // OneSignal will automatically show its prompt
-            promptOptions: {
-              slidedown: {
-                enabled: true,
-                autoPrompt: true,
-                timeDelay: 10,
-                pageViews: 1
-              }
-            }
-          });
-        });
-      `,
-          }}
-        />
-      </head>
       <body className={inter.className}>
         <Header />
         <main className="min-h-[calc(100vh-160px)]">
@@ -72,9 +43,6 @@ export default function RootLayout({
         <Footer />
         <ScrollToTop />
         <ChatWidget />
-
-        {/* OneSignal Push Manager */}
-        <OneSignalPushManager />
       </body>
     </html>
   );

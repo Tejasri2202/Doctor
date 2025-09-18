@@ -18,6 +18,7 @@ export default function ChangePasswordModal({
   const { doctor } = useDoctorStore();
   const [oldPassword, setOldPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
+  const [errors, setErrors] = useState<{ oldPassword?: string; newPassword?: string }>({});
   const [isLoading, setIsLoading] = useState(false);
   const [showOld, setShowOld] = useState(false);
   const [showNew, setShowNew] = useState(false);
@@ -25,69 +26,51 @@ export default function ChangePasswordModal({
   if (!isOpen) return null;
 
   const validate = () => {
-    if (!oldPassword.trim()) {
-      toast.error("Old password is required");
-      return false;
+    let valid = true;
+    const newErrors: { oldPassword?: string; newPassword?: string } = {};
+
+    if (!oldPassword) {
+      newErrors.oldPassword = "Old password is required";
+      valid = false;
     }
-    if (!newPassword.trim()) {
-      toast.error("New password is required");
-      return false;
+
+    if (!newPassword) {
+      newErrors.newPassword = "New password is required";
+      valid = false;
+    } else if (newPassword.length < 6) {
+      newErrors.newPassword = "New password must be at least 6 characters";
+      valid = false;
     }
-    if (newPassword.length < 6) {
-      toast.error("New password must be at least 6 characters");
-      return false;
-    }
-    return true;
+
+    setErrors(newErrors);
+    return valid;
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
-    console.log("Form submitted"); // Debug log
-    console.log("Doctor ID:", doctor?.id); // Debug log
-    
     if (!validate()) return;
-    
+
     if (!doctor?.id) {
-      toast.error("You must be logged in to change password");
+      toast.error("Doctor ID not found");
       return;
     }
 
     setIsLoading(true);
     try {
-      console.log("Making API call..."); // Debug log
-      
       const response = await axios.put(
-        `/api/change-password?id=${encodeURIComponent(doctor.id)}`,
-        { 
-          oldPassword: oldPassword.trim(), 
-          newPassword: newPassword.trim() 
-        },
-        { 
-          headers: { 
-            "Content-Type": "application/json" 
-          },
-          timeout: 10000 // 10 second timeout
-        }
+        `/api/change-password?id=${doctor.id}`, // ✅ doctor.id not _id
+        { oldPassword, newPassword }
       );
-
-      console.log("API Response:", response); // Debug log
 
       if (response.status === 200) {
         toast.success("Password updated successfully!");
         setOldPassword("");
         setNewPassword("");
+        setErrors({});
         onClose();
       }
     } catch (err: any) {
-      console.error("API Error:", err); // Debug log
-      console.error("Error response:", err.response); // Debug log
-      
-      const errorMessage = err.response?.data?.error || 
-                          err.response?.data?.message || 
-                          err.message || 
-                          "Failed to update password";
-      toast.error(errorMessage);
+      toast.error(err.response?.data?.error || "Failed to update password");
     } finally {
       setIsLoading(false);
     }
@@ -100,7 +83,6 @@ export default function ChangePasswordModal({
         <div className="relative bg-gradient-to-r from-blue-500 to-blue-700 rounded-t-2xl p-6 flex justify-between items-center">
           <h2 className="text-xl font-bold text-white">Change Password</h2>
           <button
-            type="button"
             onClick={onClose}
             className="text-white/80 hover:text-white transition-colors p-2 rounded-full hover:bg-white/10"
           >
@@ -120,21 +102,25 @@ export default function ChangePasswordModal({
                 type={showOld ? "text" : "password"}
                 value={oldPassword}
                 onChange={(e) => setOldPassword(e.target.value)}
-                className="w-full px-4 py-3 border-2 rounded-xl bg-gray-50 focus:bg-white focus:border-blue-500 focus:ring-blue-500/20 focus:outline-none transition-all"
+                className={`w-full px-4 py-3 border-2 rounded-xl bg-gray-50 focus:bg-white ${
+                  errors.oldPassword
+                    ? "border-red-500 focus:border-red-500 focus:ring-red-400/30"
+                    : "focus:border-blue-500 focus:ring-blue-500/20 border-gray-200"
+                }`}
                 placeholder="Old password"
-                required
                 disabled={isLoading}
-                autoComplete="current-password"
               />
               <button
                 type="button"
                 onClick={() => setShowOld(!showOld)}
-                className="absolute inset-y-0 right-3 flex items-center text-gray-400 hover:text-gray-600 focus:outline-none"
-                tabIndex={-1}
+                className="absolute inset-y-0 right-3 flex items-center text-gray-400 hover:text-gray-600"
               >
                 {showOld ? <FaEyeSlash size={18} /> : <FaEye size={18} />}
               </button>
             </div>
+            {errors.oldPassword && (
+              <p className="text-sm text-red-600">{errors.oldPassword}</p>
+            )}
           </div>
 
           {/* New Password */}
@@ -147,33 +133,36 @@ export default function ChangePasswordModal({
                 type={showNew ? "text" : "password"}
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
-                className="w-full px-4 py-3 border-2 rounded-xl bg-gray-50 focus:bg-white focus:border-blue-500 focus:ring-blue-500/20 focus:outline-none transition-all"
+                className={`w-full px-4 py-3 border-2 rounded-xl bg-gray-50 focus:bg-white ${
+                  errors.newPassword
+                    ? "border-red-500 focus:border-red-500 focus:ring-red-400/30"
+                    : "focus:border-blue-500 focus:ring-blue-500/20 border-gray-200"
+                }`}
                 placeholder="New password"
-                required
                 disabled={isLoading}
-                autoComplete="new-password"
               />
               <button
                 type="button"
                 onClick={() => setShowNew(!showNew)}
-                className="absolute inset-y-0 right-3 flex items-center text-gray-400 hover:text-gray-600 focus:outline-none"
-                tabIndex={-1}
+                className="absolute inset-y-0 right-3 flex items-center text-gray-400 hover:text-gray-600"
               >
                 {showNew ? <FaEyeSlash size={18} /> : <FaEye size={18} />}
               </button>
             </div>
+            {errors.newPassword && (
+              <p className="text-sm text-red-600">{errors.newPassword}</p>
+            )}
           </div>
 
           {/* Submit */}
           <button
             type="submit"
-            disabled={isLoading || !oldPassword.trim() || !newPassword.trim()}
-            className="w-full px-6 py-3 bg-gradient-to-r from-blue-500 to-blue-700 text-white rounded-xl font-semibold flex items-center justify-center transition-all duration-200 hover:scale-[1.02] hover:shadow-lg disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100"
+            disabled={isLoading}
+            className="w-full px-6 py-3 bg-gradient-to-r from-blue-500 to-blue-700 text-white rounded-xl font-semibold flex items-center justify-center transition-all duration-200 hover:scale-[1.02] hover:shadow-lg disabled:opacity-50"
           >
             {isLoading ? (
               <>
-                <FaSpinner className="animate-spin mr-2" size={16} />
-                Updating...
+                <FaSpinner className="animate-spin mr-2" /> Updating...
               </>
             ) : (
               "Update Password"

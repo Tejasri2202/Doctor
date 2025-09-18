@@ -27,6 +27,9 @@ interface Message {
 
 interface ChatScreenProps {
   doctorId?: string;
+  onContactSelect?: (contactData: Contact) => void;
+  currentView?: 'main' | 'chat';
+  selectedContactData?: Contact | null;
 }
 
 // Helper function to format date for display
@@ -76,12 +79,15 @@ const groupMessagesByDate = (
   return grouped;
 };
 
-const ChatScreen: React.FC<ChatScreenProps> = ({ doctorId }) => {
+const ChatScreen: React.FC<ChatScreenProps> = ({ 
+  doctorId, 
+  onContactSelect,
+  currentView = 'main',
+  selectedContactData 
+}) => {
   const doctor = useDoctorStore((state) => state.doctor);
   const [contacts, setContacts] = useState<Contact[]>([]);
   const [selectedContact, setSelectedContact] = useState<string | null>(null);
-  const [selectedContactData, setSelectedContactData] =
-    useState<Contact | null>(null);
   const [messages, setMessages] = useState<Message[]>([]);
   const [groupedMessages, setGroupedMessages] = useState<
     Record<string, Message[]>
@@ -106,8 +112,10 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ doctorId }) => {
           );
           if (contactToSelect) {
             setSelectedContact(doctorId);
-            setSelectedContactData(contactToSelect);
             setActiveTab("messages");
+            if (onContactSelect) {
+              onContactSelect(contactToSelect);
+            }
           }
         }
       } catch (error) {
@@ -118,7 +126,15 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ doctorId }) => {
     };
 
     fetchContacts();
-  }, [doctorId, doctor?.id]);
+  }, [doctorId, doctor?.id, onContactSelect]);
+
+  // Update selectedContact when selectedContactData changes
+  useEffect(() => {
+    if (selectedContactData) {
+      setSelectedContact(selectedContactData.id);
+      setActiveTab("messages");
+    }
+  }, [selectedContactData]);
 
   useEffect(() => {
     if (selectedContact && doctor?.id) {
@@ -230,8 +246,10 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ doctorId }) => {
     const contact = contacts.find((c) => c.id === contactId);
     if (contact) {
       setSelectedContact(contactId);
-      setSelectedContactData(contact);
       setActiveTab("messages");
+      if (onContactSelect) {
+        onContactSelect(contact);
+      }
     }
   };
 
@@ -301,36 +319,17 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ doctorId }) => {
     ));
   };
 
-  // If doctorId is provided, directly show the chat interface
-  if (doctorId && selectedContact && selectedContactData) {
+  // If we're in chat view (currentView === 'chat'), show the chat interface without header
+  if (currentView === 'chat' && selectedContact && selectedContactData) {
     return (
       <div className="flex flex-col h-full">
-        {/* Chat Header */}
-        <div className="flex items-center p-3 border-b">
-          <div className="relative mr-3">
-            <img
-              src={selectedContactData.image || "/default-avatar.png"}
-              className="w-10 h-10 rounded-full object-cover"
-              alt={selectedContactData.name}
-              onError={(e) => {
-                const target = e.target as HTMLImageElement;
-                target.src = "/default-avatar.png";
-              }}
-            />
-            {selectedContactData.online && (
-              <div className="absolute bottom-0 right-0 w-3 h-3 bg-green-500 rounded-full border-2 border-white"></div>
-            )}
-          </div>
-          <div>
-            <h4 className="font-medium">{selectedContactData.name}</h4>
-            <p className="text-xs text-gray-500">
-              {selectedContactData.online ? (
-                <span className="text-green-500">Online</span>
-              ) : (
-                <span>Offline</span>
-              )}
-            </p>
-          </div>
+        {/* Online status indicator */}
+        <div className="px-4 py-2 bg-gray-50 border-b text-center text-sm">
+          {selectedContactData.online ? (
+            <span className="text-green-500">● Online</span>
+          ) : (
+            <span className="text-gray-500">● Offline</span>
+          )}
         </div>
 
         {/* Messages with date grouping */}
@@ -373,7 +372,7 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ doctorId }) => {
     );
   }
 
-  // Default view (when no doctorId is provided)
+  // Main view - show tabs and contact list
   return (
     <div className="flex flex-col h-full">
       {/* Header Tabs */}
@@ -456,39 +455,6 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ doctorId }) => {
         </div>
       ) : selectedContact ? (
         <>
-          {/* Chat Header */}
-          <div className="flex items-center p-3 border-b">
-            <div className="relative mr-3">
-              <img
-                src={
-                  contacts.find((c) => c.id === selectedContact)?.image ||
-                  "/default-avatar.png"
-                }
-                className="w-10 h-10 rounded-full object-cover"
-                alt="Doctor"
-                onError={(e) => {
-                  const target = e.target as HTMLImageElement;
-                  target.src = "/default-avatar.png";
-                }}
-              />
-              {contacts.find((c) => c.id === selectedContact)?.online && (
-                <div className="absolute bottom-0 right-0 w-3 h-3 bg-green-500 rounded-full border-2 border-white"></div>
-              )}
-            </div>
-            <div>
-              <h4 className="font-medium">
-                {contacts.find((c) => c.id === selectedContact)?.name}
-              </h4>
-              <p className="text-xs text-gray-500">
-                {contacts.find((c) => c.id === selectedContact)?.online ? (
-                  <span className="text-green-500">Online</span>
-                ) : (
-                  <span>Offline</span>
-                )}
-              </p>
-            </div>
-          </div>
-
           {/* Messages with date grouping */}
           <div className="flex-1 overflow-y-auto p-4 bg-gray-50">
             {messages.length > 0 ? (

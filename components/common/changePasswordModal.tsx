@@ -56,9 +56,12 @@ export default function ChangePasswordModal({
     }
 
     setIsLoading(true);
+    // Clear any previous errors when submitting
+    setErrors({});
+    
     try {
       const response = await axios.put(
-        `/api/change-password?id=${doctor.id}`, // ✅ doctor.id not _id
+        `/api/change-password?id=${doctor.id}`,
         { oldPassword, newPassword }
       );
 
@@ -70,7 +73,15 @@ export default function ChangePasswordModal({
         onClose();
       }
     } catch (err: any) {
-      toast.error(err.response?.data?.error || "Failed to update password");
+      // Handle specific case for incorrect old password
+      if (err.response?.status === 401 && err.response?.data?.error === "Old password is incorrect") {
+        toast.error("Old password is incorrect");
+        // Optionally, you can also set a field error to highlight the old password field
+        setErrors({ oldPassword: "Old password is incorrect" });
+      } else {
+        // Handle other errors
+        toast.error(err.response?.data?.error || "Failed to update password");
+      }
     } finally {
       setIsLoading(false);
     }
@@ -101,7 +112,13 @@ export default function ChangePasswordModal({
               <input
                 type={showOld ? "text" : "password"}
                 value={oldPassword}
-                onChange={(e) => setOldPassword(e.target.value)}
+                onChange={(e) => {
+                  setOldPassword(e.target.value);
+                  // Clear old password error when user starts typing
+                  if (errors.oldPassword) {
+                    setErrors(prev => ({ ...prev, oldPassword: undefined }));
+                  }
+                }}
                 className={`w-full px-4 py-3 border-2 rounded-xl bg-gray-50 focus:bg-white ${
                   errors.oldPassword
                     ? "border-red-500 focus:border-red-500 focus:ring-red-400/30"
@@ -132,7 +149,13 @@ export default function ChangePasswordModal({
               <input
                 type={showNew ? "text" : "password"}
                 value={newPassword}
-                onChange={(e) => setNewPassword(e.target.value)}
+                onChange={(e) => {
+                  setNewPassword(e.target.value);
+                  // Clear new password error when user starts typing
+                  if (errors.newPassword) {
+                    setErrors(prev => ({ ...prev, newPassword: undefined }));
+                  }
+                }}
                 className={`w-full px-4 py-3 border-2 rounded-xl bg-gray-50 focus:bg-white ${
                   errors.newPassword
                     ? "border-red-500 focus:border-red-500 focus:ring-red-400/30"

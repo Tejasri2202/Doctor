@@ -334,7 +334,7 @@ const DoctorProfile: React.FC<DoctorProfileProps> = ({
               )}
 
               <div className="flex items-center text-gray-700">
-                <FaPhone className="mr-2 text-blue-600" />
+                <FaPhone className="mr-2 text-blue-600   transform -scale-x-100" />
                 {doctor.clinicPhone?.trim() || "Not available"}
               </div>
 

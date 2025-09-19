@@ -139,17 +139,17 @@ const DoctorDashboard: React.FC = () => {
     // Check if doctor has an active subscription
     const isSubscribed = doctor.isSubscribed || false;
     const subscriptionStatus = doctor.subscriptionStatus || "expired";
-    
+
     // If isSubscribed is true and subscription status is active, show active
     if (isSubscribed && subscriptionStatus === "active") {
       return { status: "Active", isActive: true };
     }
-    
+
     // If subscription is expired or canceled, show inactive
     if (subscriptionStatus === "expired" || subscriptionStatus === "canceled") {
       return { status: "Inactive", isActive: false };
     }
-    
+
     // Default to inactive if isSubscribed is false
     return { status: "Inactive", isActive: false };
   };
@@ -172,18 +172,22 @@ const DoctorDashboard: React.FC = () => {
               </p>
               <p className="text-xs text-gray-500">Total</p>
             </div>
-            
+
             {/* Sent */}
             <div className="flex flex-col items-center text-center border-l border-gray-200">
               <FaPaperPlane className="w-6 h-6 text-blue-500 mb-2" />
-              <p className="text-lg font-bold text-gray-900 mb-1">{sent ?? 0}</p>
+              <p className="text-lg font-bold text-gray-900 mb-1">
+                {sent ?? 0}
+              </p>
               <p className="text-xs text-gray-500">Sent</p>
             </div>
-            
+
             {/* Received */}
             <div className="flex flex-col items-center text-center border-l border-gray-200">
               <FaInbox className="w-6 h-6 text-blue-500 mb-2" />
-              <p className="text-lg font-bold text-gray-900 mb-1">{received ?? 0}</p>
+              <p className="text-lg font-bold text-gray-900 mb-1">
+                {received ?? 0}
+              </p>
               <p className="text-xs text-gray-500">Received</p>
             </div>
           </div>
@@ -196,12 +200,18 @@ const DoctorDashboard: React.FC = () => {
           </h3>
           <div className="flex justify-between items-center">
             <div className="flex items-center gap-2">
-              <FaTrophy className={`w-4 h-4 ${subscriptionInfo.isActive ? 'text-green-500' : 'text-gray-400'}`} />
-              <span className={`px-2 py-1 rounded-full text-xs font-medium ${
-                subscriptionInfo.isActive 
-                  ? 'bg-green-100 text-green-800' 
-                  : 'bg-yellow-100 text-yellow-800'
-              }`}>
+              <FaTrophy
+                className={`w-4 h-4 ${
+                  subscriptionInfo.isActive ? "text-green-500" : "text-gray-400"
+                }`}
+              />
+              <span
+                className={`px-2 py-1 rounded-full text-xs font-medium ${
+                  subscriptionInfo.isActive
+                    ? "bg-green-100 text-green-800"
+                    : "bg-yellow-100 text-yellow-800"
+                }`}
+              >
                 {subscriptionInfo.status}
               </span>
             </div>
@@ -417,7 +427,9 @@ const DoctorDashboard: React.FC = () => {
         {/* Identity Proof */}
         <div className="flex items-center justify-between bg-blue-50 p-3 rounded-md">
           <div>
-            <h4 className="text-gray-900 text-sm font-medium">Identity Proof</h4>
+            <h4 className="text-gray-900 text-sm font-medium">
+              Identity Proof
+            </h4>
             <p className="text-gray-600 text-xs">
               Upload a valid government-issued identity proof
             </p>
@@ -465,11 +477,3 @@ const DoctorDashboard: React.FC = () => {
 };
 
 export default DoctorDashboard;
-
-
-
-
-
-
-
-

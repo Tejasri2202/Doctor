@@ -13,6 +13,8 @@ import {
   FaUpload,
   FaEye,
   FaSpinner,
+  FaPaperPlane,
+  FaInbox,
 } from "react-icons/fa";
 import axios from "axios";
 //import ChangePasswordModal from "@components/common/ChangePasswordModal";
@@ -132,23 +134,30 @@ const DoctorDashboard: React.FC = () => {
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         {/* Referrals Card */}
         <div className="bg-white rounded-lg shadow-md p-4">
-          <h3 className="text-gray-600 text-xs font-medium mb-2">Referrals</h3>
-          <div className="flex justify-between items-center">
-            <div className="flex-1 text-center">
-              <p className="text-lg font-bold text-gray-900">
+          <h3 className="text-gray-600 text-md font-medium mb-4">Referrals</h3>
+          <div className="grid grid-cols-3 gap-4">
+            {/* Total */}
+            <div className="flex flex-col items-center text-center">
+              <FaUsers className="w-6 h-6 text-blue-500 mb-2" />
+              <p className="text-lg font-bold text-gray-900 mb-1">
                 {(sent ?? 0) + (received ?? 0)}
               </p>
               <p className="text-xs text-gray-500">Total</p>
             </div>
-            <div className="flex-1 text-center border-l border-gray-200">
-              <p className="text-lg font-bold text-gray-900">{sent ?? 0}</p>
+            
+            {/* Sent */}
+            <div className="flex flex-col items-center text-center border-l border-gray-200">
+              <FaPaperPlane className="w-6 h-6 text-blue-500 mb-2" />
+              <p className="text-lg font-bold text-gray-900 mb-1">{sent ?? 0}</p>
               <p className="text-xs text-gray-500">Sent</p>
             </div>
-            <div className="flex-1 text-center border-l border-gray-200">
-              <p className="text-lg font-bold text-gray-900">{received ?? 0}</p>
+            
+            {/* Received */}
+            <div className="flex flex-col items-center text-center border-l border-gray-200">
+              <FaInbox className="w-6 h-6 text-blue-500 mb-2" />
+              <p className="text-lg font-bold text-gray-900 mb-1">{received ?? 0}</p>
               <p className="text-xs text-gray-500">Received</p>
             </div>
-            <FaUsers className="w-6 h-6 text-blue-500 ml-2" />
           </div>
         </div>
 

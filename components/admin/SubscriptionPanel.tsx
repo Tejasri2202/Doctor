@@ -30,9 +30,46 @@ interface SubscriptionPanelProps {
   };
 }
 
+interface ApiResponse {
+  stats: {
+    totalRevenue: number;
+    activeSubscriptions: number;
+    totalTransactions: number;
+    completedTransactions: number;
+    failedTransactions: number;
+  };
+  recentTransactions: Array<{
+    transactionId: string;
+    doctorName: string;
+    specialty: string;
+    plan: string;
+    amount: number;
+    dateSubscribed: string;
+    dateToExpire: string;
+    status: string;
+  }>;
+  allTransactions: Array<{
+    transactionId: string;
+    doctor: string;
+    plan: string;
+    dateSubscribed: string;
+    dateToExpire: string;
+    amount: number;
+    status: string;
+    paymentId: string;
+  }>;
+  subscriptionPlans: Array<{
+    id: string;
+    title: string;
+    fee: number;
+    descriptions: string[];
+  }>;
+}
+
 const SubscriptionPanel: React.FC<SubscriptionPanelProps> = ({ stats = {} }) => {
   const [activeTab, setActiveTab] = useState<"overview" | "all">("overview");
   const [subscriptions, setSubscriptions] = useState<Subscription[]>([]);
+  const [apiData, setApiData] = useState<ApiResponse | null>(null);
   const [loading, setLoading] = useState(true);
 
   // view/edit modal state
@@ -54,15 +91,25 @@ const SubscriptionPanel: React.FC<SubscriptionPanelProps> = ({ stats = {} }) => 
 
   useEffect(() => {
     fetchSubscriptions();
+    fetchApiData();
   }, []);
 
   const fetchSubscriptions = async () => {
     try {
-      setLoading(true);
       const response = await axios.get("/api/subscription");
       setSubscriptions(response.data || []);
     } catch (error) {
       console.error("Failed to fetch subscriptions:", error);
+    }
+  };
+
+  const fetchApiData = async () => {
+    try {
+      setLoading(true);
+      const response = await axios.get("/api/admin/subscription");
+      setApiData(response.data);
+    } catch (error) {
+      console.error("Failed to fetch API data:", error);
     } finally {
       setLoading(false);
     }
@@ -150,22 +197,13 @@ const SubscriptionPanel: React.FC<SubscriptionPanelProps> = ({ stats = {} }) => 
     return fee === 0 ? "FREE" : `$${fee}`;
   };
 
-  const mockStats = {
-    totalRevenue:
-      stats.totalRevenue || subscriptions.reduce((sum, s) => sum + (s.fee || 0), 0),
-    activeSubscriptions: stats.activeSubscriptions || subscriptions.length,
+  const displayStats = {
+    totalRevenue: apiData?.stats?.totalRevenue || stats.totalRevenue || 0,
+    activeSubscriptions: apiData?.stats?.activeSubscriptions || stats.activeSubscriptions || 0,
     growthRate: stats.growthRate || 12,
   };
 
-  // recent transactions based on current subscriptions array (title and fee come from API)
-  const recentTransactions = subscriptions.map((sub, idx) => ({
-    id: sub._id,
-    doctorName: `Dr. User ${idx + 1}`,
-    plan: sub.title,
-    amount: sub.fee,
-    status: "Paid",
-    date: new Date(sub.updatedAt || sub.createdAt || Date.now()).toLocaleDateString(),
-  }));
+  const recentTransactions = apiData?.recentTransactions || [];
 
   return (
     <>
@@ -206,7 +244,7 @@ const SubscriptionPanel: React.FC<SubscriptionPanelProps> = ({ stats = {} }) => 
                   <h3 className="text-sm font-medium text-gray-500">Total Revenue</h3>
                   <FaDollarSign className="text-gray-400" />
                 </div>
-                <p className="text-2xl font-bold text-gray-900">${mockStats.totalRevenue}</p>
+                <p className="text-2xl font-bold text-gray-900">${displayStats.totalRevenue}</p>
                 <p className="text-sm text-gray-500 mt-1">Monthly recurring revenue</p>
               </div>
               <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
@@ -214,14 +252,14 @@ const SubscriptionPanel: React.FC<SubscriptionPanelProps> = ({ stats = {} }) => 
                   <h3 className="text-sm font-medium text-gray-500">Active Subscriptions</h3>
                   <FaUsers className="text-gray-400" />
                 </div>
-                <p className="text-2xl font-bold text-gray-900">{mockStats.activeSubscriptions}</p>
+                <p className="text-2xl font-bold text-gray-900">{displayStats.activeSubscriptions}</p>
                 <p className="text-sm text-gray-500 mt-1">Currently paying users</p>
               </div>
               <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
                 <div className="flex items-center justify-between mb-4">
                   <h3 className="text-sm font-medium text-gray-500">Growth Rate</h3>
                 </div>
-                <p className="text-2xl font-bold text-green-600">+{mockStats.growthRate}%</p>
+                <p className="text-2xl font-bold text-green-600">+{displayStats.growthRate}%</p>
                 <p className="text-sm text-gray-500 mt-1">Month over month</p>
               </div>
             </div>
@@ -284,7 +322,7 @@ const SubscriptionPanel: React.FC<SubscriptionPanelProps> = ({ stats = {} }) => 
                 <h3 className="text-lg font-semibold text-gray-900 mb-6">Recent Transactions</h3>
                 <div className="space-y-4">
                   {recentTransactions.map((t) => (
-                    <div key={t.id} className="bg-white p-4 rounded-lg border border-gray-200">
+                    <div key={t.transactionId} className="bg-white p-4 rounded-lg border border-gray-200">
                       <div className="flex items-center justify-between">
                         <div>
                           <p className="font-medium text-gray-900">{t.doctorName}</p>
@@ -292,11 +330,15 @@ const SubscriptionPanel: React.FC<SubscriptionPanelProps> = ({ stats = {} }) => 
                             {t.plan} - ${t.amount}
                           </p>
                         </div>
-                        <span className="px-2.5 py-0.5 text-xs font-medium rounded-full bg-blue-100 text-blue-800">
+                        <span className={`px-2.5 py-0.5 text-xs font-medium rounded-full ${
+                          t.status === "completed" ? "bg-green-100 text-green-800" : "bg-red-100 text-red-800"
+                        }`}>
                           {t.status}
                         </span>
                       </div>
-                      <p className="text-xs text-gray-400 mt-1">{t.date}</p>
+                      <p className="text-xs text-gray-400 mt-1">
+                        Subscribed: {new Date(t.dateSubscribed).toLocaleDateString()}
+                      </p>
                     </div>
                   ))}
                   {recentTransactions.length === 0 && (
@@ -324,68 +366,52 @@ const SubscriptionPanel: React.FC<SubscriptionPanelProps> = ({ stats = {} }) => 
                   </tr>
                 </thead>
                 <tbody className="bg-white divide-y divide-gray-100">
-                  {/* mockAllSubscriptions is left as demo data for table */}
-                  {[
-                    {
-                      id: 1,
-                      doctorName: "Dr. Sarah Johnson",
-                      email: "sarah.johnson@email.com",
-                      plan: "Premium",
-                      amount: 99.99,
-                      startDate: "2024-01-01",
-                      endDate: "2024-12-31",
-                      status: "active",
-                    },
-                    {
-                      id: 2,
-                      doctorName: "Dr. Emily Davis",
-                      email: "emily.davis@email.com",
-                      plan: "Enterprise",
-                      amount: 199.99,
-                      startDate: "2023-12-01",
-                      endDate: "2024-12-20",
-                      status: "canceled",
-                    },
-                  ].map((s) => (
-                    <tr key={s.id} className="hover:bg-gray-50">
+                  {apiData?.allTransactions?.map((transaction) => (
+                    <tr key={transaction.transactionId} className="hover:bg-gray-50">
                       <td className="px-6 py-4">
-                        <p className="text-sm font-medium text-gray-900">{s.doctorName}</p>
-                        <p className="text-sm text-gray-500">{s.email}</p>
+                        <p className="text-sm font-medium text-gray-900">{transaction.doctor}</p>
+                        <p className="text-sm text-gray-500">{transaction.paymentId}</p>
                       </td>
                       <td className="px-6 py-4">
                         <span className={`px-2.5 py-0.5 text-xs font-medium rounded-full ${
-                          s.plan === "Premium" ? "bg-green-100 text-green-800" :
-                          s.plan === "Enterprise" ? "bg-purple-100 text-purple-800" : "bg-blue-100 text-blue-800"
+                          transaction.plan === "Specialist Plan" ? "bg-purple-100 text-purple-800" :
+                          transaction.plan === "General Physcian" ? "bg-blue-100 text-blue-800" : "bg-green-100 text-green-800"
                         }`}>
-                          {s.plan}
+                          {transaction.plan}
                         </span>
                       </td>
                       <td className="px-6 py-4 text-sm text-gray-500 flex items-center">
                         <FaCalendarAlt className="w-3 h-3 mr-2 text-gray-400" />
-                        {new Date(s.startDate).toLocaleDateString()} - {new Date(s.endDate).toLocaleDateString()}
+                        {new Date(transaction.dateSubscribed).toLocaleDateString()} - {new Date(transaction.dateToExpire).toLocaleDateString()}
                       </td>
-                      <td className="px-6 py-4 text-sm font-medium text-gray-900">${s.amount}/monthly</td>
+                      <td className="px-6 py-4 text-sm font-medium text-gray-900">${transaction.amount}</td>
                       <td className="px-6 py-4">
                         <span className={`px-2.5 py-0.5 text-xs font-medium rounded-full ${
-                          s.status === "active" ? "bg-green-100 text-green-800" : "bg-red-100 text-red-800"
+                          transaction.status === "completed" ? "bg-green-100 text-green-800" : "bg-red-100 text-red-800"
                         }`}>
-                          {s.status}
+                          {transaction.status}
                         </span>
                       </td>
                       <td className="px-6 py-4 text-sm font-medium">
                         <div className="flex items-center space-x-3">
                           <button className="text-blue-600 hover:text-blue-800">View</button>
-                          {s.status === "canceled" ? (
-                            <button className="px-3 py-1 bg-blue-600 text-white text-xs rounded-md hover:bg-blue-700">Reactivate</button>
-                          ) : (
+                          {transaction.status === "completed" ? (
                             <button className="text-red-600 hover:text-red-800">Cancel</button>
+                          ) : (
+                            <button className="px-3 py-1 bg-blue-600 text-white text-xs rounded-md hover:bg-blue-700">Reactivate</button>
                           )}
                         </div>
                       </td>
                     </tr>
                   ))}
 
-                  {/* fallback */}
+                  {(!apiData?.allTransactions || apiData.allTransactions.length === 0) && (
+                    <tr>
+                      <td colSpan={6} className="px-6 py-12 text-center text-gray-400">
+                        No transactions found
+                      </td>
+                    </tr>
+                  )}
                 </tbody>
               </table>
             </div>

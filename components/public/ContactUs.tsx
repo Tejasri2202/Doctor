@@ -22,7 +22,7 @@ export default function ContactSection() {
             <div className="space-y-6">
               {/* Phone */}
               <div className="flex items-start space-x-4">
-                <FaPhone className="text-blue-600 text-xl mt-1" />
+                <FaPhone className="text-blue-600 text-xl mt-1 transform -scale-x-100" />
                 <div>
                   <h3 className="text-lg font-semibold text-gray-900">Phone</h3>
                   <p className="text-gray-600">{SUPPORT_PHONE}</p>

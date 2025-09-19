@@ -641,7 +641,7 @@ export default function DoctorLoginModal({
                     </>
                   ) : (
                     <>
-                      <FaPhone className="w-5 h-5 mr-2" />
+                      <FaPhone className="w-5 h-5 mr-2 transform -scale-x-100" />
                       Send OTP
                     </>
                   )}

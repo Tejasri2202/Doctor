@@ -14,6 +14,7 @@ import { IoCheckmarkDone } from "react-icons/io5";
 import { pusherClient } from "@lib/pusher";
 import { useDoctorStore } from "@stores/doctorStore";
 import { getContacts } from "service/apiService";
+import Link from "next/link";
 
 interface Contact {
   id: string;
@@ -276,11 +277,11 @@ const ChatScreen: React.FC = () => {
             {/* Chat Header */}
             <div className="bg-white border-b border-gray-200 px-6 py-4 flex items-center justify-between">
               <div className="flex items-center">
-                <div className="relative">
+                <Link href={`/doctors/${selectedContact.id}`} className="relative">
                   <img
                     src={selectedContact.image || "/default-avatar.png"}
                     alt={selectedContact.name}
-                    className="w-10 h-10 rounded-full object-cover"
+                    className="w-10 h-10 rounded-full object-cover hover:opacity-80 transition-opacity cursor-pointer"
                     onError={(e) => {
                       const target = e.target as HTMLImageElement;
                       target.src = "/default-avatar.png";
@@ -289,11 +290,13 @@ const ChatScreen: React.FC = () => {
                   {selectedContact.online && (
                     <div className="absolute bottom-0 right-0 w-3 h-3 bg-green-500 border-2 border-white rounded-full"></div>
                   )}
-                </div>
+                </Link>
                 <div className="ml-3">
-                  <h3 className="text-lg font-medium text-gray-900">
-                    {selectedContact.name}
-                  </h3>
+                  <Link href={`/doctors/${selectedContact.id}`}>
+                    <h3 className="text-lg font-medium text-gray-900 hover:text-blue-600 transition-colors cursor-pointer">
+                      {selectedContact.name}
+                    </h3>
+                  </Link>
                   <p className="text-sm text-gray-500">
                     {selectedContact.online ? (
                       <span className="text-green-500">Online</span>

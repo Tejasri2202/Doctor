@@ -616,7 +616,7 @@ export default function DoctorLoginModal({
                     maxLength={10}
                   />
                   <div className="absolute inset-y-0 right-3 flex items-center pointer-events-none">
-                    <FaPhone className="w-5 h-5 text-gray-400" />
+                    <FaPhone className="w-5 h-5 text-gray-400 transform -scale-x-100" />
                   </div>
                 </div>
                 {errors.phone && touched.phone && (

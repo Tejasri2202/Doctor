@@ -31,6 +31,10 @@ interface Doctor {
   status: "pending" | "approved" | "rejected";
   name: string;
   documents?: DoctorDocument;
+  isSubscribed?: boolean;
+  subscriptionStatus?: "active" | "expired" | "canceled";
+  subscriptionStartDate?: string;
+  subscriptionEndDate?: string;
 }
 
 interface UploadState {
@@ -128,6 +132,30 @@ const DoctorDashboard: React.FC = () => {
     return !!(doctor?.documents && doctor.documents[docType]);
   };
 
+  // Function to determine subscription status
+  const getSubscriptionStatus = () => {
+    if (!doctor) return { status: "Inactive", isActive: false };
+
+    // Check if doctor has an active subscription
+    const isSubscribed = doctor.isSubscribed || false;
+    const subscriptionStatus = doctor.subscriptionStatus || "expired";
+    
+    // If isSubscribed is true and subscription status is active, show active
+    if (isSubscribed && subscriptionStatus === "active") {
+      return { status: "Active", isActive: true };
+    }
+    
+    // If subscription is expired or canceled, show inactive
+    if (subscriptionStatus === "expired" || subscriptionStatus === "canceled") {
+      return { status: "Inactive", isActive: false };
+    }
+    
+    // Default to inactive if isSubscribed is false
+    return { status: "Inactive", isActive: false };
+  };
+
+  const subscriptionInfo = getSubscriptionStatus();
+
   return (
     <div className="p-4 space-y-4">
       {/* First Row - 3 Cards */}
@@ -168,14 +196,25 @@ const DoctorDashboard: React.FC = () => {
           </h3>
           <div className="flex justify-between items-center">
             <div className="flex items-center gap-2">
-              <FaTrophy className="w-4 h-4 text-gray-400" />
-              <span className="px-2 py-1 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">
-                Inactive
+              <FaTrophy className={`w-4 h-4 ${subscriptionInfo.isActive ? 'text-green-500' : 'text-gray-400'}`} />
+              <span className={`px-2 py-1 rounded-full text-xs font-medium ${
+                subscriptionInfo.isActive 
+                  ? 'bg-green-100 text-green-800' 
+                  : 'bg-yellow-100 text-yellow-800'
+              }`}>
+                {subscriptionInfo.status}
               </span>
             </div>
-            <button className="bg-blue-500 hover:bg-blue-600 text-white px-3 py-1 rounded-md text-xs font-medium transition-colors">
-              Upgrade
-            </button>
+            {!subscriptionInfo.isActive && (
+              <button className="bg-blue-500 hover:bg-blue-600 text-white px-3 py-1 rounded-md text-xs font-medium transition-colors">
+                Upgrade
+              </button>
+            )}
+            {subscriptionInfo.isActive && (
+              <button className="bg-transparent border border-green-500 hover:bg-green-50 text-green-500 px-3 py-1 rounded-md text-xs font-medium transition-colors">
+                Manage
+              </button>
+            )}
           </div>
         </div>
 
@@ -426,3 +465,11 @@ const DoctorDashboard: React.FC = () => {
 };
 
 export default DoctorDashboard;
+
+
+
+
+
+
+
+

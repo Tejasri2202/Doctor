@@ -237,7 +237,7 @@ export default function AdminDashboard() {
 
       {/* Tabs Navigation */}
       <div className="flex gap-4 border-b border-gray-200 pb-2">
-        {["doctors", "referrals", "messages", "categories", "subscriptions"].map((t) => (
+        {["doctors", "referrals", "messages",  "subscriptions"].map((t) => (
           <button
             key={t}
             onClick={() => setTab(t)}
@@ -272,7 +272,7 @@ export default function AdminDashboard() {
       )}
 
       {/* Categories Tab */}
-      {tab === "categories" && (
+      {/* {tab === "categories" && (
         <CategoryList
           categories={categoriesData.map((cat) => ({
             id: cat._id || cat.id,
@@ -283,7 +283,7 @@ export default function AdminDashboard() {
           }))}
           onAddCategory={handleAddCategory}
         />
-      )}
+      )} */}
 
       {/* Subscriptions Tab */}
       {tab === "subscriptions" && (

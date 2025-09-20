@@ -324,13 +324,13 @@ const ChatScreen: React.FC<ChatScreenProps> = ({
     return (
       <div className="flex flex-col h-full">
         {/* Online status indicator */}
-        <div className="px-4 py-2 bg-gray-50 border-b text-center text-sm">
+        {/* <div className="px-4 py-2 bg-gray-50 border-b text-center text-sm">
           {selectedContactData.online ? (
             <span className="text-green-500">● Online</span>
           ) : (
             <span className="text-gray-500">● Offline</span>
           )}
-        </div>
+        </div> */}
 
         {/* Messages with date grouping */}
         <div className="flex-1 overflow-y-auto p-4 bg-gray-50">

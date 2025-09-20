@@ -309,7 +309,7 @@ const DoctorDashboard: React.FC = () => {
           </div>
           <div className="flex justify-between items-center">
             <p className="text-gray-600 text-sm">
-              Manage notifications, privacy, and security preferences.
+              Change Password.
             </p>
             <button
               onClick={() => setChangePasswordOpen(true)}

@@ -297,13 +297,13 @@ const ChatScreen: React.FC = () => {
                       {selectedContact.name}
                     </h3>
                   </Link>
-                  <p className="text-sm text-gray-500">
+                  {/* <p className="text-sm text-gray-500">
                     {selectedContact.online ? (
                       <span className="text-green-500">Online</span>
                     ) : (
                       "Last seen recently"
                     )}
-                  </p>
+                  </p> */}
                 </div>
               </div>
               {/* Uncomment if you want call/video features */}

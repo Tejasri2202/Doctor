@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
-import { FaFacebook, FaTwitter, FaLinkedin, FaInstagram } from "react-icons/fa";
+import { FaFacebook,  FaTwitter, FaLinkedin, FaInstagram } from "react-icons/fa";
+import { FaXTwitter } from "react-icons/fa6";
 import {
   COMPANY_ADDRESS,
   COPYRIGHT,
@@ -28,7 +29,7 @@ export default function Footer() {
               About Dr. Bridge
             </h4>
             <p className="text-blue-100 text-sm leading-relaxed">
-              Connecting healthcare professionals and patients through through
+              Connecting healthcare professionals and patients through
               our comprehensive doctor discovery and referral platform.
             </p>
           </div>
@@ -113,13 +114,19 @@ export default function Footer() {
                 href="#"
                 className="group p-3 rounded-full bg-blue-800/50 border border-blue-600/30 hover:border-blue-400 hover:bg-blue-600/30 transition-all duration-300 transform hover:scale-110"
               >
+                <FaFacebook className="w-5 h-5 text-blue-200 group-hover:text-white transition-colors duration-300" />
+              </a>
+              <a
+                href="#"
+                className="group p-3 rounded-full bg-blue-800/50 border border-blue-600/30 hover:border-blue-400 hover:bg-blue-600/30 transition-all duration-300 transform hover:scale-110"
+              >
                 <FaLinkedin className="w-5 h-5 text-blue-200 group-hover:text-white transition-colors duration-300" />
               </a>
               <a
                 href="#"
                 className="group p-3 rounded-full bg-blue-800/50 border border-blue-600/30 hover:border-blue-400 hover:bg-blue-600/30 transition-all duration-300 transform hover:scale-110"
               >
-                <FaTwitter className="w-5 h-5 text-blue-200 group-hover:text-white transition-colors duration-300" />
+                <FaXTwitter  className="w-5 h-5 text-blue-200 group-hover:text-white transition-colors duration-300" />
               </a>
             </div>
           </div>

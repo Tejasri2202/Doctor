@@ -156,38 +156,43 @@ const SubscriptionPanel: React.FC<SubscriptionPanelProps> = ({ stats = {} }) => 
     setEditDescriptions((prev) => prev.map((d, i) => (i === index ? value : d)));
   };
 
-  // Save only descriptions to the backend (title/fee remain unchanged)
-  const handleSaveDescriptions = async () => {
+  // Save all changes to the backend
+  const handleSaveSubscription = async () => {
     if (!selectedSubscription) return;
     try {
       setSaving(true);
 
-      // Optionally trim and remove fully empty descriptions
-      const payloadDescriptions = editDescriptions
-        .map((d) => d.trim())
-        .filter(() => true); // keep all trimmed strings, even empty; change filter to `d => d.length > 0` if you want to remove empties
-
-      const body = {
-        descriptions: payloadDescriptions,
+      // Prepare the payload with all editable fields
+      const payload = {
+        title: editTitle.trim(),
+        fee: Number(editFee),
+        descriptions: editDescriptions
+          .map((d) => d.trim())
+          .filter(() => true), // keep all trimmed strings, even empty
       };
 
-      await axios.put(`/api/subscription?id=${selectedSubscription._id}`, body);
+      await axios.put(`/api/subscription?id=${selectedSubscription._id}`, payload);
 
-      // Update local state to reflect new descriptions
+      // Update local state to reflect all changes
       setSubscriptions((prev) =>
         prev.map((sub) =>
           sub._id === selectedSubscription._id
-            ? { ...sub, descriptions: payloadDescriptions }
+            ? { 
+                ...sub, 
+                title: payload.title,
+                fee: payload.fee,
+                descriptions: payload.descriptions 
+              }
             : sub
         )
       );
 
       setEditModalOpen(false);
       setSelectedSubscription(null);
-      alert("Descriptions updated successfully!");
+      alert("Subscription updated successfully!");
     } catch (error) {
-      console.error("Failed to update descriptions:", error);
-      alert("Failed to update descriptions");
+      console.error("Failed to update subscription:", error);
+      alert("Failed to update subscription");
     } finally {
       setSaving(false);
     }
@@ -451,10 +456,10 @@ const SubscriptionPanel: React.FC<SubscriptionPanelProps> = ({ stats = {} }) => 
         </div>
       )}
 
-      {/* Edit Modal (with dynamic description inputs) */}
+      {/* Edit Modal - Updated Layout */}
       {editModalOpen && selectedSubscription && (
         <div className="fixed inset-0 backdrop-blur-md bg-white/30 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-xl shadow-2xl w-full max-w-lg p-6 relative">
+          <div className="bg-white rounded-xl shadow-2xl w-full max-w-2xl p-6 relative">
             <button
               onClick={() => setEditModalOpen(false)}
               className="absolute top-4 right-4 text-gray-400 hover:text-gray-600"
@@ -462,94 +467,113 @@ const SubscriptionPanel: React.FC<SubscriptionPanelProps> = ({ stats = {} }) => 
               <FiX className="w-6 h-6" />
             </button>
 
-            <h3 className="text-xl font-bold text-gray-900 mb-4">Edit Subscription - Descriptions</h3>
-
-            {/* Display title & fee as read-only (user requested title & fee stay constant) */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Plan Title</label>
-                <div className="px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-gray-900">
-                  {editTitle}
-                </div>
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Monthly Fee</label>
-                <div className="px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-gray-900">
-                  {formatFee(Number(editFee))}
-                </div>
-              </div>
-            </div>
-
-            {/* Dynamic description inputs */}
-            <div className="space-y-3">
-              <label className="block text-sm font-medium text-gray-700">Descriptions</label>
-
-              {editDescriptions.length === 0 && (
-                <div className="text-sm text-gray-500 mb-2">No description items — add one using the + button.</div>
-              )}
-
-              {editDescriptions.map((desc, i) => (
-                <div key={i} className="relative">
+            <h3 className="text-xl font-bold text-gray-900 mb-6">Edit Subscription</h3>
+            
+            <div className="space-y-6">
+              {/* Title and Fee - Side by Side */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                {/* Plan Title - Left Side */}
+                <div>
+                  <label htmlFor="plan-title" className="block text-sm font-medium text-gray-700 mb-2">
+                    Plan Title
+                  </label>
                   <input
                     type="text"
-                    value={desc}
-                    onChange={(e) => handleDescriptionChange(i, e.target.value)}
-                    placeholder={`Description ${i + 1}`}
-                    className="w-full pl-3 pr-10 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500"
+                    id="plan-title"
+                    value={editTitle}
+                    onChange={(e) => setEditTitle(e.target.value)}
+                    className="block w-full h-12 px-4 rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm"
+                    placeholder="Enter plan title"
                   />
-                  {/* per-field remove (small X) */}
+                </div>
+
+                {/* Monthly Fee - Right Side */}
+                <div>
+                  <label htmlFor="monthly-fee" className="block text-sm font-medium text-gray-700 mb-2">
+                    Monthly Fee ($)
+                  </label>
+                  <div className="flex rounded-md shadow-sm">
+                    {/* <span className="inline-flex items-center rounded-l-md border border-r-0 border-gray-300 bg-gray-50 px-6 text-gray-500 sm:text-sm h-12">
+                      $
+                    </span> */}
+                    <input
+                      type="number"
+                      id="monthly-fee"
+                      min="0"
+                      step="1.0"
+                      value={editFee}
+                      onChange={(e) => setEditFee(e.target.value)}
+                      className="block w-full min-w-0 flex-1 rounded-none rounded-r-md border-gray-300 focus:border-blue-500 focus:ring-blue-500 sm:text-sm h-12"
+                      placeholder="0.00"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Features Section */}
+              <div>
+                <div className="flex justify-between items-center mb-3">
+                  <label className="block text-sm font-medium text-gray-700">
+                    Features
+                  </label>
                   <button
                     type="button"
-                    onClick={() => removeDescriptionAt(i)}
-                    aria-label={`Remove description ${i + 1}`}
-                    className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 hover:text-red-600"
+                    onClick={addDescriptionField}
+                    className="text-sm text-blue-600 hover:text-blue-800 flex items-center gap-1 transition-colors"
                   >
-                    <FiX />
+                    <FiPlus className="w-4 h-4" /> Add Feature
                   </button>
                 </div>
-              ))}
-            </div>
+                
+                <div className="space-y-3">
+                  {editDescriptions.map((desc, index) => (
+                    <div key={index} className="flex items-start gap-3">
+                      <input
+                        type="text"
+                        value={desc}
+                        onChange={(e) => handleDescriptionChange(index, e.target.value)}
+                        className="flex-1 block w-full h-12 px-4 rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm"
+                        placeholder="Enter feature description"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => removeDescriptionAt(index)}
+                        className="text-red-500 hover:text-red-700 p-2 h-12 flex items-center justify-center transition-colors"
+                        title="Remove feature"
+                      >
+                        <FiX className="w-4 h-4" />
+                      </button>
+                    </div>
+                  ))}
+                  
+                  {editDescriptions.length === 0 && (
+                    <p className="text-sm text-gray-500 italic">No features added yet. Click "Add Feature" to start.</p>
+                  )}
+                </div>
+              </div>
 
-            {/* Footer: left '-' (remove last), middle Cancel + Save, right '+' (add) */}
-            <div className="mt-6 flex items-center justify-between">
-              {/* Remove last */}
-              <button
-                type="button"
-                onClick={removeLastDescriptionField}
-                className="flex items-center gap-2 px-3 py-2 rounded-md border border-gray-200 text-sm text-gray-700 hover:bg-gray-50"
-                title="Remove last description"
-              >
-                <FiMinus /> Remove
-              </button>
-
-              {/* Cancel / Save */}
-              <div className="flex items-center gap-3">
+              {/* Action Buttons */}
+              <div className="pt-6 flex justify-end gap-3 border-t border-gray-200">
                 <button
                   type="button"
                   onClick={() => setEditModalOpen(false)}
-                  className="px-4 py-2 text-sm font-medium text-gray-600 hover:text-gray-800"
+                  className="px-6 py-2.5 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors"
                 >
                   Cancel
                 </button>
                 <button
                   type="button"
-                  onClick={handleSaveDescriptions}
-                  disabled={saving}
-                  className="px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 disabled:opacity-60"
+                  onClick={handleSaveSubscription}
+                  disabled={saving || !editTitle.trim() || isNaN(Number(editFee))}
+                  className={`inline-flex justify-center px-6 py-2.5 text-sm font-medium text-white border border-transparent rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors ${
+                    saving || !editTitle.trim() || isNaN(Number(editFee))
+                      ? 'bg-blue-300 cursor-not-allowed'
+                      : 'bg-blue-600 hover:bg-blue-700'
+                  }`}
                 >
-                  {saving ? "Saving..." : "Save Changes"}
+                  {saving ? 'Saving...' : 'Save Changes'}
                 </button>
               </div>
-
-              {/* Add new */}
-              <button
-                type="button"
-                onClick={addDescriptionField}
-                className="flex items-center gap-2 px-3 py-2 rounded-md border border-gray-200 text-sm text-gray-700 hover:bg-gray-50"
-                title="Add new description"
-              >
-                <FiPlus /> Add
-              </button>
             </div>
           </div>
         </div>

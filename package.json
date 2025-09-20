@@ -13,6 +13,7 @@
     "axios": "^1.10.0",
     "bcryptjs": "^3.0.2",
     "firebase": "^12.2.1",
+    "firebase-admin": "^13.5.0",
     "framer-motion": "^12.23.0",
     "imagekit": "^6.0.0",
     "imagekit-javascript": "^4.0.1",

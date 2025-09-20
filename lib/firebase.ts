@@ -1,6 +1,5 @@
-// lib/firebase.ts
 import { initializeApp } from "firebase/app";
-import { getMessaging } from "firebase/messaging";
+import { getMessaging, Messaging } from "firebase/messaging";
 
 const firebaseConfig = {
   apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
@@ -11,5 +10,14 @@ const firebaseConfig = {
   appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID,
 };
 
+// Initialize Firebase
 const app = initializeApp(firebaseConfig);
-export const messaging = getMessaging(app);
+
+// Initialize Firebase Cloud Messaging and get a reference to the service
+let messaging: Messaging | null = null;
+
+if (typeof window !== "undefined") {
+  messaging = getMessaging(app);
+}
+
+export { messaging };

@@ -3,7 +3,8 @@
 import { useDoctorStore } from "@stores/doctorStore";
 import Link from "next/link";
 import { toast } from "react-toastify";
-import React, { useState, useRef } from "react";
+import { getDoctorReferral } from "service/apiService";
+import React, { useState, useRef, useEffect } from "react";
 import {
   FaUsers,
   FaTrophy,
@@ -46,8 +47,56 @@ interface UploadState {
 const DoctorDashboard: React.FC = () => {
   const doctor = useDoctorStore((state) => state.doctor) as Doctor | null;
   const updateDoctor = useDoctorStore((state) => state.updateDoctor);
-  const sent = useDoctorStore((state) => state.totalSentReferrals);
-  const received = useDoctorStore((state) => state.totalReceivedReferrals);
+  const [isLoading, setIsLoading] = useState(true);
+  const [referralCounts, setReferralCounts] = useState({
+    sent: 0,
+    received: 0
+  });
+
+  // Fetch referral counts to match the Referrals page
+  useEffect(() => {
+    const fetchReferralCounts = async () => {
+      if (!doctor?.id) return;
+      
+      try {
+        setIsLoading(true);
+        const response = await getDoctorReferral(doctor.id);
+        
+        // Log the full response to debug the structure
+        console.log('Referral API Response:', response);
+        
+        // Handle both possible response structures
+        const responseData = response.data?.data || response.data;
+        const sentReferrals = responseData?.sentReferrals || [];
+        const receivedReferrals = responseData?.receivedReferrals || [];
+        
+        const counts = {
+          sent: Array.isArray(sentReferrals) ? sentReferrals.length : 0,
+          received: Array.isArray(receivedReferrals) ? receivedReferrals.length : 0
+        };
+        
+        console.log('Calculated counts:', counts);
+        
+        // Update both local state and global store
+        setReferralCounts(counts);
+        updateDoctor({ 
+          totalSentReferrals: counts.sent, 
+          totalReceivedReferrals: counts.received 
+        });
+      } catch (error) {
+        console.error("Error fetching referral counts:", error);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+    
+    fetchReferralCounts();
+    
+    // Optional: Add an interval to refresh data periodically
+    const interval = setInterval(fetchReferralCounts, 30000); // Refresh every 30 seconds
+    
+    return () => clearInterval(interval);
+  }, [doctor?.id, updateDoctor]);
 
   const [uploading, setUploading] = useState<UploadState>({
     practiceLicense: false,
@@ -132,26 +181,15 @@ const DoctorDashboard: React.FC = () => {
     return !!(doctor?.documents && doctor.documents[docType]);
   };
 
-  // Function to determine subscription status
+  // Function to determine subscription status (as requested):
+  // Only rely on the boolean isSubscribed
   const getSubscriptionStatus = () => {
-    if (!doctor) return { status: "Inactive", isActive: false };
-
-    // Check if doctor has an active subscription
-    const isSubscribed = doctor.isSubscribed || false;
-    const subscriptionStatus = doctor.subscriptionStatus || "expired";
-    
-    // If isSubscribed is true and subscription status is active, show active
-    if (isSubscribed && subscriptionStatus === "active") {
-      return { status: "Active", isActive: true };
-    }
-    
-    // If subscription is expired or canceled, show inactive
-    if (subscriptionStatus === "expired" || subscriptionStatus === "canceled") {
-      return { status: "Inactive", isActive: false };
-    }
-    
-    // Default to inactive if isSubscribed is false
-    return { status: "Inactive", isActive: false };
+    if (!doctor) return { status: "Inactive", isActive: false } as const;
+    const isSubscribed = Boolean(doctor.isSubscribed);
+    return {
+      status: isSubscribed ? "Active" : "Inactive",
+      isActive: isSubscribed,
+    } as const;
   };
 
   const subscriptionInfo = getSubscriptionStatus();
@@ -162,28 +200,32 @@ const DoctorDashboard: React.FC = () => {
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         {/* Referrals Card */}
         <div className="bg-white rounded-lg shadow-md p-4">
-          <h3 className="text-gray-600 text-md font-medium mb-4">Referrals</h3>
+          <h3 className="text-gray-600 text-xs font-medium mb-4">Referrals</h3>
           <div className="grid grid-cols-3 gap-4">
             {/* Total */}
             <div className="flex flex-col items-center text-center">
-              <FaUsers className="w-6 h-6 text-blue-500 mb-2" />
+              {/* <FaUsers className="w-6 h-6 text-blue-500 mb-2" /> */}
               <p className="text-lg font-bold text-gray-900 mb-1">
-                {(sent ?? 0) + (received ?? 0)}
+                {isLoading ? '...' : (referralCounts.sent + referralCounts.received).toLocaleString()}
               </p>
               <p className="text-xs text-gray-500">Total</p>
             </div>
             
             {/* Sent */}
             <div className="flex flex-col items-center text-center border-l border-gray-200">
-              <FaPaperPlane className="w-6 h-6 text-blue-500 mb-2" />
-              <p className="text-lg font-bold text-gray-900 mb-1">{sent ?? 0}</p>
+              {/* <FaPaperPlane className="w-6 h-6 text-blue-500 mb-2" /> */}
+              <p className="text-lg font-bold text-gray-900 mb-1">
+                {isLoading ? '...' : referralCounts.sent.toLocaleString()}
+              </p>
               <p className="text-xs text-gray-500">Sent</p>
             </div>
             
             {/* Received */}
             <div className="flex flex-col items-center text-center border-l border-gray-200">
-              <FaInbox className="w-6 h-6 text-blue-500 mb-2" />
-              <p className="text-lg font-bold text-gray-900 mb-1">{received ?? 0}</p>
+              {/* <FaInbox className="w-6 h-6 text-blue-500 mb-2" /> */}
+              <p className="text-lg font-bold text-gray-900 mb-1">
+                {isLoading ? '...' : referralCounts.received.toLocaleString()}
+              </p>
               <p className="text-xs text-gray-500">Received</p>
             </div>
           </div>
@@ -198,8 +240,8 @@ const DoctorDashboard: React.FC = () => {
             <div className="flex items-center gap-2">
               <FaTrophy className={`w-4 h-4 ${subscriptionInfo.isActive ? 'text-green-500' : 'text-gray-400'}`} />
               <span className={`px-2 py-1 rounded-full text-xs font-medium ${
-                subscriptionInfo.isActive 
-                  ? 'bg-green-100 text-green-800' 
+                subscriptionInfo.isActive
+                  ? 'bg-green-100 text-green-800'
                   : 'bg-yellow-100 text-yellow-800'
               }`}>
                 {subscriptionInfo.status}

@@ -37,8 +37,8 @@ export default function ChangePasswordModal({
     if (!newPassword) {
       newErrors.newPassword = "New password is required";
       valid = false;
-    } else if (newPassword.length < 6) {
-      newErrors.newPassword = "New password must be at least 6 characters";
+    } else if (newPassword.length < 4) {
+      newErrors.newPassword = "New password must be at least 4 characters";
       valid = false;
     }
 

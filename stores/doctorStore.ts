@@ -28,6 +28,13 @@ type Doctor = {
     facebook?: string;
     linkedin?: string;
   };
+  // Subscription fields (mirrors backend DoctorSchema)
+  isSubscribed?: boolean;
+  subscriptionStatus?: "active" | "expired" | "canceled";
+  subscriptionStartDate?: string | Date;
+  subscriptionEndDate?: string | Date;
+  subscriptionDuration?: number;
+  subscriptionPlan?: string; // typically the Subscription _id
   schedule: Array<{
     day: string;
     timeSlots: Array<{

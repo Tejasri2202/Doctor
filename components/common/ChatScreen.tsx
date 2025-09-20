@@ -5,6 +5,9 @@ import React, { useState, useEffect, useRef } from "react";
 import { FiSearch, FiSend, FiMessageSquare } from "react-icons/fi";
 import { IoCheckmarkDone } from "react-icons/io5";
 import { getContacts, getMessages } from "service/apiService";
+// Add to your imports
+import { messaging } from "@lib/firebase";
+import { getToken, onMessage } from "firebase/messaging";
 
 interface Contact {
   id: string;
@@ -28,7 +31,7 @@ interface Message {
 interface ChatScreenProps {
   doctorId?: string;
   onContactSelect?: (contactData: Contact) => void;
-  currentView?: 'main' | 'chat';
+  currentView?: "main" | "chat";
   selectedContactData?: Contact | null;
 }
 
@@ -79,11 +82,11 @@ const groupMessagesByDate = (
   return grouped;
 };
 
-const ChatScreen: React.FC<ChatScreenProps> = ({ 
-  doctorId, 
+const ChatScreen: React.FC<ChatScreenProps> = ({
+  doctorId,
   onContactSelect,
-  currentView = 'main',
-  selectedContactData 
+  currentView = "main",
+  selectedContactData,
 }) => {
   const doctor = useDoctorStore((state) => state.doctor);
   const [contacts, setContacts] = useState<Contact[]>([]);
@@ -96,6 +99,68 @@ const ChatScreen: React.FC<ChatScreenProps> = ({
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState<"messages" | "doctors">("doctors");
   const messagesEndRef = useRef<HTMLDivElement>(null);
+
+  // Add this useEffect to your component for notification setup
+  useEffect(() => {
+    const setupNotifications = async () => {
+      if (!doctor?.id) return;
+
+      try {
+        const permission = await Notification.requestPermission();
+        if (permission === "granted") {
+          console.log("Notification permission granted.");
+
+          // Get the FCM token
+          const token = await getToken(messaging!, {
+            vapidKey: process.env.NEXT_PUBLIC_FIREBASE_VAPID_KEY,
+          });
+
+          if (token) {
+            // Send token to your server
+            const response = await fetch("/api/push-token", {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+              },
+              body: JSON.stringify({
+                userId: doctor.id,
+                token: token,
+              }),
+            });
+
+            if (response.ok) {
+              console.log("FCM token saved to server");
+            } else {
+              console.error("Failed to save token to server");
+            }
+          } else {
+            console.log("No registration token available.");
+          }
+        } else {
+          console.log("Unable to get permission to notify.");
+        }
+      } catch (error) {
+        console.error("Error setting up notifications:", error);
+      }
+    };
+
+    // Setup listener for foreground messages
+    const unsubscribe = onMessage(messaging!, (payload) => {
+      console.log("Message received in foreground:", payload);
+      // You can display a custom notification UI here if needed
+      if (payload.notification) {
+        const { title, body } = payload.notification;
+        // Show a toast or custom notification
+      }
+    });
+
+    setupNotifications();
+
+    // Cleanup function
+    return () => {
+      unsubscribe(); // Remove the message listener
+    };
+  }, [doctor?.id]);
 
   useEffect(() => {
     const fetchContacts = async () => {
@@ -320,7 +385,7 @@ const ChatScreen: React.FC<ChatScreenProps> = ({
   };
 
   // If we're in chat view (currentView === 'chat'), show the chat interface without header
-  if (currentView === 'chat' && selectedContact && selectedContactData) {
+  if (currentView === "chat" && selectedContact && selectedContactData) {
     return (
       <div className="flex flex-col h-full">
         {/* Online status indicator */}

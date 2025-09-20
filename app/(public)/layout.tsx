@@ -8,6 +8,7 @@ import "react-toastify/dist/ReactToastify.css";
 import "../globals.css";
 import ScrollToTop from "@components/public/ScrollToTop";
 import ChatWidget from "@components/common/ChatWidget";
+import ServiceWorkerRegister from "@components/common/ServiceWorkerRegister";
 
 const inter = Inter({ subsets: ["latin"] });
 
@@ -43,6 +44,7 @@ export default function RootLayout({
         <Footer />
         <ScrollToTop />
         <ChatWidget />
+        <ServiceWorkerRegister />
       </body>
     </html>
   );

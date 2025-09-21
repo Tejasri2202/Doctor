@@ -159,7 +159,7 @@ export default function ProfileImageUpload({
       <div className="relative">
         <div
           onClick={handleImageClick}
-          className="w-12 h-12 md:w-10 md:h-10 rounded-full border-2 border-gray-300 bg-gray-100 flex items-center justify-center cursor-pointer hover:border-cyan-400 hover:bg-cyan-50 transition-all duration-200 overflow-hidden group"
+          className="w-16 h-16 md:w-14 md:h-14 rounded-full border-2 border-gray-300 bg-gray-100 flex items-center justify-center cursor-pointer hover:border-cyan-400 hover:bg-cyan-50 transition-all duration-200 overflow-hidden group"
         >
           {previewUrl ? (
             <img
@@ -168,18 +168,18 @@ export default function ProfileImageUpload({
               className="w-full h-full object-cover rounded-full"
             />
           ) : (
-            <FiUser className="w-5 h-5 md:w-4 md:h-4 text-gray-400 group-hover:text-cyan-500" />
+            <FiUser className="w-7 h-7 md:w-6 md:h-6 text-gray-400 group-hover:text-cyan-500" />
           )}
           
           {/* Camera overlay */}
           <div className="absolute inset-0 bg-black bg-opacity-40 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-200">
-            <FiCamera className="w-4 h-4 text-white" />
+            <FiCamera className="w-5 h-5 text-white" />
           </div>
         </div>
 
         {(isUploading || isRemoving) && (
           <div className="absolute inset-0 rounded-full bg-black bg-opacity-50 flex items-center justify-center">
-            <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+            <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
           </div>
         )}
 

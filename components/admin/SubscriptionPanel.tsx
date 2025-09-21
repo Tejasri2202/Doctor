@@ -332,7 +332,7 @@ const SubscriptionPanel: React.FC<SubscriptionPanelProps> = ({ stats = {} }) => 
                         <div>
                           <p className="font-medium text-gray-900">{t.doctorName}</p>
                           <p className="text-sm text-gray-500">
-                            {t.plan} - ${t.amount}
+                            {t.plan} -  ₹{t.amount}
                           </p>
                         </div>
                         <span className={`px-2.5 py-0.5 text-xs font-medium rounded-full ${
@@ -389,7 +389,7 @@ const SubscriptionPanel: React.FC<SubscriptionPanelProps> = ({ stats = {} }) => 
                         <FaCalendarAlt className="w-3 h-3 mr-2 text-gray-400" />
                         {new Date(transaction.dateSubscribed).toLocaleDateString()} - {new Date(transaction.dateToExpire).toLocaleDateString()}
                       </td>
-                      <td className="px-6 py-4 text-sm font-medium text-gray-900">${transaction.amount}</td>
+                      <td className="px-6 py-4 text-sm font-medium text-gray-900"> ₹{transaction.amount}</td>
                       <td className="px-6 py-4">
                         <span className={`px-2.5 py-0.5 text-xs font-medium rounded-full ${
                           transaction.status === "completed" ? "bg-green-100 text-green-800" : "bg-red-100 text-red-800"
@@ -490,7 +490,7 @@ const SubscriptionPanel: React.FC<SubscriptionPanelProps> = ({ stats = {} }) => 
                 {/* Monthly Fee - Right Side */}
                 <div>
                   <label htmlFor="monthly-fee" className="block text-sm font-medium text-gray-700 mb-2">
-                    Monthly Fee ($)
+                    Monthly Fee (₹)
                   </label>
                   <div className="flex rounded-md shadow-sm">
                     {/* <span className="inline-flex items-center rounded-l-md border border-r-0 border-gray-300 bg-gray-50 px-6 text-gray-500 sm:text-sm h-12">

@@ -118,7 +118,6 @@ export default function Header() {
                       </span> */}
                       <Link
                         href="/dashboard/account"
-                        target="_blank"
                         onClick={() => setIsProfileDropdownOpen(false)}
                         className="block px-4 py-2 text-gray-700 hover:bg-gray-100"
                       >

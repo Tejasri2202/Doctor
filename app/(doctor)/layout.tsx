@@ -116,7 +116,7 @@ export default function DoctorDashboardLayout({
                   href="/"
                   className="px-4 py-2 text-sm bg-white hover:bg-gray-200 text-gray-700 rounded-md transition-colors text-center"
                 >
-                  Back to Profile
+                  Back to Home
                 </Link>
 
                 {/* Save Changes Button - Third in order */}

@@ -6,7 +6,11 @@ import Subscription from "@models/SubscriptionSchema";
 import { Types } from "mongoose";
 
 interface SubscriptionMap {
-  [key: string]: string;
+  [key: string]: {
+    title: string;
+    durations: any[];
+    isFree: boolean;
+  };
 }
 
 interface DoctorMap {
@@ -25,7 +29,11 @@ export async function GET(req: Request) {
     const allSubscriptions = await Subscription.find().lean();
     const subscriptionMap: SubscriptionMap = {};
     allSubscriptions.forEach((sub: any) => {
-      subscriptionMap[sub._id.toString()] = sub.title;
+      subscriptionMap[sub._id.toString()] = {
+        title: sub.title,
+        durations: sub.durations || [],
+        isFree: sub.isFree || false,
+      };
     });
 
     // 2. Get all transactions and doctor IDs for joining
@@ -77,8 +85,32 @@ export async function GET(req: Request) {
       .slice(0, 5)
       .map((txn: any) => {
         const doctor = doctorMap[txn.doctorId];
-        const planName =
-          subscriptionMap[txn.planId] || `Plan (${txn.durationMonths} Month)`;
+        const subscriptionInfo = subscriptionMap[txn.planId];
+
+        // Get the plan name with duration
+        let planName = `Plan (${txn.durationMonths} Month${
+          txn.durationMonths > 1 ? "s" : ""
+        })`;
+        if (subscriptionInfo) {
+          if (subscriptionInfo.isFree) {
+            // For Free plan, just show the title
+            planName = `${subscriptionInfo.title} Plan`;
+          } else {
+            // For paid plans, find the matching duration
+            const durationInfo = subscriptionInfo.durations.find(
+              (d: any) => d.months === txn.durationMonths
+            );
+
+            if (durationInfo) {
+              planName = `${subscriptionInfo.title} Plan (${durationInfo.label})`;
+            } else {
+              planName = `${subscriptionInfo.title} Plan (${
+                txn.durationMonths
+              } Month${txn.durationMonths > 1 ? "s" : ""})`;
+            }
+          }
+        }
+
         const subscriptionStart = new Date(txn.paymentDate);
         const expiryDate = new Date(subscriptionStart);
         expiryDate.setMonth(expiryDate.getMonth() + txn.durationMonths);
@@ -100,8 +132,32 @@ export async function GET(req: Request) {
     // 6. Format all transactions for table
     const formattedTransactions = allTransactions.map((txn: any) => {
       const doctor = doctorMap[txn.doctorId];
-      const planName =
-        subscriptionMap[txn.planId] || `Plan (${txn.durationMonths} Month)`;
+      const subscriptionInfo = subscriptionMap[txn.planId];
+
+      // Get the plan name with duration
+      let planName = `Plan (${txn.durationMonths} Month${
+        txn.durationMonths > 1 ? "s" : ""
+      })`;
+      if (subscriptionInfo) {
+        if (subscriptionInfo.isFree) {
+          // For Free plan, just show the title
+          planName = `${subscriptionInfo.title} Plan`;
+        } else {
+          // For paid plans, find the matching duration
+          const durationInfo = subscriptionInfo.durations.find(
+            (d: any) => d.months === txn.durationMonths
+          );
+
+          if (durationInfo) {
+            planName = `${subscriptionInfo.title} Plan (${durationInfo.label})`;
+          } else {
+            planName = `${subscriptionInfo.title} Plan (${
+              txn.durationMonths
+            } Month${txn.durationMonths > 1 ? "s" : ""})`;
+          }
+        }
+      }
+
       const subscriptionStart = new Date(txn.paymentDate);
       const expiryDate = new Date(subscriptionStart);
       expiryDate.setMonth(expiryDate.getMonth() + txn.durationMonths);

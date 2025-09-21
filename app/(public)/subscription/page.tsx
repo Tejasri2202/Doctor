@@ -8,7 +8,6 @@ import {
   FaArrowRight,
   FaSpinner,
   FaExclamationTriangle,
-  FaTimes,
   FaCalendarAlt,
 } from "react-icons/fa";
 import { useEffect, useState } from "react";
@@ -17,22 +16,25 @@ import axios from "axios";
 import { useDoctorStore } from "@stores/doctorStore";
 import DoctorLoginModal from "@components/public/DoctorLoginModal";
 
-interface SubscriptionPlan {
-  _id: string;
-  title: string;
-  fee: number;
-  descriptions: string[];
-  createdAt: string;
-  updatedAt: string;
-  __v: number;
-}
-
 interface SubscriptionDuration {
   months: number;
   label: string;
   discount?: number;
   totalAmount: number;
   monthlyEquivalent: number;
+}
+
+interface SubscriptionPlan {
+  _id: string;
+  title: string;
+  isFree: boolean;
+  baseMonthlyFee: number;
+  descriptions: string[];
+  durations: SubscriptionDuration[];
+  isPopular: boolean;
+  createdAt: string;
+  updatedAt: string;
+  __v: number;
 }
 
 // Razorpay utility functions
@@ -107,30 +109,6 @@ export default function SubscriptionPage() {
 
   const doctor = useDoctorStore((state) => state.doctor);
 
-  // Subscription duration options
-  const subscriptionDurations: SubscriptionDuration[] = [
-    {
-      months: 1,
-      label: "1 Month",
-      totalAmount: 2000,
-      monthlyEquivalent: 2000,
-    },
-    {
-      months: 6,
-      label: "6 Months",
-      discount: 17,
-      totalAmount: 10000,
-      monthlyEquivalent: 1667,
-    },
-    {
-      months: 12,
-      label: "12 Months",
-      discount: 37,
-      totalAmount: 15000,
-      monthlyEquivalent: 1250,
-    },
-  ];
-
   useEffect(() => {
     const fetchSubscriptionPlans = async () => {
       try {
@@ -139,11 +117,12 @@ export default function SubscriptionPage() {
         const plans = await getSubscriptions();
         setSubscriptionPlans(plans);
 
-        // Initialize selected durations for each paid plan
+        // Initialize selected durations for paid plans
         const initialDurations: { [key: string]: number } = {};
         plans.forEach((plan: SubscriptionPlan) => {
-          if (plan.fee > 0) {
-            initialDurations[plan._id] = 1; // Default to 1 month
+          if (!plan.isFree && plan.durations && plan.durations.length > 0) {
+            // Default to the first duration option
+            initialDurations[plan._id] = plan.durations[0].months;
           }
         });
         setSelectedDurations(initialDurations);
@@ -162,9 +141,7 @@ export default function SubscriptionPage() {
     plan: SubscriptionPlan,
     durationMonths: number = 1
   ) => {
-    if (plan.fee === 0) {
-      // Handle free plan registration
-      // You can redirect to registration page or show a form
+    if (plan.isFree) {
       return;
     }
 
@@ -179,16 +156,22 @@ export default function SubscriptionPage() {
     initiatePayment(plan, durationMonths);
   };
 
-  const getSelectedDuration = (planId: string) => {
+  const getSelectedDuration = (planId: string): SubscriptionDuration | null => {
+    const plan = subscriptionPlans.find((p) => p._id === planId);
+    if (!plan || !plan.durations || plan.durations.length === 0) return null;
+
     return (
-      subscriptionDurations.find(
-        (d) => d.months === selectedDurations[planId]
-      ) || subscriptionDurations[0]
+      plan.durations.find((d) => d.months === selectedDurations[planId]) ||
+      plan.durations[0]
     );
   };
 
-  const calculateSavings = (duration: SubscriptionDuration) => {
-    const standardPrice = 2000 * duration.months;
+  const calculateSavings = (
+    plan: SubscriptionPlan,
+    duration: SubscriptionDuration
+  ) => {
+    if (!plan.baseMonthlyFee) return 0;
+    const standardPrice = plan.baseMonthlyFee * duration.months;
     return standardPrice - duration.totalAmount;
   };
 
@@ -207,9 +190,11 @@ export default function SubscriptionPage() {
         throw new Error("Failed to load payment gateway");
       }
 
-      const duration =
-        subscriptionDurations.find((d) => d.months === durationMonths) ||
-        subscriptionDurations[0];
+      const duration = plan.durations?.find((d) => d.months === durationMonths);
+      if (!duration) {
+        throw new Error("Selected duration not found");
+      }
+
       const amount = duration.totalAmount;
 
       // Create order on server using axios
@@ -394,20 +379,21 @@ export default function SubscriptionPage() {
 
     return (
       <div className="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto">
-        {subscriptionPlans.map((plan, index) => {
-          const isFree = plan.fee === 0;
-          const isSpecialist = plan.title === "Specialist Plan";
+        {subscriptionPlans.map((plan) => {
+          const isFree = plan.isFree;
+          const isPopular = plan.isPopular;
+          const selectedDuration = getSelectedDuration(plan._id);
 
           return (
             <div
               key={plan._id}
               className={`bg-white rounded-lg p-6 shadow-lg ${
-                isSpecialist
+                isPopular
                   ? "border-2 border-blue-500 relative"
                   : "border border-gray-200"
               } flex flex-col`}
             >
-              {isSpecialist && (
+              {isPopular && (
                 <div className="absolute top-0 left-1/2 transform -translate-x-1/2 -translate-y-1/2">
                   <span className="bg-blue-500 text-white px-4 py-1 rounded-full text-sm font-semibold">
                     Most Popular
@@ -427,48 +413,49 @@ export default function SubscriptionPage() {
                   </div>
                 ) : (
                   <div className="mb-4">
-                    <div className="flex flex-row gap-2 mb-3">
-                      {subscriptionDurations.map((duration) => (
-                        <DurationOption
-                          key={duration.months}
-                          planId={plan._id}
-                          duration={duration}
-                        />
-                      ))}
-                    </div>
-
-                    <div className="bg-blue-50 rounded-lg p-3">
-                      <div className="flex justify-between items-center">
-                        <div className="flex items-center">
-                          <FaCalendarAlt className="w-4 h-4 text-blue-600 mr-2" />
-                          <span className="font-medium text-sm">
-                            {getSelectedDuration(plan._id).months}-Month Plan
-                          </span>
+                    {plan.durations && plan.durations.length > 0 && (
+                      <>
+                        <div className="flex flex-row gap-2 mb-3">
+                          {plan.durations.map((duration) => (
+                            <DurationOption
+                              key={duration.months}
+                              planId={plan._id}
+                              duration={duration}
+                            />
+                          ))}
                         </div>
-                        <div className="text-right">
-                          <div className="font-bold text-gray-900">
-                            ₹
-                            {getSelectedDuration(
-                              plan._id
-                            ).totalAmount.toLocaleString()}
+
+                        <div className="bg-blue-50 rounded-lg p-3">
+                          <div className="flex justify-between items-center">
+                            <div className="flex items-center">
+                              <FaCalendarAlt className="w-4 h-4 text-blue-600 mr-2" />
+                              <span className="font-medium text-sm">
+                                {selectedDuration?.months}-Month Plan
+                              </span>
+                            </div>
+                            <div className="text-right">
+                              <div className="font-bold text-gray-900">
+                                ₹
+                                {selectedDuration?.totalAmount.toLocaleString()}
+                              </div>
+                              {selectedDuration?.months &&
+                                selectedDuration.months > 1 && (
+                                  <div className="text-xs text-gray-600">
+                                    ₹
+                                    {selectedDuration?.monthlyEquivalent.toLocaleString()}
+                                    /mo
+                                  </div>
+                                )}
+                            </div>
                           </div>
-                          {getSelectedDuration(plan._id).months > 1 && (
-                            <div className="text-xs text-gray-600">
-                              ₹
-                              {getSelectedDuration(
-                                plan._id
-                              ).monthlyEquivalent.toLocaleString()}
-                              /mo
+                          {(selectedDuration?.discount ?? 0) > 0 && (
+                            <div className="text-xs text-green-600 mt-1 text-center">
+                              Save {selectedDuration?.discount}%
                             </div>
                           )}
                         </div>
-                      </div>
-                      {getSelectedDuration(plan._id).discount && (
-                        <div className="text-xs text-green-600 mt-1 text-center">
-                          Save {getSelectedDuration(plan._id).discount}%
-                        </div>
-                      )}
-                    </div>
+                      </>
+                    )}
                   </div>
                 )}
                 <p className="text-sm text-gray-500">
@@ -510,9 +497,7 @@ export default function SubscriptionPage() {
                         Processing...
                       </>
                     ) : (
-                      `Subscribe Now - ₹${getSelectedDuration(
-                        plan._id
-                      ).totalAmount.toLocaleString()}`
+                      `Subscribe Now - ₹${selectedDuration?.totalAmount.toLocaleString()}`
                     )}
                   </button>
                 )}

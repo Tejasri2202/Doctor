@@ -28,6 +28,8 @@ type Doctor = {
     facebook?: string;
     linkedin?: string;
   };
+  totalSentReferrals?: number;
+  totalReceivedReferrals?: number;
   // Subscription fields (mirrors backend DoctorSchema)
   isSubscribed?: boolean;
   subscriptionStatus?: "active" | "expired" | "canceled";

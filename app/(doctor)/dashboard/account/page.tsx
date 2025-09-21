@@ -27,17 +27,6 @@ interface DoctorDocument {
   identityProof?: string;
 }
 
-interface Doctor {
-  id: string;
-  status: "pending" | "approved" | "rejected";
-  name: string;
-  documents?: DoctorDocument;
-  isSubscribed?: boolean;
-  subscriptionStatus?: "active" | "expired" | "canceled";
-  subscriptionStartDate?: string;
-  subscriptionEndDate?: string;
-}
-
 interface UploadState {
   practiceLicense: boolean;
   medicalCertificate: boolean;
@@ -45,7 +34,7 @@ interface UploadState {
 }
 
 const DoctorDashboard: React.FC = () => {
-  const doctor = useDoctorStore((state) => state.doctor) as Doctor | null;
+  const doctor = useDoctorStore((state) => state.doctor);
   const updateDoctor = useDoctorStore((state) => state.updateDoctor);
   const [isLoading, setIsLoading] = useState(true);
   const [referralCounts, setReferralCounts] = useState({

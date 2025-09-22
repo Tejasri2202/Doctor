@@ -13,7 +13,7 @@ const firebaseConfig = {
 // Initialize Firebase
 const app = initializeApp(firebaseConfig);
 
-// Initialize Firebase Cloud Messaging and get a reference to the service
+// Initialize Firebase Cloud Messaging and get a reference to the servicess
 let messaging: Messaging | null = null;
 
 if (typeof window !== "undefined") {

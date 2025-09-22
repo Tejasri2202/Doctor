@@ -4,15 +4,38 @@ import { useDoctorStore } from "@stores/doctorStore";
 import ProfileImageUpload from "@components/ProfileImageUpload";
 
 const specialties = [
-  "Cardiology",
-  "Neurology",
-  "Pediatrics",
-  "Orthopedics",
-  "Dermatology",
-  "Ophthalmology",
-  "Pulmonology",
-  "Gastroenterology",
-  "General Practice",
+"Immunology",
+"Anesthesiology",
+"Cardiology",
+"Critical Care Specialist",
+"dentistry",
+"Dermatology",
+"Endocrinology",
+"Otolaryngology",
+"Gastroenterology",
+"Gynecology",
+"Hematology",
+"Internist (Internal Medicine)",
+"laparoscopic surgeon",
+"Nephrology",
+"Neurology",
+"Oncology",
+"Ophthalmology",
+"Orthopedic Surgeon",
+"Pathologist",
+"Pediatrician",
+"Physiotherapy",
+"Plastic Surgeon",
+"Psychiatrist",
+"Pulmonologist",
+"Radiology",
+"Rheumatology",
+"Surgeon (General)",
+"Urology",
+"Intensivist",
+"Infectious Disease Specialist",
+"Occupational Medicine Specialist",
+"Neonatology",
 ];
 
 export const BasicInfoCard = () => {
@@ -57,31 +80,31 @@ export const BasicInfoCard = () => {
   };
 
   return (
-    <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6 relative">
-      {/* Profile Image Upload - Top Right Corner */}
-      <div className="absolute top-4 right-4">
-        <div className="flex flex-col items-center space-y-2">
-          <div className="w-20 h-20 md:w-24 md:h-24">
-            <ProfileImageUpload
-              doctorId={doctor.id}
-              currentImage={doctor.image}
-              onImageUpdate={handleImageUpdate}
-              independent={false} // Set to false to sync with store
-              skipApiUpload={false} // Set to false to enable API calls
-            />
-          </div>
-          <span className="text-xs text-gray-500 text-center">
-            Profile Photo
-          </span>
-        </div>
-      </div>
-
-      {/* Header with extra right padding to avoid overlap */}
-      <div className="flex items-center mb-6 pr-32">
+    <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+      {/* Header */}
+      <div className="flex items-center mb-6">
         <div className="w-1 h-8 bg-cyan-500 mr-3 rounded-full"></div>
         <h2 className="text-xl font-semibold text-gray-800">
           Basic Information
         </h2>
+      </div>
+
+      {/* Profile Image Section - Below header, above form fields */}
+      <div className="flex items-center mb-8">
+        <div className="flex-shrink-0">
+          <ProfileImageUpload
+            doctorId={doctor.id}
+            currentImage={doctor.image}
+            onImageUpdate={handleImageUpdate}
+            independent={false} // Set to false to sync with store
+            skipApiUpload={false} // Set to false to enable API calls
+          />
+        </div>
+        <div className="ml-4">
+          <span className="text-sm font-medium text-gray-700">
+            Profile Photo
+          </span>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">

@@ -185,15 +185,14 @@ const DoctorDashboard: React.FC = () => {
 
   return (
     <div className="p-4 space-y-4">
-      {/* First Row - 3 Cards */}
+      {/* First Row - Cards */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        {/* Referrals Card */}
+        {/* Referrals Card - Always visible */}
         <div className="bg-white rounded-lg shadow-md p-4">
           <h3 className="text-gray-600 text-xs font-medium mb-4">Referrals</h3>
           <div className="grid grid-cols-3 gap-4">
             {/* Total */}
             <div className="flex flex-col items-center text-center">
-              {/* <FaUsers className="w-6 h-6 text-blue-500 mb-2" /> */}
               <p className="text-lg font-bold text-gray-900 mb-1">
                 {isLoading ? '...' : (referralCounts.sent + referralCounts.received).toLocaleString()}
               </p>
@@ -202,7 +201,6 @@ const DoctorDashboard: React.FC = () => {
             
             {/* Sent */}
             <div className="flex flex-col items-center text-center border-l border-gray-200">
-              {/* <FaPaperPlane className="w-6 h-6 text-blue-500 mb-2" /> */}
               <p className="text-lg font-bold text-gray-900 mb-1">
                 {isLoading ? '...' : referralCounts.sent.toLocaleString()}
               </p>
@@ -211,7 +209,6 @@ const DoctorDashboard: React.FC = () => {
             
             {/* Received */}
             <div className="flex flex-col items-center text-center border-l border-gray-200">
-              {/* <FaInbox className="w-6 h-6 text-blue-500 mb-2" /> */}
               <p className="text-lg font-bold text-gray-900 mb-1">
                 {isLoading ? '...' : referralCounts.received.toLocaleString()}
               </p>
@@ -220,50 +217,57 @@ const DoctorDashboard: React.FC = () => {
           </div>
         </div>
 
-        {/* Subscription Card */}
-        <div className="bg-white rounded-lg shadow-md p-4">
-          <h3 className="text-gray-600 text-xs font-medium mb-1">
-            Subscription
-          </h3>
-          <div className="flex justify-between items-center">
-            <div className="flex items-center gap-2">
-              <FaTrophy className={`w-4 h-4 ${subscriptionInfo.isActive ? 'text-green-500' : 'text-gray-400'}`} />
-              <span className={`px-2 py-1 rounded-full text-xs font-medium ${
-                subscriptionInfo.isActive
-                  ? 'bg-green-100 text-green-800'
-                  : 'bg-yellow-100 text-yellow-800'
-              }`}>
-                {subscriptionInfo.status}
-              </span>
-            </div>
-            {!subscriptionInfo.isActive && (
-              <button className="bg-blue-500 hover:bg-blue-600 text-white px-3 py-1 rounded-md text-xs font-medium transition-colors">
-                Upgrade
-              </button>
-            )}
-            {subscriptionInfo.isActive && (
-              <button className="bg-transparent border border-green-500 hover:bg-green-50 text-green-500 px-3 py-1 rounded-md text-xs font-medium transition-colors">
-                Manage
-              </button>
-            )}
-          </div>
-        </div>
+        {/* Only show Subscription and Payment Method cards for specialists */}
+        {doctor?.planType === 'specialist' && (
+          <>
+            {/* Subscription Card */}
+            <div className="bg-white rounded-lg shadow-md p-4">
+              <h3 className="text-gray-600 text-xs font-medium mb-1">
+                Subscription
+              </h3>
+              <div className="flex justify-between items-center">
+                <div className="flex items-center gap-2">
+                  <FaTrophy className={`w-4 h-4 ${subscriptionInfo.isActive ? 'text-green-500' : 'text-gray-400'}`} />
+                  <span className={`px-2 py-1 rounded-full text-xs font-medium ${
+                    subscriptionInfo.isActive
+                      ? 'bg-green-100 text-green-800'
+                      : 'bg-yellow-100 text-yellow-800'
+                  }`}>
+                    {subscriptionInfo.status}
+                  </span>
+                </div>
+                {!subscriptionInfo.isActive ? (
+                  <Link href="/subscription">
 
-        {/* Payment Method Card */}
-        <div className="bg-white rounded-lg shadow-md p-4">
-          <h3 className="text-gray-600 text-xs font-medium mb-1">
-            Payment Method
-          </h3>
-          <div className="flex justify-between items-center">
-            <div className="flex items-center gap-2">
-              <FaCreditCard className="w-4 h-4 text-gray-400" />
-              <span className="text-gray-500 text-xs">Not Set</span>
+                  <button className="bg-blue-500 hover:bg-blue-600 text-white px-3 py-1 rounded-md text-xs font-medium transition-colors">
+                    Upgrade
+                  </button>
+                  </Link>
+                ) : (
+                  <button className="bg-transparent border border-green-500 hover:bg-green-50 text-green-500 px-3 py-1 rounded-md text-xs font-medium transition-colors">
+                    Manage
+                  </button>
+                )}
+              </div>
             </div>
-            <button className="bg-transparent border border-blue-500 hover:bg-blue-50 text-blue-500 px-3 py-1 rounded-md text-xs font-medium transition-colors">
-              Update
-            </button>
-          </div>
-        </div>
+
+            {/* Payment Method Card */}
+            <div className="bg-white rounded-lg shadow-md p-4">
+              <h3 className="text-gray-600 text-xs font-medium mb-1">
+                Payment Method
+              </h3>
+              <div className="flex justify-between items-center">
+                <div className="flex items-center gap-2">
+                  <FaCreditCard className="w-4 h-4 text-gray-400" />
+                  <span className="text-gray-500 text-xs">No payment detail yet</span>
+                </div>
+                <button className="bg-transparent border border-blue-500 hover:bg-blue-50 text-blue-500 px-3 py-1 rounded-md text-xs font-medium transition-colors">
+                  Coming soon
+                </button>
+              </div>
+            </div>
+          </>
+        )}
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -298,7 +302,7 @@ const DoctorDashboard: React.FC = () => {
           </div>
           <div className="flex justify-between items-center">
             <p className="text-gray-600 text-sm">
-              Change Password.
+              Manage security - Change Password.
             </p>
             <button
               onClick={() => setChangePasswordOpen(true)}

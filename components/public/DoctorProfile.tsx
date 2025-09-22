@@ -89,6 +89,7 @@ interface Doctor {
   clinicPhone: string;
   specialty: string;
   bio?: string;
+  isSubscribed?: boolean;
   image: string;
   locations: Location[];
   qualification?: string;
@@ -389,7 +390,7 @@ const DoctorProfile: React.FC<DoctorProfileProps> = ({
                     <FaEnvelope className="mr-2" />
                     Message
                   </button>
-                  {doctor?.specialty && (
+                  {doctor?.specialty && doctor?.isSubscribed && (
                     <button
                       onClick={handleReferClick}
                       className="flex-1 bg-blue-600 text-white py-3 px-6 rounded-lg font-medium hover:bg-blue-700 transition duration-200 flex items-center justify-center"

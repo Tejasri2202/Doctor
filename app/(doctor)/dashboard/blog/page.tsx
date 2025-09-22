@@ -20,6 +20,7 @@ import {
   editBlog,
   getDoctorBlogs,
 } from "service/apiService";
+import UpgradeModal from "@components/common/UpgradeModal";
 
 // Define the Blog interface
 interface Blog {
@@ -52,6 +53,15 @@ const BlogPage = () => {
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string>("");
   const [isUploading, setIsUploading] = useState(false);
+  const [showUpgradeModal, setShowUpgradeModal] = useState(false);
+
+  const handleClick = () => {
+    if (doctor?.isSubscribed) {
+      setShowModal(true);
+    } else {
+      setShowUpgradeModal(true);
+    }
+  };
 
   const fetchBlogs = async () => {
     try {
@@ -202,12 +212,17 @@ const BlogPage = () => {
         </h2>
         <button
           className="flex items-center px-3 py-1 bg-white text-black border border-gray-300 rounded shadow-sm hover:bg-gray-100"
-          onClick={() => setShowModal(true)}
+          onClick={handleClick}
         >
           <FiPlus className="mr-1" />
           Add Blog
         </button>
       </div>
+
+      <UpgradeModal
+        isOpen={showUpgradeModal}
+        onClose={() => setShowUpgradeModal(false)}
+      />
 
       {/* Blog List */}
       <BlogList

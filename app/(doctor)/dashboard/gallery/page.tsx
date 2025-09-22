@@ -168,7 +168,7 @@ const GalleryPage = () => {
       <div className="flex justify-between items-center mb-4">
         <h2 className="text-lg font-semibold flex items-center gap-2">
           <FaCamera className="text-blue-500" />
-          Image Gallery
+          Media Gallery
         </h2>
         <button
           className="flex items-center px-3 py-1 bg-white text-black border border-gray-300 rounded shadow-sm hover:bg-gray-100"

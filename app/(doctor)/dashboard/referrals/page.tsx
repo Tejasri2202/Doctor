@@ -212,14 +212,17 @@ const ReferralsPage = () => {
                     {referral.referral.description}
                   </p>
                   <p className="text-xs text-gray-500 mt-1">
-                    {new Date(referral.referral.createdAt).toLocaleString('en-US', {
-                      year: 'numeric',
-                      month: 'short',
-                      day: 'numeric',
-                      hour: '2-digit',
-                      minute: '2-digit',
-                      hour12: true
-                    })}
+                    {new Date(referral.referral.createdAt).toLocaleString(
+                      "en-US",
+                      {
+                        year: "numeric",
+                        month: "short",
+                        day: "numeric",
+                        hour: "2-digit",
+                        minute: "2-digit",
+                        hour12: true,
+                      }
+                    )}
                   </p>
                 </div>
               </div>
@@ -271,46 +274,64 @@ const ReferralsPage = () => {
               {activeTab === "received" &&
                 referral.referral.status === "pending" && (
                   <div className="flex gap-3 mt-4">
-                    <button
-                      onClick={() =>
-                        handleAcceptReferral(referral.referral._id)
-                      }
-                      disabled={updatingId === referral.referral._id}
-                      className={`bg-blue-500 hover:bg-blue-600 text-white px-6 py-2 rounded-lg text-sm font-medium transition-all duration-200 shadow-md hover:shadow-lg transform hover:-translate-y-0.5 ${
-                        updatingId === referral.referral._id
-                          ? "opacity-50 cursor-not-allowed"
-                          : ""
-                      }`}
-                    >
-                      {updatingId === referral.referral._id ? (
-                        <div className="flex items-center">
-                          <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
-                          Processing...
-                        </div>
-                      ) : (
-                        "Accept"
-                      )}
-                    </button>
-                    <button
-                      onClick={() =>
-                        handleRejectReferral(referral.referral._id)
-                      }
-                      disabled={updatingId === referral.referral._id}
-                      className={`bg-transparent border-2 border-gray-300 text-gray-600 hover:border-red-400 hover:text-red-600 px-6 py-2 rounded-lg text-sm font-medium transition-all duration-200 hover:shadow-md transform hover:-translate-y-0.5 ${
-                        updatingId === referral.referral._id
-                          ? "opacity-50 cursor-not-allowed"
-                          : ""
-                      }`}
-                    >
-                      {updatingId === referral.referral._id ? (
-                        <div className="flex items-center">
-                          <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-gray-400 mr-2"></div>
-                          Processing...
-                        </div>
-                      ) : (
-                        "Reject"
-                      )}
-                    </button>
+                    {doctor?.isSubscribed ? (
+                      <>
+                        <button
+                          onClick={() =>
+                            handleAcceptReferral(referral.referral._id)
+                          }
+                          disabled={updatingId === referral.referral._id}
+                          className={`bg-blue-500 hover:bg-blue-600 text-white px-6 py-2 rounded-lg text-sm font-medium transition-all duration-200 shadow-md hover:shadow-lg transform hover:-translate-y-0.5 ${
+                            updatingId === referral.referral._id
+                              ? "opacity-50 cursor-not-allowed"
+                              : ""
+                          }`}
+                        >
+                          {updatingId === referral.referral._id ? (
+                            <div className="flex items-center">
+                              <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
+                              Processing...
+                            </div>
+                          ) : (
+                            "Accept"
+                          )}
+                        </button>
+
+                        <button
+                          onClick={() =>
+                            handleRejectReferral(referral.referral._id)
+                          }
+                          disabled={updatingId === referral.referral._id}
+                          className={`bg-transparent border-2 border-gray-300 text-gray-600 hover:border-red-400 hover:text-red-600 px-6 py-2 rounded-lg text-sm font-medium transition-all duration-200 hover:shadow-md transform hover:-translate-y-0.5 ${
+                            updatingId === referral.referral._id
+                              ? "opacity-50 cursor-not-allowed"
+                              : ""
+                          }`}
+                        >
+                          {updatingId === referral.referral._id ? (
+                            <div className="flex items-center">
+                              <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-gray-400 mr-2"></div>
+                              Processing...
+                            </div>
+                          ) : (
+                            "Reject"
+                          )}
+                        </button>
+                      </>
+                    ) : (
+                      <div className="w-full border border-dashed border-blue-400 bg-blue-50 text-blue-700 px-4 py-3 rounded-lg text-center shadow-sm">
+                        <p className="text-sm font-medium">
+                          Please{" "}
+                          <a
+                            href="/subscription"
+                            className="text-blue-600 font-semibold hover:underline"
+                          >
+                            upgrade your subscription
+                          </a>{" "}
+                          to manage referrals.
+                        </p>
+                      </div>
+                    )}
                   </div>
                 )}
             </div>

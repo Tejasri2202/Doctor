@@ -110,7 +110,7 @@ export const BasicInfoCard = () => {
           />
         </div>
       </div>
-      
+
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-1">
@@ -118,14 +118,16 @@ export const BasicInfoCard = () => {
           </label>
           <select
             name="planType"
-            className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-cyan-500"
+            className="w-full px-3 py-2 border border-gray-300 rounded-md bg-gray-100 cursor-not-allowed focus:outline-none"
             value={doctor.planType}
             onChange={handleChange}
+            disabled
           >
             <option value="general">General</option>
             <option value="specialist">Specialist</option>
           </select>
         </div>
+
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-1">
             Specialty
@@ -185,7 +187,7 @@ export const BasicInfoCard = () => {
           </div>
         </div>
       </div>
-      
+
       <div>
         <label className="block text-sm font-medium text-gray-700 mb-1">
           Professional Bio

@@ -126,6 +126,9 @@ const DoctorSchema = new mongoose.Schema({
         type: String,
         required: true,
       },
+      videoUrl: {
+        type: String,
+      },
       title: {
         type: String,
         required: true,

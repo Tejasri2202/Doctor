@@ -127,7 +127,9 @@ const DoctorProfile: React.FC<DoctorProfileProps> = ({
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const doctorLoggedIn = useDoctorStore((state) => state.doctor);
-  const setWidgetVisibility = useChatWidgetStore((state) => state.setWidgetVisibility); // Add this line
+  const setWidgetVisibility = useChatWidgetStore(
+    (state) => state.setWidgetVisibility
+  ); // Add this line
 
   useEffect(() => {
     const fetchDoctor = async () => {
@@ -592,14 +594,13 @@ const DoctorProfile: React.FC<DoctorProfileProps> = ({
         </div>
 
         {/* Gallery and Blog  */}
+        {doctor.gallery && doctor.gallery.length > 0 && (
+          <div className="mt-8 mb-5">
+            <ImageGallerySlider gal={doctor.gallery} />
+          </div>
+        )}
         {doctor?.specialty && (
           <>
-            {doctor.gallery && doctor.gallery.length > 0 && (
-              <div className="mt-8 mb-5">
-                <ImageGallerySlider gal={doctor.gallery} />
-              </div>
-            )}
-
             <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6 mt-4 box-shadow">
               <h2 className="text-lg font-semibold flex items-center gap-2 mb-2">
                 <FaBookOpen className="text-blue-500" />

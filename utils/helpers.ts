@@ -43,7 +43,7 @@ export async function handleImageUpload(
       const randomDigits = generateRandomDigits(8);
       fileName = `${prefix ? prefix + "_" : ""}${randomDigits}${extension}`;
     }
-
+    console.log(fileName);
     const imageUrl = await uploadToImageKit(buffer, fileName, folder);
     return imageUrl || null;
   } catch (error) {

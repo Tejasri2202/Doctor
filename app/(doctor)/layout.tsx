@@ -1,15 +1,12 @@
 "use client";
 import "../globals.css";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { ReactNode, useEffect, useState } from "react";
 import { useDoctorStore } from "@stores/doctorStore";
-import { useRouter } from "next/navigation";
-import axios from "axios";
 import { FiPower, FiMenu, FiX } from "react-icons/fi";
 import { changeDoctorProfile } from "service/apiService";
-//import ProfileImageUpload from "./components/ProfileImageUpload"; // Adjust path as needed
-import ProfileImageUpload from "@components/ProfileImageUpload";
+import UpgradeModal from "@components/common/UpgradeModal";
 
 export default function DoctorDashboardLayout({
   children,
@@ -24,6 +21,7 @@ export default function DoctorDashboardLayout({
   const fullName = doctor ? `${doctor.firstName} ${doctor.lastName}` : "";
   const [isLoading, setIsLoading] = useState(true);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [showUpgradeModal, setShowUpgradeModal] = useState(false); // ✅ upgrade modal state
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -56,15 +54,6 @@ export default function DoctorDashboardLayout({
     router.push("/");
   };
 
-  const handleImageUpdate = (imageUrl: string) => {
-    if (doctor) {
-      updateDoctor({
-        ...doctor,
-        image: imageUrl, // Use 'image' field to match database schema
-      });
-    }
-  };
-
   return (
     <html>
       <body>
@@ -77,9 +66,6 @@ export default function DoctorDashboardLayout({
                   <h1 className="text-lg md:text-xl font-bold text-gray-800">
                     Dr. {fullName}'s Dashboard
                   </h1>
-                  {/* <p className="text-xs text-gray-500 mt-1">
-                    c profile and schedule.
-                  </p> */}
                 </div>
 
                 {/* Mobile menu button */}
@@ -100,18 +86,6 @@ export default function DoctorDashboardLayout({
                   isMobileMenuOpen ? "flex" : "hidden md:flex"
                 }`}
               >
-                {/* Profile Image Upload - First in order */}
-                {/* {doctor && (
-                  <div className="flex items-center">
-                    <ProfileImageUpload
-                      doctorId={doctor.id}
-                      currentImage={doctor.image}
-                      onImageUpdate={handleImageUpdate}
-                    />
-                  </div>
-                )} */}
-
-                {/* Back to Profile Button - Second in order */}
                 <Link
                   href="/"
                   className="px-4 py-2 text-sm bg-white hover:bg-gray-200 text-gray-700 rounded-md transition-colors text-center"
@@ -119,7 +93,6 @@ export default function DoctorDashboardLayout({
                   Back to Home
                 </Link>
 
-                {/* Save Changes Button - Third in order */}
                 <button
                   onClick={handleSaveChanges}
                   className="px-4 py-2 text-sm bg-cyan-400 hover:bg-cyan-500 text-white rounded-md transition-colors shadow-sm"
@@ -127,7 +100,6 @@ export default function DoctorDashboardLayout({
                   Save Changes
                 </button>
 
-                {/* Logout Button - Last */}
                 <button
                   onClick={handleLogout}
                   className="p-2 text-red-500 hover:text-red-700 hover:bg-red-100 rounded-full transition-colors flex items-center justify-center"
@@ -216,17 +188,32 @@ export default function DoctorDashboardLayout({
                   </Link>
                 )}
 
-                <Link
-                  href="/dashboard/chat"
-                  className={`px-4 py-3 text-sm font-medium whitespace-nowrap ${
-                    pathname.startsWith("/dashboard/chat")
-                      ? "bg-white text-cyan-600 border-b-2 border-cyan-500"
-                      : "text-gray-500 hover:text-gray-700 hover:bg-gray-50"
-                  }`}
-                  onClick={() => setIsMobileMenuOpen(false)}
-                >
-                  Chat
-                </Link>
+                {/* Chat logic */}
+                {doctor ? (
+                  doctor.isSubscribed ? (
+                    <Link
+                      href="/dashboard/chat"
+                      className={`px-4 py-3 text-sm font-medium whitespace-nowrap ${
+                        pathname.startsWith("/dashboard/chat")
+                          ? "bg-white text-cyan-600 border-b-2 border-cyan-500"
+                          : "text-gray-500 hover:text-gray-700 hover:bg-gray-50"
+                      }`}
+                      onClick={() => setIsMobileMenuOpen(false)}
+                    >
+                      Chat
+                    </Link>
+                  ) : (
+                    <button
+                      onClick={() => {
+                        setShowUpgradeModal(true);
+                        setIsMobileMenuOpen(false);
+                      }}
+                      className="px-4 py-3 text-sm font-medium whitespace-nowrap text-gray-500 hover:text-gray-700 hover:bg-gray-50 w-full text-left"
+                    >
+                      Chat
+                    </button>
+                  )
+                ) : null}
               </div>
             </nav>
           </header>
@@ -236,6 +223,12 @@ export default function DoctorDashboardLayout({
             {children}
           </main>
         </div>
+
+        {/* Upgrade Modal */}
+        <UpgradeModal
+          isOpen={showUpgradeModal}
+          onClose={() => setShowUpgradeModal(false)}
+        />
       </body>
     </html>
   );

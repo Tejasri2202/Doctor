@@ -26,8 +26,9 @@ interface Location {
 
 interface Doctor {
   id: string;
-  name: string;
-  location: Location[];
+  firstName: string;
+  lastName: string;
+  locations: Location[];
   image: string;
   specialty?: string;
   gender?: string;
@@ -68,15 +69,21 @@ export default function SpecialtyDoctorsPage({
     fetchDoctorsBySpecialty();
   }, [specialty]);
 
+  // Get full name by combining firstName and lastName
+  const getFullName = (doctor: Doctor): string => {
+    return `${doctor.firstName} ${doctor.lastName}`;
+  };
+
   const searchInLocations = (doctor: Doctor, searchTerm: string): boolean => {
     const lowerSearchTerm = searchTerm.toLowerCase();
 
-    if (doctor.location && doctor.location.length > 0) {
-      return doctor.location.some(
+    if (doctor.locations && doctor.locations.length > 0) {
+      return doctor.locations.some(
         (loc) =>
           loc.address?.toLowerCase().includes(lowerSearchTerm) ||
           loc.city?.toLowerCase().includes(lowerSearchTerm) ||
-          loc.country?.toLowerCase().includes(lowerSearchTerm)
+          loc.country?.toLowerCase().includes(lowerSearchTerm) ||
+          loc.state?.toLowerCase().includes(lowerSearchTerm)
       );
     }
 
@@ -87,9 +94,10 @@ export default function SpecialtyDoctorsPage({
     let filtered = [...doctors];
 
     if (searchName.trim()) {
-      filtered = filtered.filter((doc) =>
-        doc.name.toLowerCase().includes(searchName.toLowerCase())
-      );
+      filtered = filtered.filter((doc) => {
+        const fullName = getFullName(doc).toLowerCase();
+        return fullName.includes(searchName.toLowerCase());
+      });
     }
 
     if (searchGender) {
@@ -116,9 +124,10 @@ export default function SpecialtyDoctorsPage({
   const totalPages = Math.ceil(filteredDoctors.length / doctorsPerPage);
 
   const getDisplayLocation = (doctor: Doctor): string => {
-    if (doctor.location && doctor.location.length > 0) {
-      const loc = doctor.location[0];
-      return `${loc.address}, ${loc.country}`;
+    if (doctor.locations && doctor.locations.length > 0) {
+      const loc = doctor.locations[0];
+      // Display address and state as requested
+      return `${loc.address}, ${loc.state}`;
     }
     return "Location not specified";
   };
@@ -142,14 +151,6 @@ export default function SpecialtyDoctorsPage({
       <div className="max-w-7xl mx-auto px-4 py-2 sm:px-6 lg:px-8">
         {/* Header */}
         <div className="text-center mb-4">
-          {/* <button
-            onClick={() => router.back()}
-            className="inline-flex items-center text-blue-600 hover:text-blue-800 font-medium mb-4 transition-colors duration-200"
-          >
-            <FaArrowLeft className="mr-2" />
-            Back to Specialties
-          </button> */}
-
           <p className="text-4xl mt-3 md:text-3xl font-bold bg-gradient-to-r from-gray-900 via-blue-800 to-indigo-800 bg-clip-text text-transparent mb-4">
             {formattedSpecialty} Specialists
           </p>
@@ -161,7 +162,7 @@ export default function SpecialtyDoctorsPage({
         {/* Search and Filter Bar */}
         <div className="bg-white rounded-2xl shadow-lg border border-gray-100 p-4 mb-8">
           <div className="flex flex-col lg:flex-row gap-4">
-            {/* Main Search */}
+            {/* Main Searrrh */}
             <div className="flex-1">
               <div className="relative">
                 <FaSearch className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400" />
@@ -207,7 +208,7 @@ export default function SpecialtyDoctorsPage({
                   </label>
                   <input
                     type="text"
-                    placeholder="Address, city, or country"
+                    placeholder="Address, city, state, or country"
                     value={searchLocation}
                     onChange={(e) => setSearchLocation(e.target.value)}
                     className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
@@ -291,8 +292,8 @@ export default function SpecialtyDoctorsPage({
                 >
                   <div className="relative h-56 overflow-hidden">
                     <Image
-                      src={doc.image}
-                      alt={doc.name}
+                      src={doc.image || "/img/doctor-default-avatar.png"}
+                      alt={getFullName(doc)}
                       fill
                       className="object-cover group-hover:scale-105 transition-transform duration-300"
                     />
@@ -308,7 +309,7 @@ export default function SpecialtyDoctorsPage({
 
                   <div className="p-6">
                     <h3 className="text-xl font-bold text-gray-900 mb-3 group-hover:text-blue-600 transition-colors duration-200">
-                      {doc.name}
+                      {getFullName(doc)}
                     </h3>
 
                     <div className="flex items-start text-gray-600 text-sm mb-4">

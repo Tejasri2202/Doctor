@@ -129,7 +129,7 @@ export async function GET(req: Request) {
         };
       });
 
-    // 6. Format all transactions for table
+    // 6. Format all transactionsss for table
     const formattedTransactions = allTransactions.map((txn: any) => {
       const doctor = doctorMap[txn.doctorId];
       const subscriptionInfo = subscriptionMap[txn.planId];

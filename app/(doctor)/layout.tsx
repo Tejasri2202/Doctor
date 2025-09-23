@@ -190,7 +190,8 @@ export default function DoctorDashboardLayout({
 
                 {/* Chat logic */}
                 {doctor ? (
-                  doctor.isSubscribed ? (
+                  doctor.planType === "general" || doctor.isSubscribed ? (
+                    // Show chat link
                     <Link
                       href="/dashboard/chat"
                       className={`px-4 py-3 text-sm font-medium whitespace-nowrap ${
@@ -203,6 +204,7 @@ export default function DoctorDashboardLayout({
                       Chat
                     </Link>
                   ) : (
+                    // Specialist but not subscribed → Upgrade modal
                     <button
                       onClick={() => {
                         setShowUpgradeModal(true);

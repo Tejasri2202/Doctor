@@ -506,15 +506,18 @@ export default function DoctorRegistrationModal({
                       }))
                     }
                     className={getInputClass("clinicphone")}
-                    placeholder="Enter clinic phone number"
-                    required
-                    maxLength={10}
-                    minLength={10}
-                    disabled={isSubmitting}
+                    placeholder={formData.planType === 'specialist' 
+                      ? 'Enter clinic phone number' 
+                      : 'Available for specialists only'}
+                    required={formData.planType === 'specialist'}
+                    maxLength={formData.planType === 'specialist' ? 10 : 0}
+                    minLength={formData.planType === 'specialist' ? 10 : 0}
+                    disabled={isSubmitting || formData.planType !== 'specialist'}
+                    readOnly={formData.planType !== 'specialist'}
                   />
-                  {touchedFields.clinicphone && !formData.clinicphone && (
+                  {formData.planType === 'specialist' && touchedFields.clinicphone && !formData.clinicphone && (
                     <p className="mt-1 text-sm text-red-600">
-                      Clinic Phone number is required
+                      Clinic Phone number is required for specialists
                     </p>
                   )}
                 </div>

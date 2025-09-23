@@ -497,9 +497,9 @@ const ChatScreen: React.FC<ChatScreenProps> = ({
                       target.src = "/default-avatar.png";
                     }}
                   />
-                  {contact.online && (
+                  {/* {contact.online && (
                     <div className="absolute bottom-0 right-0 w-3 h-3 bg-green-500 rounded-full border-2 border-white"></div>
-                  )}
+                  )} */}
                 </div>
                 <div className="flex-1 min-w-0">
                   <h4 className="font-medium text-gray-900 truncate">

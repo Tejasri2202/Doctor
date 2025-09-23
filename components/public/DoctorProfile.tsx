@@ -336,19 +336,21 @@ const DoctorProfile: React.FC<DoctorProfileProps> = ({
                 </div>
               )}
 
-              <div className="flex items-center text-gray-700">
-                <FaPhone className="mr-2 text-blue-600   transform -scale-x-100" />
-                {doctor.clinicPhone?.trim() || "Not available"}
-              </div>
+              {doctor.planType === "specialist" && (
+                <div className="flex items-center text-gray-700">
+                  <FaPhone className="mr-2 text-blue-600   transform -scale-x-100" />
+                  {doctor.clinicPhone?.trim() || "Not available"}
+                </div>
+              )}
 
-              {doctor.qualification && (
+              {doctor.planType === "specialist" && doctor.qualification && (
                 <div className="flex items-center text-gray-700">
                   <FaGraduationCap className="mr-2 text-blue-600" />
                   {doctor.qualification}
                 </div>
               )}
 
-              {doctor.experience !== undefined &&
+              {doctor.planType === "specialist" && doctor.experience !== undefined &&
                 doctor.experience !== null && (
                   <div className="flex items-center text-gray-700">
                     <FaBriefcase className="mr-2 text-blue-600" />

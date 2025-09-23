@@ -243,9 +243,9 @@ const ChatScreen: React.FC = () => {
                     target.src = "/default-avatar.png";
                   }}
                 />
-                {contact.online && (
+                {/* {contact.online && (
                   <div className="absolute bottom-0 right-0 w-3 h-3 bg-green-500 border-2 border-white rounded-full"></div>
-                )}
+                )} */}
               </div>
               <div className="ml-3 flex-1 min-w-0">
                 <div className="flex justify-between items-center">
@@ -287,9 +287,9 @@ const ChatScreen: React.FC = () => {
                       target.src = "/default-avatar.png";
                     }}
                   />
-                  {selectedContact.online && (
+                  {/* {selectedContact.online && (
                     <div className="absolute bottom-0 right-0 w-3 h-3 bg-green-500 border-2 border-white rounded-full"></div>
-                  )}
+                  )} */}
                 </Link>
                 <div className="ml-3">
                   <Link href={`/doctors/${selectedContact.id}`}>

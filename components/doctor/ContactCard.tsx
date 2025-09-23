@@ -66,7 +66,8 @@ export const ContactCard = () => {
             className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-cyan-500 disabled:bg-gray-100 disabled:text-gray-500"
             value={doctor.clinicPhone || ""}
             onChange={handleChange}
-            disabled={!doctor.clinicPhone}
+            disabled={doctor.planType !== "specialist"}
+            placeholder={doctor.planType === "specialist" ? "Enter clinic phone number" : "Available for specialists only"}
           />
         </div>
       </div>

@@ -488,39 +488,31 @@ export default function DoctorRegistrationModal({
                   )}
                 </div>
 
-                {/* Clinic Phone */}
-                <div className="col-span-1">
-                  <label className="block text-sm font-semibold text-gray-700 mb-2">
-                    Clinic Phone Number <small>(10 digits only)</small>{" "}
-                    {renderRequiredStar()}
-                  </label>
-                  <input
-                    type="tel"
-                    name="clinicphone"
-                    value={formData.clinicphone}
-                    onChange={handleInputChange}
-                    onBlur={() =>
-                      setTouchedFields((prev) => ({
-                        ...prev,
-                        clinicphone: true,
-                      }))
-                    }
-                    className={getInputClass("clinicphone")}
-                    placeholder={formData.planType === 'specialist' 
-                      ? 'Enter clinic phone number' 
-                      : 'Available for specialists only'}
-                    required={formData.planType === 'specialist'}
-                    maxLength={formData.planType === 'specialist' ? 10 : 0}
-                    minLength={formData.planType === 'specialist' ? 10 : 0}
-                    disabled={isSubmitting || formData.planType !== 'specialist'}
-                    readOnly={formData.planType !== 'specialist'}
-                  />
-                  {formData.planType === 'specialist' && touchedFields.clinicphone && !formData.clinicphone && (
-                    <p className="mt-1 text-sm text-red-600">
-                      Clinic Phone number is required for specialists
-                    </p>
-                  )}
-                </div>
+                {/* Clinic Phone - visible only for specialists and optional */}
+                {formData.planType === 'specialist' && (
+                  <div className="col-span-1">
+                    <label className="block text-sm font-semibold text-gray-700 mb-2">
+                      Clinic Phone Number <small>(10 digits only)</small>
+                    </label>
+                    <input
+                      type="tel"
+                      name="clinicphone"
+                      value={formData.clinicphone}
+                      onChange={handleInputChange}
+                      onBlur={() =>
+                        setTouchedFields((prev) => ({
+                          ...prev,
+                          clinicphone: true,
+                        }))
+                      }
+                      className={getInputClass("clinicphone", false)}
+                      placeholder={'Enter clinic phone number (optional)'}
+                      maxLength={10}
+                      minLength={10}
+                      disabled={isSubmitting}
+                    />
+                  </div>
+                )}
 
                 {/* Gender */}
                 <div className="col-span-1">

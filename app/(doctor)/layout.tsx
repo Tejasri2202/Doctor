@@ -204,7 +204,7 @@ export default function DoctorDashboardLayout({
                       Chat
                     </Link>
                   ) : (
-                    // Specialist but not subscribed → Upgrade modal
+                    // Specialist but not subscribed → Upgrade modall
                     <button
                       onClick={() => {
                         setShowUpgradeModal(true);

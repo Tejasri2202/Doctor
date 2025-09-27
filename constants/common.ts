@@ -21,6 +21,7 @@ export const specialties = [
   "Allergist/Immunologist",
   "Surgeon (General)",
   "Oncologist",
+  "Auryvedic and Homeopathy",
   "Anesthesiologist",
   "Critical Care Specialist",
   "Dermatologist",

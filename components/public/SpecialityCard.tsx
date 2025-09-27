@@ -107,12 +107,12 @@ const specialties = [
     description: "Cancer care specialists",
     Icon: FaHospital,
   },
-  // {
-  //   id: 11,
-  //   name: "General",
-  //   description: "Primary healthcare physicians",
-  //   Icon: FaUserMd,
-  // },
+   {
+     id: 11,
+     name: "Auryvedic and Homeopathy",
+     description: "Acient indian and european remedies",
+     Icon: FaUserMd,
+   },
   {
     id: 11,
     name: "Anesthesiologist",

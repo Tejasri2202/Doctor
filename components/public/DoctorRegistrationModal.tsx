@@ -489,30 +489,28 @@ export default function DoctorRegistrationModal({
                 </div>
 
                 {/* Clinic Phone - visible only for specialists and optional */}
-                {formData.planType === 'specialist' && (
-                  <div className="col-span-1">
-                    <label className="block text-sm font-semibold text-gray-700 mb-2">
-                      Clinic Phone Number <small>(10 digits only)</small>
-                    </label>
-                    <input
-                      type="tel"
-                      name="clinicphone"
-                      value={formData.clinicphone}
-                      onChange={handleInputChange}
-                      onBlur={() =>
-                        setTouchedFields((prev) => ({
-                          ...prev,
-                          clinicphone: true,
-                        }))
-                      }
-                      className={getInputClass("clinicphone", false)}
-                      placeholder={'Enter clinic phone number (optional)'}
-                      maxLength={10}
-                      minLength={10}
-                      disabled={isSubmitting}
-                    />
-                  </div>
-                )}
+                <div className="col-span-1">
+                  <label className="block text-sm font-semibold text-gray-700 mb-2">
+                    Clinic Phone Number <small>(10 digits only)</small>
+                  </label>
+                  <input
+                    type="tel"
+                    name="clinicphone"
+                    value={formData.clinicphone}
+                    onChange={handleInputChange}
+                    onBlur={() =>
+                      setTouchedFields((prev) => ({
+                        ...prev,
+                        clinicphone: true,
+                      }))
+                    }
+                    className={getInputClass("clinicphone", false)}
+                    placeholder="Enter clinic phone number (optional)"
+                    maxLength={10}
+                    minLength={10}
+                    disabled={isSubmitting}
+                  />
+                </div>
 
                 {/* Gender */}
                 <div className="col-span-1">

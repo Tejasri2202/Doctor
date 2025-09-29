@@ -488,7 +488,7 @@ export default function DoctorRegistrationModal({
                   )}
                 </div>
 
-                {/* Clinic Phone - visible only for specialists and optional */}
+                {/* Clinic Phone -  */}
                 <div className="col-span-1">
                   <label className="block text-sm font-semibold text-gray-700 mb-2">
                     Clinic Phone Number <small>(10 digits only)</small>

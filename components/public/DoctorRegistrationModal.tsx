@@ -105,6 +105,7 @@ export default function DoctorRegistrationModal({
     password: true,
     bio: true,
     specialty: formData.planType === "specialist",
+    // clinicphone is intentionally not in required fields as it's optional
   };
 
   const locationRequiredFields = {
@@ -182,21 +183,19 @@ export default function DoctorRegistrationModal({
   };
 
   const nextStep = () => {
-    // Validate current step before proceeding
     let isValid = true;
     const newTouchedFields = { ...touchedFields };
 
     if (currentStep === 1) {
       // Validate personal info
-      const personalFields = [
+      const requiredFields: (keyof FormData)[] = [
         "firstName",
         "lastName",
         "phone",
-        "clinicphone",
         "gender",
         "password",
       ];
-      personalFields.forEach((field) => {
+      requiredFields.forEach((field) => {
         if (!formData[field as keyof FormData]) {
           isValid = false;
           newTouchedFields[field] = true;

@@ -61,7 +61,7 @@ const DoctorSchema = new mongoose.Schema({
   },
   subscriptionDuration: {
     type: Number,
-    default: 0, // Duration in months
+    default: 0, // Duration in monthss
   },
   otp: String, // Stores the OTP code
   otpExpires: Date, // OTP expiration time

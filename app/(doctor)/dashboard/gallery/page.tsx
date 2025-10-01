@@ -100,8 +100,8 @@ const GalleryPage = () => {
   };
 
   const handleSubmit = async () => {
-    if (!imageFile) {
-      showErrorAlert("Please select an image.");
+    if (!imageFile && !videoFile) {
+      showErrorAlert("Please select either an image or a video.");
       return;
     }
 
@@ -112,7 +112,11 @@ const GalleryPage = () => {
     formData.append("doctorId", doctorId);
     formData.append("title", form.title);
     formData.append("subtitle", form.subtitle);
-    formData.append("image", imageFile);
+    
+    // Add image if selected
+    if (imageFile) {
+      formData.append("image", imageFile);
+    }
 
     // Add video if selected
     if (videoFile) {
@@ -502,7 +506,7 @@ const GalleryPage = () => {
               {/* Compact Image Upload */}
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Image <span className="text-red-500">*</span>
+                  Image <span className="text-gray-400">(Optional)</span>
                 </label>
                 <div className="border-2 border-dashed border-gray-300 rounded-lg p-4 text-center hover:border-blue-400 transition-colors">
                   <input
@@ -638,7 +642,7 @@ const GalleryPage = () => {
               <button
                 onClick={handleSubmit}
                 disabled={
-                  !form.title || !form.subtitle || !imagePreview || isUploading
+                  !form.title || !form.subtitle || (!imagePreview && !videoPreview) || isUploading
                 }
                 className="px-4 py-2 bg-blue-600 hover:bg-blue-700 disabled:bg-gray-400 disabled:cursor-not-allowed text-white rounded-lg font-medium transition-colors flex items-center gap-1 text-sm min-w-[120px] justify-center"
               >

@@ -46,7 +46,6 @@ export async function POST(request: Request) {
       "lastName",
       "gender",
       "phone",
-      "clinicphone",
       "planType",
       "password",
       "bio",
@@ -87,10 +86,7 @@ export async function POST(request: Request) {
       let errorMessage = "";
       if (existingDoctor.email === email && email && email !== "") {
         errorMessage = "Email already in use";
-      } else if (
-        existingDoctor.phone === phone ||
-        existingDoctor.clinicPhone === phone
-      ) {
+      } else if (existingDoctor.phone === phone) {
         errorMessage = "Phone already in use";
       }
       return NextResponse.json(
@@ -123,7 +119,8 @@ export async function POST(request: Request) {
       lastName: formData.get("lastName") as string,
       gender: formData.get("gender") as string,
       phone: formData.get("phone") as string,
-      clinicPhone: formData.get("clinicphone") as string,
+      clinicPhone: formData.get("clinicphone")?.toString(),
+
       planType: planType,
       specialty: formData.get("specialty")?.toString(),
       bio: formData.get("bio")?.toString(),

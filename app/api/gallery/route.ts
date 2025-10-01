@@ -39,22 +39,26 @@ export async function POST(req: Request) {
   const doctorId = formData.get("doctorId") as string;
   const title = formData.get("title") as string;
   const subtitle = formData.get("subtitle") as string;
-  const imageFile = formData.get("image") as File | null; // mandatory
-  const videoFile = formData.get("video") as File | null; // optional
+  const imageFile = formData.get("image") as File | null;
+  const videoFile = formData.get("video") as File | null;
 
-  // Validate required fields
-  if (!doctorId || !title || !subtitle || !imageFile) {
+  // Validate required fields - either image OR video must be provided
+  if (!doctorId || !title || !subtitle || (!imageFile && !videoFile)) {
     return NextResponse.json(
       {
         success: false,
-        message: "doctorId, title, subtitle, and image are required",
+        message:
+          "doctorId, title, subtitle, and either image or video are required",
       },
       { status: 400 }
     );
   }
 
   try {
-    // Validate image file
+    let imageUrl = "";
+    let videoUrl = "";
+
+    // Validate and upload image if provided
     if (imageFile) {
       // Check image file size
       if (imageFile.size > MAX_IMAGE_SIZE) {
@@ -81,9 +85,23 @@ export async function POST(req: Request) {
           { status: 400 }
         );
       }
+
+      // Upload image
+      const imageUploadResult = await handleImageUpload(
+        imageFile,
+        "gallery",
+        doctorId
+      );
+      if (!imageUploadResult) {
+        return NextResponse.json(
+          { success: false, message: "Image upload failed" },
+          { status: 500 }
+        );
+      }
+      imageUrl = imageUploadResult;
     }
 
-    // Validate video file if provided
+    // Validate and upload video if provided
     if (videoFile) {
       // Check video file size
       if (videoFile.size > MAX_VIDEO_SIZE) {
@@ -110,20 +128,8 @@ export async function POST(req: Request) {
           { status: 400 }
         );
       }
-    }
 
-    // Upload image (mandatory)
-    const imageUrl = await handleImageUpload(imageFile, "gallery", doctorId);
-    if (!imageUrl) {
-      return NextResponse.json(
-        { success: false, message: "Image upload failed" },
-        { status: 500 }
-      );
-    }
-
-    // Upload video if provided (optional)
-    let videoUrl = "";
-    if (videoFile) {
+      // Upload video
       const videoUploadResult = await handleImageUpload(
         videoFile,
         "gallery",
@@ -147,10 +153,10 @@ export async function POST(req: Request) {
       );
     }
 
-    // Create gallery item (videoUrl only if provided)
+    // Create gallery item with only the provided media
     const newGalleryItem = {
-      imageUrl,
-      videoUrl: videoUrl || undefined,
+      ...(imageUrl && { imageUrl }), // Only include if imageUrl exists
+      ...(videoUrl && { videoUrl }), // Only include if videoUrl exists
       title,
       subtitle,
       createdAt: new Date(),

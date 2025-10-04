@@ -49,6 +49,7 @@ const specialties = [
   "Intensivist",
   "Occupational Medicine Specialist",
   "Neonatologist",
+  "MD Medicine",
 ] as const;
 
 interface Doctor {

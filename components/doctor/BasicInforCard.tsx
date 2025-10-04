@@ -35,6 +35,7 @@ const specialties = [
   "Intensivist",
   "Occupational Medicine Specialist",
   "Neonatologist",
+  "MD Medicine",
 ];
 
 export const BasicInfoCard = () => {

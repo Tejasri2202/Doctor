@@ -245,6 +245,12 @@ const specialties = [
     description: "Care for newborns and premature babies",
     Icon: FaBabyCarriage,
   },
+  {
+      id: 9,
+      name: "MD Medicine",
+      description: "Immune system specialists",
+      Icon: FaSyringe,
+    },
 ];
 
 

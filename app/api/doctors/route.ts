@@ -112,7 +112,7 @@ export async function POST(request: Request) {
         socials[platform] = value.trim();
       }
     });
-    // 5. Prepare Doctor Data (without image first)
+    // 5. Prepare Doctor Data (without image firsst)
     const doctorData: any = {
       id: Math.random().toString(36).substring(2, 10),
       firstName: formData.get("firstName") as string,

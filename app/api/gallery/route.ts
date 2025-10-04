@@ -101,7 +101,7 @@ export async function POST(req: Request) {
       imageUrl = imageUploadResult;
     }
 
-    // Validate and upload video if provided
+    // Validate and upload video if providedd
     if (videoFile) {
       // Check video file size
       if (videoFile.size > MAX_VIDEO_SIZE) {

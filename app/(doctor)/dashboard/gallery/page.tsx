@@ -177,29 +177,23 @@ const GalleryPage = () => {
   };
 
   const extractBackendError = (error: any): string => {
-    // Handle backend error response structure
+    // Handle file size errors (413 status code)
+    if (error.response?.status === 413) {
+      return "The file is too large. Please use smaller files: max 10MB for images, 100MB for videos.";
+    }
+
+    // Handle backend error messages
     if (error.response?.data?.message) {
       return error.response.data.message;
     }
 
-    // Handle specific error messages from backend
-    if (error.message) {
-      if (
-        error.message.includes("file size exceeds") ||
-        error.message.includes("too large")
-      ) {
-        return "File size exceeds the maximum allowed limit. Please try a smaller file.";
-      }
-      if (
-        error.message.includes("invalid file parameter") ||
-        error.message.includes("Invalid file format")
-      ) {
-        return "Invalid file format or corrupted file. Please try again with a valid file.";
-      }
-      return `Upload failed: ${error.message}`;
+    // Handle network errors
+    if (error.message?.includes("Network Error")) {
+      return "Network connection failed. Please check your internet and try again.";
     }
 
-    return "Failed to upload media. Please check your connection and try again.";
+    // Generic error
+    return "Upload failed. Please try again with smaller files.";
   };
 
   const handleSubmit = async () => {

@@ -46,6 +46,8 @@ export default function RootLayout({
         <ChatWidget />
         <ServiceWorkerRegister />
       </body>
+
+      <script src="https://sdk.cashfree.com/js/v3/cashfree.js"></script>
     </html>
   );
 }

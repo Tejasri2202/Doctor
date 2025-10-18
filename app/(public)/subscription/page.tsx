@@ -35,11 +35,7 @@ interface SubscriptionPlan {
   __v: number;
 }
 
-declare global {
-  interface Window {
-    Cashfree: any;
-  }
-}
+// Types for @cashfreepayments/cashfree-js have been moved to a .d.ts file in the project (see /types/cashfree-js.d.ts)
 
 export default function SubscriptionPage() {
   const [subscriptionPlans, setSubscriptionPlans] = useState<
@@ -86,38 +82,15 @@ export default function SubscriptionPage() {
     fetchSubscriptionPlans();
   }, []);
 
-  const loadCashfree = async (): Promise<any> => {
-    return new Promise((resolve, reject) => {
-      if (window.Cashfree) {
-        resolve(window.Cashfree);
-        return;
-      }
-
-      const script = document.createElement("script");
-      script.src = "https://sdk.cashfree.com/js/v3/cashfree.js";
-      script.onload = () => resolve(window.Cashfree);
-      script.onerror = () => reject(new Error("Failed to load Cashfree"));
-      document.body.appendChild(script);
-    });
-  };
-
-  const handleSubscription = async (
-    plan: SubscriptionPlan,
-    durationMonths: number = 1
-  ) => {
-    // Skip free plans entirely
-    if (plan.isFree) {
-      return;
+  // Handle when doctor logs in
+  useEffect(() => {
+    if (doctor && selectedPlan && showLoginModal) {
+      // Doctor just logged in, proceed with payment
+      setShowLoginModal(false);
+      const duration = selectedDurations[selectedPlan._id] || 1;
+      initiateCashfreePayment(selectedPlan, duration);
     }
-
-    if (!doctor || !doctor.id) {
-      setSelectedPlan(plan);
-      setShowLoginModal(true);
-      return;
-    }
-
-    await initiateCashfreePayment(plan, durationMonths);
-  };
+  }, [doctor, selectedPlan, showLoginModal]);
 
   const initiateCashfreePayment = async (
     plan: SubscriptionPlan,
@@ -128,11 +101,6 @@ export default function SubscriptionPage() {
     setProcessingPayment(plan._id);
 
     try {
-      const Cashfree = await loadCashfree();
-      const cashfree = new Cashfree({
-        mode: process.env.NEXT_PUBLIC_CASHFREE_MODE || "production",
-      });
-
       const duration = plan.durations?.find((d) => d.months === durationMonths);
       if (!duration) throw new Error("Selected duration not found");
 
@@ -158,17 +126,45 @@ export default function SubscriptionPage() {
         throw new Error(data.error || "Payment failed");
       }
 
-      // Simple redirect with success handling
-      cashfree.redirect({
+      // Dynamically import and use Cashfree library
+      // @ts-ignore - module does not provide TypeScript declarations
+      const cashfree = (await import("@cashfreepayments/cashfree-js")) as any;
+
+      // Initialize Cashfree
+      const cf = await cashfree.load({
+        mode: process.env.NEXT_PUBLIC_CASHFREE_MODE || "production",
+      });
+
+      console.log("Cashfree initialized, starting checkout...");
+
+      // Use their checkout method - this opens their payment modal/checkout
+      cf.checkout({
         paymentSessionId: data.payment_session_id,
         returnUrl: `${window.location.origin}/subscription?payment=success`,
-        redirectTarget: "_self",
       });
     } catch (error) {
       console.error("Payment error:", error);
       alert("Payment failed. Please try again.");
       setProcessingPayment(null);
     }
+  };
+
+  const handleSubscription = async (
+    plan: SubscriptionPlan,
+    durationMonths: number = 1
+  ) => {
+    // For free plans, do nothing when clicked
+    if (plan.isFree) {
+      return;
+    }
+
+    if (!doctor || !doctor.id) {
+      setSelectedPlan(plan);
+      setShowLoginModal(true);
+      return;
+    }
+
+    await initiateCashfreePayment(plan, durationMonths);
   };
 
   // Check for successful payment when component loads
@@ -182,14 +178,6 @@ export default function SubscriptionPage() {
       window.history.replaceState({}, "", "/subscription");
     }
   }, []);
-
-  const handleLoginSuccess = () => {
-    setShowLoginModal(false);
-    if (selectedPlan) {
-      const duration = selectedDurations[selectedPlan._id] || 1;
-      initiateCashfreePayment(selectedPlan, duration);
-    }
-  };
 
   const getSelectedDuration = (planId: string): SubscriptionDuration | null => {
     const plan = subscriptionPlans.find((p) => p._id === planId);
@@ -294,9 +282,6 @@ export default function SubscriptionPage() {
           const isFree = plan.isFree;
           const selectedDuration = getSelectedDuration(plan._id);
 
-          // Skip free plans in rendering
-          if (isFree) return null;
-
           return (
             <div
               key={plan._id}
@@ -320,49 +305,61 @@ export default function SubscriptionPage() {
                     {plan.title}
                   </h3>
 
-                  <div className="space-y-4">
-                    {plan.durations && plan.durations.length > 0 && (
-                      <div className="space-y-4">
-                        <div className="flex justify-center gap-2">
-                          {plan.durations.map((duration) => (
-                            <DurationOption
-                              key={duration.months}
-                              planId={plan._id}
-                              duration={duration}
-                            />
-                          ))}
-                        </div>
-
-                        <div className="bg-blue-50 rounded-xl p-4">
-                          <div className="flex justify-between items-center mb-1">
-                            <span className="text-sm font-medium text-gray-700">
-                              {selectedDuration?.months}-Month Plan
-                            </span>
-                            <div className="text-right">
-                              <span className="text-xl font-bold text-gray-900">
-                                ₹
-                                {selectedDuration?.totalAmount.toLocaleString()}
-                              </span>
-                              {selectedDuration &&
-                                selectedDuration.months > 1 && (
-                                  <span className="block text-xs text-gray-500">
-                                    ₹
-                                    {selectedDuration?.monthlyEquivalent.toLocaleString()}
-                                    /month
-                                  </span>
-                                )}
-                            </div>
+                  {isFree ? (
+                    <div className="mb-4">
+                      <span className="text-4xl font-bold text-green-600">
+                        FREE
+                      </span>
+                      <p className="text-sm text-gray-500 mt-2">
+                        No credit card required
+                      </p>
+                    </div>
+                  ) : (
+                    <div className="space-y-4">
+                      {plan.durations && plan.durations.length > 0 && (
+                        <div className="space-y-4">
+                          <div className="flex justify-center gap-2">
+                            {plan.durations.map((duration) => (
+                              <DurationOption
+                                key={duration.months}
+                                planId={plan._id}
+                                duration={duration}
+                              />
+                            ))}
                           </div>
-                          {selectedDuration?.discount &&
-                            selectedDuration.discount > 0 && (
-                              <div className="text-xs text-green-600 font-medium text-center mt-2">
-                                Save {selectedDuration.discount}% with this plan
+
+                          <div className="bg-blue-50 rounded-xl p-4">
+                            <div className="flex justify-between items-center mb-1">
+                              <span className="text-sm font-medium text-gray-700">
+                                {selectedDuration?.months}-Month Plan
+                              </span>
+                              <div className="text-right">
+                                <span className="text-xl font-bold text-gray-900">
+                                  ₹
+                                  {selectedDuration?.totalAmount.toLocaleString()}
+                                </span>
+                                {selectedDuration &&
+                                  selectedDuration.months > 1 && (
+                                    <span className="block text-xs text-gray-500">
+                                      ₹
+                                      {selectedDuration?.monthlyEquivalent.toLocaleString()}
+                                      /month
+                                    </span>
+                                  )}
                               </div>
-                            )}
+                            </div>
+                            {selectedDuration?.discount &&
+                              selectedDuration.discount > 0 && (
+                                <div className="text-xs text-green-600 font-medium text-center mt-2">
+                                  Save {selectedDuration.discount}% with this
+                                  plan
+                                </div>
+                              )}
+                          </div>
                         </div>
-                      </div>
-                    )}
-                  </div>
+                      )}
+                    </div>
+                  )}
                 </div>
 
                 <ul className="space-y-3 mb-8">
@@ -377,22 +374,32 @@ export default function SubscriptionPage() {
                 </ul>
 
                 <div className="mt-auto">
-                  <button
-                    onClick={() =>
-                      handleSubscription(plan, selectedDurations[plan._id])
-                    }
-                    disabled={processingPayment === plan._id}
-                    className="w-full bg-blue-600 hover:bg-blue-700 text-white py-3 px-6 rounded-xl font-medium transition-colors flex items-center justify-center space-x-2 disabled:opacity-50"
-                  >
-                    {processingPayment === plan._id ? (
-                      <>
-                        <FaSpinner className="animate-spin mr-2" />
-                        Processing...
-                      </>
-                    ) : (
-                      `Subscribe for ₹${selectedDuration?.totalAmount.toLocaleString()}`
-                    )}
-                  </button>
+                  {isFree ? (
+                    <button
+                      onClick={() => handleSubscription(plan)}
+                      className="w-full bg-green-50 text-green-700 border border-green-200 py-3 px-6 rounded-xl font-medium flex items-center justify-center space-x-2 cursor-not-allowed opacity-70"
+                    >
+                      <span>Get Started for Free</span>
+                      <FaArrowRight className="w-3 h-3" />
+                    </button>
+                  ) : (
+                    <button
+                      onClick={() =>
+                        handleSubscription(plan, selectedDurations[plan._id])
+                      }
+                      disabled={processingPayment === plan._id}
+                      className="w-full bg-blue-600 hover:bg-blue-700 text-white py-3 px-6 rounded-xl font-medium transition-colors flex items-center justify-center space-x-2 disabled:opacity-50"
+                    >
+                      {processingPayment === plan._id ? (
+                        <>
+                          <FaSpinner className="animate-spin mr-2" />
+                          Processing...
+                        </>
+                      ) : (
+                        `Subscribe for ₹${selectedDuration?.totalAmount.toLocaleString()}`
+                      )}
+                    </button>
+                  )}
                 </div>
               </div>
             </div>

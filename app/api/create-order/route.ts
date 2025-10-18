@@ -108,7 +108,7 @@ export async function POST(request: NextRequest) {
     } catch (dbError) {
       console.error("Database error:", dbError);
     }
-
+    console.log("Cashfree order created:", cashfreeData.payment_session_id);
     return NextResponse.json({
       payment_session_id: cashfreeData.payment_session_id,
       order_id: orderId,

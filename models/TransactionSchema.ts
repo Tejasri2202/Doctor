@@ -1,19 +1,6 @@
-import mongoose, { Schema, Document } from "mongoose";
+import mongoose, { Schema } from "mongoose";
 
-export interface ITransaction extends Document {
-  doctorId: string;
-  orderId: string;
-  paymentSessionId: string;
-  planId: string;
-  amount: number;
-  currency: string;
-  status: "created" | "pending" | "completed" | "failed";
-  durationMonths: number;
-  monthlyEquivalent: number;
-  paymentDate: Date;
-}
-
-const TransactionSchema = new Schema<ITransaction>(
+const TransactionSchema = new Schema(
   {
     doctorId: { type: String, required: true },
     orderId: { type: String, required: true, unique: true },
@@ -33,9 +20,8 @@ const TransactionSchema = new Schema<ITransaction>(
   { timestamps: true }
 );
 
+// Keep only the non-duplicate index
 TransactionSchema.index({ doctorId: 1, createdAt: -1 });
-TransactionSchema.index({ orderId: 1 }, { unique: true });
-TransactionSchema.index({ paymentSessionId: 1 }, { unique: true });
 
 export default mongoose.models.Transaction ||
-  mongoose.model<ITransaction>("Transaction", TransactionSchema);
+  mongoose.model("Transaction", TransactionSchema);

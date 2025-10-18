@@ -35,8 +35,6 @@ interface SubscriptionPlan {
   __v: number;
 }
 
-// Types for @cashfreepayments/cashfree-js have been moved to a .d.ts file in the project (see /types/cashfree-js.d.ts)
-
 export default function SubscriptionPage() {
   const [subscriptionPlans, setSubscriptionPlans] = useState<
     SubscriptionPlan[]
@@ -53,6 +51,9 @@ export default function SubscriptionPage() {
     [key: string]: number;
   }>({});
   const [showLoginModal, setShowLoginModal] = useState(false);
+  const [paymentStatus, setPaymentStatus] = useState<
+    "idle" | "success" | "failed" | "cancelled"
+  >("idle");
 
   const doctor = useDoctorStore((state) => state.doctor);
 
@@ -91,6 +92,20 @@ export default function SubscriptionPage() {
       initiateCashfreePayment(selectedPlan, duration);
     }
   }, [doctor, selectedPlan, showLoginModal]);
+
+  // Show payment status alerts
+  useEffect(() => {
+    if (paymentStatus === "success") {
+      alert("Payment completed successfully!");
+      setPaymentStatus("idle");
+    } else if (paymentStatus === "failed") {
+      alert("Payment failed. Please try again.");
+      setPaymentStatus("idle");
+    } else if (paymentStatus === "cancelled") {
+      alert("Payment was cancelled.");
+      setPaymentStatus("idle");
+    }
+  }, [paymentStatus]);
 
   const initiateCashfreePayment = async (
     plan: SubscriptionPlan,
@@ -140,12 +155,61 @@ export default function SubscriptionPage() {
       // Use their checkout method - this opens their payment modal/checkout
       cf.checkout({
         paymentSessionId: data.payment_session_id,
-        returnUrl: `${window.location.origin}/subscription?payment=success`,
+        returnUrl: `${window.location.origin}/subscription`,
+
+        // Add event listeners for proper payment handling
+        onSuccess: function (data: any) {
+          console.log("Payment Success:", data);
+          setPaymentStatus("success");
+          setProcessingPayment(null);
+
+          // Update transaction status in your database
+          updateTransactionStatus(data.orderId, "completed");
+        },
+
+        onFailure: function (data: any) {
+          console.log("Payment Failed:", data);
+          setPaymentStatus("failed");
+          setProcessingPayment(null);
+
+          // Update transaction status in your database
+          if (data.orderId) {
+            updateTransactionStatus(data.orderId, "failed");
+          }
+        },
+
+        onClose: function () {
+          console.log("Checkout closed by user");
+          // If checkout is closed without success/failure, assume cancellation
+          if (processingPayment) {
+            setPaymentStatus("cancelled");
+            setProcessingPayment(null);
+          }
+        },
       });
     } catch (error) {
       console.error("Payment error:", error);
-      alert("Payment failed. Please try again.");
+      setPaymentStatus("failed");
       setProcessingPayment(null);
+    }
+  };
+
+  // Function to update transaction status in your database
+  const updateTransactionStatus = async (
+    orderId: string,
+    status: "completed" | "failed"
+  ) => {
+    try {
+      await fetch("/api/update-transaction", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          orderId,
+          status,
+        }),
+      });
+    } catch (error) {
+      console.error("Failed to update transaction status:", error);
     }
   };
 
@@ -166,18 +230,6 @@ export default function SubscriptionPage() {
 
     await initiateCashfreePayment(plan, durationMonths);
   };
-
-  // Check for successful payment when component loads
-  useEffect(() => {
-    const urlParams = new URLSearchParams(window.location.search);
-    const paymentStatus = urlParams.get("payment");
-
-    if (paymentStatus === "success") {
-      alert("Payment completed successfully!");
-      // Clean the URL
-      window.history.replaceState({}, "", "/subscription");
-    }
-  }, []);
 
   const getSelectedDuration = (planId: string): SubscriptionDuration | null => {
     const plan = subscriptionPlans.find((p) => p._id === planId);

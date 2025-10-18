@@ -1,7 +1,9 @@
+import dbConnect from "@lib/dbConnect";
 import TransactionSchema from "@models/TransactionSchema";
 import { NextRequest, NextResponse } from "next/server";
 
 export async function POST(request: NextRequest) {
+  await dbConnect();
   try {
     const body = await request.json();
     const {
@@ -38,34 +40,7 @@ export async function POST(request: NextRequest) {
     // Generate unique order ID
     const orderId = `order_${Date.now()}_${doctorId}`;
 
-    // Use environment variable for base URL
-    const baseUrl =
-      process.env.NEXT_PUBLIC_BASE_URL || "https://drbridge.vercel.app";
-
-    // Ensure URLs don't have double slashes
-    const cleanBaseUrl = baseUrl.replace(/\/$/, "");
-    const returnUrl = `${cleanBaseUrl}/subscription?payment=success`;
-    const notifyUrl = `${cleanBaseUrl}/api/cashfree/webhook`;
-
-    // Create Cashfree order payload
-    const orderPayload = {
-      order_id: orderId,
-      order_amount: amount,
-      order_currency: "INR",
-      customer_details: {
-        customer_id: doctorId,
-        customer_name: customerName || "Doctor",
-        customer_email: customerEmail || "doctor@example.com",
-        customer_phone: customerPhone || "9999999999",
-      },
-      order_meta: {
-        return_url: returnUrl,
-        notify_url: notifyUrl,
-      },
-      order_note: `Subscription plan: ${planId} for ${durationMonths} months`,
-    };
-
-    // Create Cashfree order
+    // Create Cashfree order (simplified - no notify_url needed)
     const cashfreeResponse = await fetch("https://api.cashfree.com/pg/orders", {
       method: "POST",
       headers: {
@@ -74,47 +49,48 @@ export async function POST(request: NextRequest) {
         "x-client-secret": process.env.CASHFREE_SECRET_KEY,
         "x-api-version": "2023-08-01",
       },
-      body: JSON.stringify(orderPayload),
+      body: JSON.stringify({
+        order_id: orderId,
+        order_amount: amount,
+        order_currency: "INR",
+        customer_details: {
+          customer_id: doctorId,
+          customer_name: customerName,
+          customer_email: customerEmail,
+          customer_phone: customerPhone,
+        },
+        // No need for order_meta with notify_url anymore
+      }),
     });
 
     const cashfreeData = await cashfreeResponse.json();
 
     if (!cashfreeResponse.ok) {
-      throw new Error(
-        `Cashfree API error: ${cashfreeResponse.status} - ${
-          cashfreeData.message || "Unknown error"
-        }`
-      );
+      throw new Error(cashfreeData.message || "Cashfree API error");
     }
 
     if (!cashfreeData.payment_session_id) {
-      throw new Error(
-        cashfreeData.message || "Failed to create payment session"
-      );
+      throw new Error("Failed to create payment session");
     }
 
     // Store transaction in database
-    try {
-      await TransactionSchema.create({
-        doctorId,
-        orderId,
-        paymentSessionId: cashfreeData.payment_session_id,
-        planId,
-        amount,
-        durationMonths,
-        monthlyEquivalent,
-        status: "created",
-      });
-    } catch (dbError) {
-      console.error("Database error:", dbError);
-    }
-    console.log("Cashfree order created:", cashfreeData.payment_session_id);
+    await TransactionSchema.create({
+      doctorId,
+      orderId,
+      paymentSessionId: cashfreeData.payment_session_id,
+      planId,
+      amount,
+      durationMonths,
+      monthlyEquivalent,
+      status: "created", // Initial status
+    });
+
     return NextResponse.json({
       payment_session_id: cashfreeData.payment_session_id,
       order_id: orderId,
     });
   } catch (error: any) {
-    console.error("Cashfree payment creation error:", error);
+    console.error("Payment creation error:", error);
     return NextResponse.json(
       { error: error.message || "Payment processing failed" },
       { status: 500 }

@@ -1,41 +1,129 @@
-// app/api/create-order/route.ts
+import TransactionSchema from "@models/TransactionSchema";
 import { NextRequest, NextResponse } from "next/server";
-import Razorpay from "razorpay";
 
-const razorpay = new Razorpay({
-  key_id: process.env.RAZORPAY_KEY_ID!,
-  key_secret: process.env.RAZORPAY_KEY_SECRET!,
-});
-
-export async function POST(req: NextRequest) {
+export async function POST(request: NextRequest) {
   try {
-    const { amount, currency, doctorId } = await req.json();
+    const body = await request.json();
+    const {
+      amount,
+      doctorId,
+      planId,
+      durationMonths,
+      monthlyEquivalent,
+      customerName,
+      customerEmail,
+      customerPhone,
+    } = body;
 
-    if (!amount || !doctorId) {
+    // Validate required fields
+    if (!amount || !doctorId || !planId) {
       return NextResponse.json(
-        { error: "Amount and doctorId are required" },
+        { error: "Missing required fields" },
         { status: 400 }
       );
     }
 
-    const options = {
-      amount: amount * 100, // amount in paise
-      currency: currency || "INR",
-      receipt: `receipt_${Date.now()}`,
+    // Validate environment variables
+    if (
+      !process.env.NEXT_PUBLIC_CASHFREE_APP_ID ||
+      !process.env.CASHFREE_SECRET_KEY
+    ) {
+      console.error("Missing Cashfree environment variables");
+      return NextResponse.json(
+        { error: "Payment configuration error" },
+        { status: 500 }
+      );
+    }
+
+    // Generate unique order ID
+    const orderId = `order_${Date.now()}_${doctorId}`;
+
+    // Use environment variable for base URL
+    const baseUrl =
+      process.env.NEXT_PUBLIC_BASE_URL || "https://drbridge.vercel.app";
+
+    // Ensure URLs don't have double slashes
+    const cleanBaseUrl = baseUrl.replace(/\/$/, "");
+    const returnUrl = `${cleanBaseUrl}/dashboard?payment=success&order_id=${orderId}`;
+    const notifyUrl = `${cleanBaseUrl}/api/cashfree-webhook`;
+
+    console.log("Using URLs:", { returnUrl, notifyUrl });
+
+    // Create Cashfree order payload
+    const orderPayload = {
+      order_id: orderId,
+      order_amount: amount,
+      order_currency: "INR",
+      customer_details: {
+        customer_id: doctorId,
+        customer_name: customerName || "Doctor",
+        customer_email: customerEmail || "doctor@example.com",
+        customer_phone: customerPhone || "9999999999",
+      },
+      order_meta: {
+        return_url: returnUrl,
+        notify_url: notifyUrl,
+      },
+      order_note: `Subscription plan: ${planId} for ${durationMonths} months`,
     };
 
-    const order = await razorpay.orders.create(options);
+    // Create Cashfree order
+    const cashfreeResponse = await fetch("https://api.cashfree.com/pg/orders", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-client-id": process.env.NEXT_PUBLIC_CASHFREE_APP_ID,
+        "x-client-secret": process.env.CASHFREE_SECRET_KEY,
+        "x-api-version": "2023-08-01",
+      },
+      body: JSON.stringify(orderPayload),
+    });
+
+    const cashfreeData = await cashfreeResponse.json();
+
+    console.log("Cashfree API response:", {
+      status: cashfreeResponse.status,
+      data: cashfreeData,
+    });
+
+    if (!cashfreeResponse.ok) {
+      throw new Error(
+        `Cashfree API error: ${cashfreeResponse.status} - ${
+          cashfreeData.message || "Unknown error"
+        }`
+      );
+    }
+
+    if (!cashfreeData.payment_session_id) {
+      throw new Error(
+        cashfreeData.message || "Failed to create payment session"
+      );
+    }
+
+    // Store transaction in database
+    try {
+      await TransactionSchema.create({
+        doctorId,
+        orderId,
+        paymentSessionId: cashfreeData.payment_session_id,
+        planId,
+        amount,
+        durationMonths,
+        monthlyEquivalent,
+        status: "created",
+      });
+    } catch (dbError) {
+      console.error("Database error:", dbError);
+    }
 
     return NextResponse.json({
-      id: order.id,
-      currency: order.currency,
-      amount: order.amount,
-      receipt: options.receipt,
+      payment_session_id: cashfreeData.payment_session_id,
+      order_id: orderId,
     });
-  } catch (error) {
-    console.error("Error creating order:", error);
+  } catch (error: any) {
+    console.error("Cashfree payment creation error:", error);
     return NextResponse.json(
-      { error: "Error creating order" },
+      { error: error.message || "Payment processing failed" },
       { status: 500 }
     );
   }

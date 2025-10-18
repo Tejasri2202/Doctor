@@ -8,11 +8,9 @@ import {
   FaArrowRight,
   FaSpinner,
   FaExclamationTriangle,
-  FaCalendarAlt,
 } from "react-icons/fa";
 import { useEffect, useState } from "react";
 import { getSubscriptions } from "service/apiService";
-import axios from "axios";
 import { useDoctorStore } from "@stores/doctorStore";
 import DoctorLoginModal from "@components/public/DoctorLoginModal";
 
@@ -37,68 +35,28 @@ interface SubscriptionPlan {
   __v: number;
 }
 
-// Razorpay utility functions
-const loadRazorpay = (): Promise<boolean> => {
-  return new Promise((resolve) => {
-    if (typeof window !== "undefined" && (window as any).Razorpay) {
-      resolve(true);
-      return;
-    }
-
-    const script = document.createElement("script");
-    script.src = "https://checkout.razorpay.com/v1/checkout.js";
-    script.onload = () => {
-      resolve(true);
-    };
-    script.onerror = () => {
-      resolve(false);
-    };
-    document.body.appendChild(script);
-  });
-};
-
-interface RazorpayOptions {
-  key: string;
-  amount: number;
-  currency: string;
-  name: string;
-  description: string;
-  order_id?: string;
-  handler: (response: any) => void;
-  prefill?: {
-    name?: string;
-    email?: string;
-    contact?: string;
-  };
-  theme?: {
-    color: string;
-  };
-  modal?: {
-    ondismiss: () => void;
-  };
-}
-
 declare global {
   interface Window {
-    Razorpay: any;
+    Cashfree: any;
   }
 }
 
-const openRazorpay = (options: RazorpayOptions) => {
-  const rzp = new (window as any).Razorpay(options);
-  rzp.open();
-};
 export default function SubscriptionPage() {
-  const [subscriptionPlans, setSubscriptionPlans] = useState<SubscriptionPlan[]>([]);
+  const [subscriptionPlans, setSubscriptionPlans] = useState<
+    SubscriptionPlan[]
+  >([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [processingPayment, setProcessingPayment] = useState(false);
-  const [selectedPlan, setSelectedPlan] = useState<SubscriptionPlan | null>(null);
+  const [processingPayment, setProcessingPayment] = useState<string | null>(
+    null
+  );
+  const [selectedPlan, setSelectedPlan] = useState<SubscriptionPlan | null>(
+    null
+  );
   const [selectedDurations, setSelectedDurations] = useState<{
     [key: string]: number;
   }>({});
   const [showLoginModal, setShowLoginModal] = useState(false);
-  const [paymentStatus, setPaymentStatus] = useState<"idle" | "success" | "failed">("idle");
 
   const doctor = useDoctorStore((state) => state.doctor);
 
@@ -110,11 +68,9 @@ export default function SubscriptionPage() {
         const plans = await getSubscriptions();
         setSubscriptionPlans(plans);
 
-        // Initialize selected durations for paid plans
         const initialDurations: { [key: string]: number } = {};
         plans.forEach((plan: SubscriptionPlan) => {
           if (!plan.isFree && plan.durations && plan.durations.length > 0) {
-            // Default to the first duration option
             initialDurations[plan._id] = plan.durations[0].months;
           }
         });
@@ -130,136 +86,112 @@ export default function SubscriptionPage() {
     fetchSubscriptionPlans();
   }, []);
 
+  const loadCashfree = async (): Promise<any> => {
+    return new Promise((resolve, reject) => {
+      if (window.Cashfree) {
+        resolve(window.Cashfree);
+        return;
+      }
+
+      const script = document.createElement("script");
+      script.src = "https://sdk.cashfree.com/js/v3/cashfree.js";
+      script.onload = () => resolve(window.Cashfree);
+      script.onerror = () => reject(new Error("Failed to load Cashfree"));
+      document.body.appendChild(script);
+    });
+  };
+
   const handleSubscription = async (
     plan: SubscriptionPlan,
     durationMonths: number = 1
   ) => {
     if (plan.isFree) {
+      await handleFreeSubscription(plan);
       return;
     }
 
-    // Check if user is logged in
     if (!doctor || !doctor.id) {
       setSelectedPlan(plan);
       setShowLoginModal(true);
       return;
     }
 
-    setSelectedPlan(plan);
-    initiatePayment(plan, durationMonths);
+    await initiateCashfreePayment(plan, durationMonths);
   };
 
-  const getSelectedDuration = (planId: string): SubscriptionDuration | null => {
-    const plan = subscriptionPlans.find((p) => p._id === planId);
-    if (!plan || !plan.durations || plan.durations.length === 0) return null;
+  const handleFreeSubscription = async (plan: SubscriptionPlan) => {
+    try {
+      const response = await fetch("/api/subscriptions/free", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          doctorId: doctor?.id,
+          planId: plan._id,
+        }),
+      });
 
-    return (
-      plan.durations.find((d) => d.months === selectedDurations[planId]) ||
-      plan.durations[0]
-    );
+      if (response.ok) {
+        alert("Free subscription activated successfully!");
+      } else {
+        throw new Error("Failed to activate free subscription");
+      }
+    } catch (error) {
+      console.error("Free subscription error:", error);
+      alert("Failed to activate free subscription. Please try again.");
+    }
   };
 
-  const calculateSavings = (
-    plan: SubscriptionPlan,
-    duration: SubscriptionDuration
-  ) => {
-    if (!plan.baseMonthlyFee) return 0;
-    const standardPrice = plan.baseMonthlyFee * duration.months;
-    return standardPrice - duration.totalAmount;
-  };
-
-  const initiatePayment = async (
+  const initiateCashfreePayment = async (
     plan: SubscriptionPlan,
     durationMonths: number
   ) => {
     if (!plan || !doctor) return;
 
-    setProcessingPayment(true);
+    setProcessingPayment(plan._id);
 
     try {
-      // Load Razorpay script if not already loaded
-      const razorpayLoaded = await loadRazorpay();
-      if (!razorpayLoaded) {
-        throw new Error("Failed to load payment gateway");
-      }
-
-      const duration = plan.durations?.find((d) => d.months === durationMonths);
-      if (!duration) {
-        throw new Error("Selected duration not found");
-      }
-
-      const amount = duration.totalAmount;
-
-      // Create order on server using axios
-      const orderResponse = await axios.post("/api/create-order", {
-        amount: amount,
-        currency: "INR",
-        doctorId: doctor.id,
+      const Cashfree = await loadCashfree();
+      const cashfree = new Cashfree({
+        mode: process.env.NEXT_PUBLIC_CASHFREE_MODE || "production",
       });
 
-      const order = orderResponse.data;
+      const duration = plan.durations?.find((d) => d.months === durationMonths);
+      if (!duration) throw new Error("Selected duration not found");
 
-      // Open Razorpay checkout
-      openRazorpay({
-        key: process.env.NEXT_PUBLIC_RAZORPAY_KEY!,
-        amount: order.amount,
-        currency: order.currency,
-        name: "Dr Bridge",
-        description: `Payment for ${plan.title} - ${duration.months} ${
-          duration.months === 1 ? "Month" : "Months"
-        }`,
-        order_id: order.id,
-        handler: async function (response: any) {
-          try {
-            // Verify payment with backend
-            const verificationResponse = await axios.post(
-              "/api/verify-payment",
-              {
-                orderId: order.id,
-                paymentId: response.razorpay_payment_id,
-                signature: response.razorpay_signature,
-                planId: plan._id,
-                doctorId: doctor.id,
-                receipt: order.receipt,
-                amount: amount,
-                currency: order.currency,
-                durationMonths: duration.months,
-                totalAmount: amount,
-                monthlyEquivalent: duration.monthlyEquivalent,
-              }
-            );
+      // Single API call to create payment session
+      const response = await fetch("/api/cashfree/create-payment", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          amount: duration.totalAmount,
+          doctorId: doctor.id,
+          planId: plan._id,
+          durationMonths: duration.months,
+          monthlyEquivalent: duration.monthlyEquivalent,
+          customerName: `${doctor.firstName} ${doctor.lastName}`,
+          customerEmail: doctor.email,
+          customerPhone: doctor.phone,
+        }),
+      });
 
-            if (verificationResponse.data.success) {
-              setPaymentStatus("success");
-              setProcessingPayment(false);
-              console.log("Payment verified successfully");
-            } else {
-              throw new Error("Payment verification failed");
-            }
-          } catch (error) {
-            console.error("Payment verification error:", error);
-            setPaymentStatus("failed");
-            setProcessingPayment(false);
-          }
-        },
-        prefill: {
-          name: `${doctor.firstName} ${doctor.lastName}`,
-          email: doctor.email,
-          contact: doctor.phone,
-        },
-        theme: {
-          color: "#4361EE",
-        },
-        modal: {
-          ondismiss: function () {
-            setProcessingPayment(false);
-          },
-        },
+      const data = await response.json();
+
+      if (!data.payment_session_id) {
+        throw new Error(data.error || "Payment failed");
+      }
+
+      // Redirect to Cashfree payment page
+      cashfree.redirect({
+        paymentSessionId: data.payment_session_id,
+        returnUrl: `${window.location.origin}/dashboard?payment=success`,
+        redirectTarget: "_self",
       });
     } catch (error) {
       console.error("Payment error:", error);
-      setPaymentStatus("failed");
-      setProcessingPayment(false);
+      alert("Payment failed. Please try again.");
+      setProcessingPayment(null);
     }
   };
 
@@ -267,28 +199,35 @@ export default function SubscriptionPage() {
     setShowLoginModal(false);
     if (selectedPlan) {
       const duration = selectedDurations[selectedPlan._id] || 1;
-      initiatePayment(selectedPlan, duration);
+      initiateCashfreePayment(selectedPlan, duration);
     }
+  };
+
+  const getSelectedDuration = (planId: string): SubscriptionDuration | null => {
+    const plan = subscriptionPlans.find((p) => p._id === planId);
+    if (!plan?.durations?.length) return null;
+    return (
+      plan.durations.find((d) => d.months === selectedDurations[planId]) ||
+      plan.durations[0]
+    );
   };
 
   const DurationOption = ({
     planId,
     duration,
-    isSubscribed = false,
   }: {
     planId: string;
     duration: SubscriptionDuration;
-    isSubscribed?: boolean;
   }) => {
     const isSelected = selectedDurations[planId] === duration.months;
 
     return (
       <div
-        className={`flex-1 border-2 rounded-lg p-2 cursor-pointer transition-all text-center relative overflow-hidden ${
+        className={`flex-1 border-2 rounded-lg p-2 cursor-pointer transition-all text-center ${
           isSelected
             ? "border-blue-500 bg-blue-50"
             : "border-gray-200 hover:border-blue-300"
-        } ${isSubscribed ? 'ring-2 ring-green-500' : ''}`}
+        }`}
         onClick={() =>
           setSelectedDurations((prev) => ({
             ...prev,
@@ -296,11 +235,6 @@ export default function SubscriptionPage() {
           }))
         }
       >
-        {isSubscribed && (
-          <div className="absolute -top-2 -right-2 bg-green-500 text-white text-xs px-1.5 py-0.5 rounded-full">
-            <FaCheck className="w-2 h-2" />
-          </div>
-        )}
         <div className="font-semibold text-gray-900 text-sm mb-1">
           {duration.months} {duration.months === 1 ? "Month" : "Months"}
         </div>
@@ -312,7 +246,7 @@ export default function SubscriptionPage() {
             ₹{duration.monthlyEquivalent.toLocaleString()}/month
           </div>
         )}
-        {isSelected && !isSubscribed && (
+        {isSelected && (
           <div className="w-3 h-3 bg-blue-500 rounded-full flex items-center justify-center mx-auto mt-1">
             <FaCheck className="w-2 h-2 text-white" />
           </div>
@@ -366,36 +300,22 @@ export default function SubscriptionPage() {
       );
     }
 
-    if (subscriptionPlans.length === 0) {
-      return (
-        <div className="text-center py-12">
-          <p className="text-gray-500 text-lg">
-            No subscription plans available at the moment. Please check back
-            later.
-          </p>
-        </div>
-      );
-    }
-
     return (
       <div className="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto">
         {subscriptionPlans.map((plan) => {
-          const isFree = plan.baseMonthlyFee === 0;
-          const isPopular = plan.isPopular;
+          const isFree = plan.isFree;
           const selectedDuration = getSelectedDuration(plan._id);
-          // Check if this plan is the current user's subscription
-          const isSubscribed = false; // You'll need to implement this check based on your auth state
 
           return (
             <div
               key={plan._id}
               className={`bg-white rounded-2xl shadow-lg overflow-hidden transition-all duration-300 relative ${
-                isPopular 
-                  ? 'ring-2 ring-blue-500 transform hover:scale-105' 
-                  : 'border border-gray-200 hover:shadow-xl'
+                plan.isPopular
+                  ? "ring-2 ring-blue-500 transform hover:scale-105"
+                  : "border border-gray-200 hover:shadow-xl"
               }`}
             >
-              {isPopular && (
+              {plan.isPopular && (
                 <div className="absolute top-0 left-1/2 transform -translate-x-1/2 -translate-y-1/2">
                   <span className="bg-blue-500 text-white px-4 py-1 rounded-full text-sm font-semibold shadow-md">
                     Most Popular
@@ -408,7 +328,7 @@ export default function SubscriptionPage() {
                   <h3 className="text-2xl font-bold text-gray-900 mb-2">
                     {plan.title}
                   </h3>
-                  
+
                   {isFree ? (
                     <div className="mb-4">
                       <span className="text-4xl font-bold text-green-600">
@@ -428,7 +348,6 @@ export default function SubscriptionPage() {
                                 key={duration.months}
                                 planId={plan._id}
                                 duration={duration}
-                                isSubscribed={isSubscribed}
                               />
                             ))}
                           </div>
@@ -440,20 +359,26 @@ export default function SubscriptionPage() {
                               </span>
                               <div className="text-right">
                                 <span className="text-xl font-bold text-gray-900">
-                                  ₹{selectedDuration?.totalAmount.toLocaleString()}
+                                  ₹
+                                  {selectedDuration?.totalAmount.toLocaleString()}
                                 </span>
-                                {selectedDuration && selectedDuration.months > 1 && (
-                                  <span className="block text-xs text-gray-500">
-                                    ₹{selectedDuration?.monthlyEquivalent.toLocaleString()}/month
-                                  </span>
-                                )}
+                                {selectedDuration &&
+                                  selectedDuration.months > 1 && (
+                                    <span className="block text-xs text-gray-500">
+                                      ₹
+                                      {selectedDuration?.monthlyEquivalent.toLocaleString()}
+                                      /month
+                                    </span>
+                                  )}
                               </div>
                             </div>
-                            {selectedDuration?.discount && selectedDuration.discount > 0 && (
-                              <div className="text-xs text-green-600 font-medium text-center mt-2">
-                                Save {selectedDuration.discount}% with this plan
-                              </div>
-                            )}
+                            {selectedDuration?.discount &&
+                              selectedDuration.discount > 0 && (
+                                <div className="text-xs text-green-600 font-medium text-center mt-2">
+                                  Save {selectedDuration.discount}% with this
+                                  plan
+                                </div>
+                              )}
                           </div>
                         </div>
                       )}
@@ -465,7 +390,9 @@ export default function SubscriptionPage() {
                   {plan.descriptions?.map((description, descIndex) => (
                     <li key={descIndex} className="flex items-start space-x-3">
                       <FaCheck className="w-4 h-4 text-green-500 flex-shrink-0 mt-1" />
-                      <span className="text-gray-700 text-sm">{description}</span>
+                      <span className="text-gray-700 text-sm">
+                        {description}
+                      </span>
                     </li>
                   ))}
                 </ul>
@@ -481,23 +408,16 @@ export default function SubscriptionPage() {
                     </button>
                   ) : (
                     <button
-                      onClick={() => handleSubscription(plan, selectedDurations[plan._id])}
-                      disabled={processingPayment || isSubscribed}
-                      className={`w-full py-3 px-6 rounded-xl font-medium transition-colors flex items-center justify-center space-x-2 ${
-                        isSubscribed
-                          ? 'bg-green-50 text-green-700 border border-green-200 cursor-not-allowed'
-                          : 'bg-blue-600 hover:bg-blue-700 text-white'
-                      }`}
+                      onClick={() =>
+                        handleSubscription(plan, selectedDurations[plan._id])
+                      }
+                      disabled={processingPayment === plan._id}
+                      className="w-full bg-blue-600 hover:bg-blue-700 text-white py-3 px-6 rounded-xl font-medium transition-colors flex items-center justify-center space-x-2 disabled:opacity-50"
                     >
-                      {processingPayment ? (
+                      {processingPayment === plan._id ? (
                         <>
                           <FaSpinner className="animate-spin mr-2" />
                           Processing...
-                        </>
-                      ) : isSubscribed ? (
-                        <>
-                          <FaCheck className="w-4 h-4 mr-2" />
-                          Current Plan
                         </>
                       ) : (
                         `Subscribe for ₹${selectedDuration?.totalAmount.toLocaleString()}`
@@ -515,7 +435,6 @@ export default function SubscriptionPage() {
 
   return (
     <div className="min-h-screen bg-blue-50 py-12 px-4">
-      {/* Login Modal */}
       <DoctorLoginModal
         isOpen={showLoginModal}
         onClose={() => setShowLoginModal(false)}
@@ -537,83 +456,62 @@ export default function SubscriptionPage() {
         <div className="text-center mb-12 max-w-4xl mx-auto">
           <p className="text-lg text-gray-700 leading-relaxed">
             Join our premium specialist network and unlock powerful tools to
-            grow your practice, connect with peers, and provide better patient
-            care through our comprehensive platform.
+            grow your practice.
           </p>
         </div>
 
         <div className="grid md:grid-cols-3 gap-8 mb-16">
-          <div className="flex items-start space-x-3">
-            <FaCheck className="w-6 h-6 text-green-500 flex-shrink-0 mt-1" />
-            <p className="text-gray-700 font-medium">
-              Verified specialist only.
-            </p>
-          </div>
-          <div className="flex items-start space-x-3">
-            <FaCheck className="w-6 h-6 text-green-500 flex-shrink-0 mt-1" />
-            <p className="text-gray-700 font-medium">
-              Secure & HIPAA compliant.
-            </p>
-          </div>
-          <div className="flex items-start space-x-3">
-            <FaCheck className="w-6 h-6 text-green-500 flex-shrink-0 mt-1" />
-            <p className="text-gray-700 font-medium">24/7 support.</p>
-          </div>
+          {[
+            "Verified specialist only",
+            "Secure & HIPAA compliant",
+            "24/7 support",
+          ].map((feature, index) => (
+            <div key={index} className="flex items-start space-x-3">
+              <FaCheck className="w-6 h-6 text-green-500 flex-shrink-0 mt-1" />
+              <p className="text-gray-700 font-medium">{feature}</p>
+            </div>
+          ))}
         </div>
 
         <div className="text-center mb-12">
           <h2 className="text-3xl font-bold text-gray-900 mb-4">
             Everything You Need to Succeed
           </h2>
-          <p className="text-lg text-gray-600 max-w-2xl mx-auto">
-            Our specialist subscription provides you with all the tools and
-            features necessary to build your reputation and expand your
-            practice.
-          </p>
         </div>
 
         <div className="grid md:grid-cols-3 gap-8 mb-16">
-          <div className="bg-white rounded-lg p-8 shadow-lg text-center">
-            <div className="w-16 h-16 bg-blue-100 rounded-lg flex items-center justify-center mx-auto mb-4">
-              <FaFileAlt className="w-8 h-8 text-blue-600" />
+          {[
+            {
+              icon: FaFileAlt,
+              title: "Personal Blog",
+              desc: "Create and manage your professional blog",
+            },
+            {
+              icon: FaUserPlus,
+              title: "Register as Specialist",
+              desc: "Get verified as a medical specialist",
+            },
+            {
+              icon: FaUsers,
+              title: "Get Referrals",
+              desc: "Receive patient referrals from other doctors",
+            },
+          ].map((item, index) => (
+            <div
+              key={index}
+              className="bg-white rounded-lg p-8 shadow-lg text-center"
+            >
+              <div className="w-16 h-16 bg-blue-100 rounded-lg flex items-center justify-center mx-auto mb-4">
+                <item.icon className="w-8 h-8 text-blue-600" />
+              </div>
+              <h3 className="text-xl font-bold text-gray-900 mb-3">
+                {item.title}
+              </h3>
+              <p className="text-gray-600">{item.desc}</p>
             </div>
-            <h3 className="text-xl font-bold text-gray-900 mb-3">
-              Personal Blog
-            </h3>
-            <p className="text-gray-600">
-              Create and manage your professional blog to share insights and
-              establish thought leadership.
-            </p>
-          </div>
-
-          <div className="bg-white rounded-lg p-8 shadow-lg text-center">
-            <div className="w-16 h-16 bg-blue-100 rounded-lg flex items-center justify-center mx-auto mb-4">
-              <FaUserPlus className="w-8 h-8 text-blue-600" />
-            </div>
-            <h3 className="text-xl font-bold text-gray-900 mb-3">
-              Register as Specialist
-            </h3>
-            <p className="text-gray-600">
-              Get verified as a medical specialist with enhanced profile
-              visibility and credibility.
-            </p>
-          </div>
-
-          <div className="bg-white rounded-lg p-8 shadow-lg text-center">
-            <div className="w-16 h-16 bg-blue-100 rounded-lg flex items-center justify-center mx-auto mb-4">
-              <FaUsers className="w-8 h-8 text-blue-600" />
-            </div>
-            <h3 className="text-xl font-bold text-gray-900 mb-3">
-              Get Referrals
-            </h3>
-            <p className="text-gray-600">
-              Receive patient referrals from other doctors and expand your
-              practice network.
-            </p>
-          </div>
+          ))}
         </div>
 
-        {/* Pricing Cards Section with Loading/Error States */}
         {renderPricingCards()}
 
         <div className="bg-gray-100 rounded-lg p-12 mt-16">
@@ -622,28 +520,15 @@ export default function SubscriptionPage() {
               Ready to Transform Your Practice?
             </h2>
           </div>
-
-          <div className="text-center mb-12 max-w-3xl mx-auto">
-            <p className="text-lg text-gray-700 leading-relaxed">
-              Join thousands of specialists who have already elevated their
-              practice with our comprehensive platform. Start your journey
-              today.
-            </p>
-          </div>
-
           <div className="grid md:grid-cols-3 gap-8">
-            <div className="flex items-start space-x-3">
-              <FaCheck className="w-6 h-6 text-green-500 flex-shrink-0 mt-1" />
-              <p className="text-gray-700 font-medium">Save up to 37%</p>
-            </div>
-            <div className="flex items-start space-x-3">
-              <FaCheck className="w-6 h-6 text-green-500 flex-shrink-0 mt-1" />
-              <p className="text-gray-700 font-medium">Cancel anytime.</p>
-            </div>
-            <div className="flex items-start space-x-3">
-              <FaCheck className="w-6 h-6 text-green-500 flex-shrink-0 mt-1" />
-              <p className="text-gray-700 font-medium">Instant activation.</p>
-            </div>
+            {["Save up to 37%", "Cancel anytime", "Instant activation"].map(
+              (feature, index) => (
+                <div key={index} className="flex items-start space-x-3">
+                  <FaCheck className="w-6 h-6 text-green-500 flex-shrink-0 mt-1" />
+                  <p className="text-gray-700 font-medium">{feature}</p>
+                </div>
+              )
+            )}
           </div>
         </div>
       </div>

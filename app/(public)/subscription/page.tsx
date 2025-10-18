@@ -105,8 +105,8 @@ export default function SubscriptionPage() {
     plan: SubscriptionPlan,
     durationMonths: number = 1
   ) => {
+    // Skip free plans entirely
     if (plan.isFree) {
-      await handleFreeSubscription(plan);
       return;
     }
 
@@ -117,30 +117,6 @@ export default function SubscriptionPage() {
     }
 
     await initiateCashfreePayment(plan, durationMonths);
-  };
-
-  const handleFreeSubscription = async (plan: SubscriptionPlan) => {
-    try {
-      const response = await fetch("/api/subscriptions/free", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          doctorId: doctor?.id,
-          planId: plan._id,
-        }),
-      });
-
-      if (response.ok) {
-        alert("Free subscription activated successfully!");
-      } else {
-        throw new Error("Failed to activate free subscription");
-      }
-    } catch (error) {
-      console.error("Free subscription error:", error);
-      alert("Failed to activate free subscription. Please try again.");
-    }
   };
 
   const initiateCashfreePayment = async (
@@ -160,8 +136,8 @@ export default function SubscriptionPage() {
       const duration = plan.durations?.find((d) => d.months === durationMonths);
       if (!duration) throw new Error("Selected duration not found");
 
-      // Single API call to create payment session
-      const response = await fetch("/api/cashfree/create-payment", {
+      // Call your create-order endpoint
+      const response = await fetch("/api/create-order", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -182,10 +158,10 @@ export default function SubscriptionPage() {
         throw new Error(data.error || "Payment failed");
       }
 
-      // Redirect to Cashfree payment page
+      // Simple redirect with success handling
       cashfree.redirect({
         paymentSessionId: data.payment_session_id,
-        returnUrl: `${window.location.origin}/dashboard?payment=success`,
+        returnUrl: `${window.location.origin}/subscription?payment=success`,
         redirectTarget: "_self",
       });
     } catch (error) {
@@ -194,6 +170,18 @@ export default function SubscriptionPage() {
       setProcessingPayment(null);
     }
   };
+
+  // Check for successful payment when component loads
+  useEffect(() => {
+    const urlParams = new URLSearchParams(window.location.search);
+    const paymentStatus = urlParams.get("payment");
+
+    if (paymentStatus === "success") {
+      alert("Payment completed successfully!");
+      // Clean the URL
+      window.history.replaceState({}, "", "/subscription");
+    }
+  }, []);
 
   const handleLoginSuccess = () => {
     setShowLoginModal(false);
@@ -306,6 +294,9 @@ export default function SubscriptionPage() {
           const isFree = plan.isFree;
           const selectedDuration = getSelectedDuration(plan._id);
 
+          // Skip free plans in rendering
+          if (isFree) return null;
+
           return (
             <div
               key={plan._id}
@@ -329,61 +320,49 @@ export default function SubscriptionPage() {
                     {plan.title}
                   </h3>
 
-                  {isFree ? (
-                    <div className="mb-4">
-                      <span className="text-4xl font-bold text-green-600">
-                        FREE
-                      </span>
-                      <p className="text-sm text-gray-500 mt-2">
-                        No credit card required
-                      </p>
-                    </div>
-                  ) : (
-                    <div className="space-y-4">
-                      {plan.durations && plan.durations.length > 0 && (
-                        <div className="space-y-4">
-                          <div className="flex justify-center gap-2">
-                            {plan.durations.map((duration) => (
-                              <DurationOption
-                                key={duration.months}
-                                planId={plan._id}
-                                duration={duration}
-                              />
-                            ))}
-                          </div>
-
-                          <div className="bg-blue-50 rounded-xl p-4">
-                            <div className="flex justify-between items-center mb-1">
-                              <span className="text-sm font-medium text-gray-700">
-                                {selectedDuration?.months}-Month Plan
-                              </span>
-                              <div className="text-right">
-                                <span className="text-xl font-bold text-gray-900">
-                                  ₹
-                                  {selectedDuration?.totalAmount.toLocaleString()}
-                                </span>
-                                {selectedDuration &&
-                                  selectedDuration.months > 1 && (
-                                    <span className="block text-xs text-gray-500">
-                                      ₹
-                                      {selectedDuration?.monthlyEquivalent.toLocaleString()}
-                                      /month
-                                    </span>
-                                  )}
-                              </div>
-                            </div>
-                            {selectedDuration?.discount &&
-                              selectedDuration.discount > 0 && (
-                                <div className="text-xs text-green-600 font-medium text-center mt-2">
-                                  Save {selectedDuration.discount}% with this
-                                  plan
-                                </div>
-                              )}
-                          </div>
+                  <div className="space-y-4">
+                    {plan.durations && plan.durations.length > 0 && (
+                      <div className="space-y-4">
+                        <div className="flex justify-center gap-2">
+                          {plan.durations.map((duration) => (
+                            <DurationOption
+                              key={duration.months}
+                              planId={plan._id}
+                              duration={duration}
+                            />
+                          ))}
                         </div>
-                      )}
-                    </div>
-                  )}
+
+                        <div className="bg-blue-50 rounded-xl p-4">
+                          <div className="flex justify-between items-center mb-1">
+                            <span className="text-sm font-medium text-gray-700">
+                              {selectedDuration?.months}-Month Plan
+                            </span>
+                            <div className="text-right">
+                              <span className="text-xl font-bold text-gray-900">
+                                ₹
+                                {selectedDuration?.totalAmount.toLocaleString()}
+                              </span>
+                              {selectedDuration &&
+                                selectedDuration.months > 1 && (
+                                  <span className="block text-xs text-gray-500">
+                                    ₹
+                                    {selectedDuration?.monthlyEquivalent.toLocaleString()}
+                                    /month
+                                  </span>
+                                )}
+                            </div>
+                          </div>
+                          {selectedDuration?.discount &&
+                            selectedDuration.discount > 0 && (
+                              <div className="text-xs text-green-600 font-medium text-center mt-2">
+                                Save {selectedDuration.discount}% with this plan
+                              </div>
+                            )}
+                        </div>
+                      </div>
+                    )}
+                  </div>
                 </div>
 
                 <ul className="space-y-3 mb-8">
@@ -398,32 +377,22 @@ export default function SubscriptionPage() {
                 </ul>
 
                 <div className="mt-auto">
-                  {isFree ? (
-                    <button
-                      onClick={() => handleSubscription(plan)}
-                      className="w-full bg-green-50 hover:bg-green-100 text-green-700 border border-green-200 py-3 px-6 rounded-xl font-medium transition-colors flex items-center justify-center space-x-2"
-                    >
-                      <span>Get Started for Free</span>
-                      <FaArrowRight className="w-3 h-3" />
-                    </button>
-                  ) : (
-                    <button
-                      onClick={() =>
-                        handleSubscription(plan, selectedDurations[plan._id])
-                      }
-                      disabled={processingPayment === plan._id}
-                      className="w-full bg-blue-600 hover:bg-blue-700 text-white py-3 px-6 rounded-xl font-medium transition-colors flex items-center justify-center space-x-2 disabled:opacity-50"
-                    >
-                      {processingPayment === plan._id ? (
-                        <>
-                          <FaSpinner className="animate-spin mr-2" />
-                          Processing...
-                        </>
-                      ) : (
-                        `Subscribe for ₹${selectedDuration?.totalAmount.toLocaleString()}`
-                      )}
-                    </button>
-                  )}
+                  <button
+                    onClick={() =>
+                      handleSubscription(plan, selectedDurations[plan._id])
+                    }
+                    disabled={processingPayment === plan._id}
+                    className="w-full bg-blue-600 hover:bg-blue-700 text-white py-3 px-6 rounded-xl font-medium transition-colors flex items-center justify-center space-x-2 disabled:opacity-50"
+                  >
+                    {processingPayment === plan._id ? (
+                      <>
+                        <FaSpinner className="animate-spin mr-2" />
+                        Processing...
+                      </>
+                    ) : (
+                      `Subscribe for ₹${selectedDuration?.totalAmount.toLocaleString()}`
+                    )}
+                  </button>
                 </div>
               </div>
             </div>

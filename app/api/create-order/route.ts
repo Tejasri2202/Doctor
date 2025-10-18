@@ -44,10 +44,8 @@ export async function POST(request: NextRequest) {
 
     // Ensure URLs don't have double slashes
     const cleanBaseUrl = baseUrl.replace(/\/$/, "");
-    const returnUrl = `${cleanBaseUrl}/dashboard?payment=success&order_id=${orderId}`;
-    const notifyUrl = `${cleanBaseUrl}/api/cashfree-webhook`;
-
-    console.log("Using URLs:", { returnUrl, notifyUrl });
+    const returnUrl = `${cleanBaseUrl}/subscription?payment=success`;
+    const notifyUrl = `${cleanBaseUrl}/api/cashfree/webhook`;
 
     // Create Cashfree order payload
     const orderPayload = {
@@ -80,11 +78,6 @@ export async function POST(request: NextRequest) {
     });
 
     const cashfreeData = await cashfreeResponse.json();
-
-    console.log("Cashfree API response:", {
-      status: cashfreeResponse.status,
-      data: cashfreeData,
-    });
 
     if (!cashfreeResponse.ok) {
       throw new Error(

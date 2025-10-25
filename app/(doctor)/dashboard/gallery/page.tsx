@@ -7,9 +7,22 @@ import { useDoctorStore } from "@stores/doctorStore";
 import { FaCamera, FaCameraRetro, FaPlay, FaVideo } from "react-icons/fa";
 import { createDoctorGallery, getDoctorGallery } from "service/apiService";
 
+// File size constants (should match your backend)
+const MAX_IMAGE_SIZE = 10 * 1024 * 1024; // 10MB
+const MAX_VIDEO_SIZE = 100 * 1024 * 1024; // 100MB
+
+// Helper function to format file sizes
+const formatFileSize = (bytes: number) => {
+  if (bytes === 0) return "0 Bytes";
+  const k = 1024;
+  const sizes = ["Bytes", "KB", "MB", "GB"];
+  const i = Math.floor(Math.log(bytes) / Math.log(k));
+  return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + " " + sizes[i];
+};
+
 const GalleryPage = () => {
   const { doctor, updateDoctor } = useDoctorStore();
-  const doctorId = doctor?.id ?? ""; // replace with Zustand later
+  const doctorId = doctor?.id ?? "";
   const [gallery, setGallery] = useState([]);
   const [showModal, setShowModal] = useState(false);
   const [form, setForm] = useState({
@@ -33,7 +46,11 @@ const GalleryPage = () => {
     subtitle: string;
   } | null>(null);
   const [isUploading, setIsUploading] = useState(false);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null); // New state for error messages
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [fileErrors, setFileErrors] = useState<{
+    image?: string;
+    video?: string;
+  }>({});
 
   const fetchGallery = async () => {
     try {
@@ -54,33 +71,95 @@ const GalleryPage = () => {
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setForm({ ...form, [e.target.name]: e.target.value });
-    // Clear error when user starts typing
     if (errorMessage) setErrorMessage(null);
+  };
+
+  const validateFile = (file: File, type: "image" | "video") => {
+    const errors: string[] = [];
+
+    if (type === "image") {
+      if (file.size > MAX_IMAGE_SIZE) {
+        errors.push(
+          `Image must be less than ${formatFileSize(MAX_IMAGE_SIZE)}`
+        );
+      }
+
+      const allowedTypes = [
+        "image/jpeg",
+        "image/jpg",
+        "image/png",
+        "image/gif",
+        "image/webp",
+      ];
+      if (!allowedTypes.includes(file.type)) {
+        errors.push("Please select a valid image (JPEG, PNG, GIF, WebP)");
+      }
+    } else if (type === "video") {
+      if (file.size > MAX_VIDEO_SIZE) {
+        errors.push(
+          `Video must be less than ${formatFileSize(MAX_VIDEO_SIZE)}`
+        );
+      }
+
+      const allowedTypes = [
+        "video/mp4",
+        "video/mov",
+        "video/avi",
+        "video/wmv",
+        "video/flv",
+        "video/webm",
+      ];
+      if (!allowedTypes.includes(file.type)) {
+        errors.push(
+          "Please select a valid video (MP4, MOV, AVI, WMV, FLV, WebM)"
+        );
+      }
+    }
+
+    return errors;
   };
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (file) {
-      if (e.target.name === "image") {
-        setImageFile(file);
-        setImagePreview(URL.createObjectURL(file));
-      } else if (e.target.name === "video") {
-        setVideoFile(file);
-        setVideoPreview(URL.createObjectURL(file));
-      }
-      // Clear error when user selects a new file
-      if (errorMessage) setErrorMessage(null);
+    if (!file) return;
+
+    const fieldName = e.target.name as "image" | "video";
+    const fileType = fieldName;
+
+    // Validate file before setting state
+    const errors = validateFile(file, fileType);
+
+    if (errors.length > 0) {
+      setFileErrors((prev) => ({ ...prev, [fieldName]: errors.join(", ") }));
+      // Clear the file input
+      e.target.value = "";
+      return;
     }
+
+    // Clear any previous errors for this field
+    setFileErrors((prev) => ({ ...prev, [fieldName]: undefined }));
+
+    if (fieldName === "image") {
+      setImageFile(file);
+      setImagePreview(URL.createObjectURL(file));
+    } else if (fieldName === "video") {
+      setVideoFile(file);
+      setVideoPreview(URL.createObjectURL(file));
+    }
+
+    if (errorMessage) setErrorMessage(null);
   };
 
   const clearImage = () => {
     setImageFile(null);
     setImagePreview(null);
+    setFileErrors((prev) => ({ ...prev, image: undefined }));
   };
 
   const clearVideo = () => {
     setVideoFile(null);
     setVideoPreview(null);
+    setFileErrors((prev) => ({ ...prev, video: undefined }));
   };
 
   const closeModal = () => {
@@ -89,36 +168,75 @@ const GalleryPage = () => {
     clearVideo();
     setForm({ title: "", subtitle: "" });
     setIsUploading(false);
-    setErrorMessage(null); // Clear error when closing modal
+    setErrorMessage(null);
+    setFileErrors({});
   };
 
   const showErrorAlert = (message: string) => {
     setErrorMessage(message);
-    // Optional: Also show a toast notification
-    // You can replace this with your preferred notification system
-    alert(message);
+  };
+
+  const extractBackendError = (error: any): string => {
+    // Handle file size errors (413 status code)
+    if (error.response?.status === 413) {
+      return "The file is too large. Please use smaller files: max 10MB for images, 100MB for videos.";
+    }
+
+    // Handle backend error messages
+    if (error.response?.data?.message) {
+      return error.response.data.message;
+    }
+
+    // Handle network errors
+    if (error.message?.includes("Network Error")) {
+      return "Network connection failed. Please check your internet and try again.";
+    }
+
+    // Generic error
+    return "Upload failed. Please try again with smaller files.";
   };
 
   const handleSubmit = async () => {
+    // Frontend validation
     if (!imageFile && !videoFile) {
       showErrorAlert("Please select either an image or a video.");
       return;
     }
 
+    if (!form.title.trim() || !form.subtitle.trim()) {
+      showErrorAlert("Please fill in both title and subtitle fields.");
+      return;
+    }
+
+    // Validate files again before upload
+    if (imageFile) {
+      const imageErrors = validateFile(imageFile, "image");
+      if (imageErrors.length > 0) {
+        setFileErrors((prev) => ({ ...prev, image: imageErrors.join(", ") }));
+        return;
+      }
+    }
+
+    if (videoFile) {
+      const videoErrors = validateFile(videoFile, "video");
+      if (videoErrors.length > 0) {
+        setFileErrors((prev) => ({ ...prev, video: videoErrors.join(", ") }));
+        return;
+      }
+    }
+
     setIsUploading(true);
-    setErrorMessage(null); // Clear previous errors
+    setErrorMessage(null);
 
     const formData = new FormData();
     formData.append("doctorId", doctorId);
-    formData.append("title", form.title);
-    formData.append("subtitle", form.subtitle);
-    
-    // Add image if selected
+    formData.append("title", form.title.trim());
+    formData.append("subtitle", form.subtitle.trim());
+
     if (imageFile) {
       formData.append("image", imageFile);
     }
 
-    // Add video if selected
     if (videoFile) {
       formData.append("video", videoFile);
     }
@@ -129,30 +247,15 @@ const GalleryPage = () => {
       if (response.success) {
         closeModal();
         fetchGallery();
-        // Optional: Show success message
-        // alert("Media uploaded successfully!");
       } else {
-        // Handle backend error response
         showErrorAlert(
           response.message || "Failed to upload media. Please try again."
         );
       }
     } catch (err: any) {
       console.error("Error uploading files:", err);
-
-      // Handle different error types
-      if (err.response?.data?.message) {
-        // Backend returned a specific error message
-        showErrorAlert(err.response.data.message);
-      } else if (err.message) {
-        // Network or other error
-        showErrorAlert(`Upload failed: ${err.message}`);
-      } else {
-        // Generic error
-        showErrorAlert(
-          "Failed to upload media. Please check your connection and try again."
-        );
-      }
+      const errorMessage = extractBackendError(err);
+      showErrorAlert(errorMessage);
     } finally {
       setIsUploading(false);
     }
@@ -183,7 +286,7 @@ const GalleryPage = () => {
         </button>
       </div>
 
-      {/* Gallery Grid */}
+      {/* Gallery Grid - unchanged from your original code */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
         {gallery.length > 0 ? (
           gallery.map((item: any, idx: number) => (
@@ -194,7 +297,6 @@ const GalleryPage = () => {
               {/* Image/Video Container */}
               <div className="relative overflow-hidden">
                 {item.imageUrl ? (
-                  // Display image if available
                   <img
                     src={item.imageUrl}
                     alt={item.title}
@@ -210,7 +312,6 @@ const GalleryPage = () => {
                     }
                   />
                 ) : item.videoUrl ? (
-                  // Display video thumbnail if only video is available
                   <div
                     className="relative w-full h-56 bg-gray-900 cursor-pointer"
                     onClick={() => openVideoModal(item)}
@@ -221,7 +322,6 @@ const GalleryPage = () => {
                       preload="metadata"
                       muted
                     />
-                    {/* Play button overlay for video-only items */}
                     <div className="absolute inset-0 flex items-center justify-center bg-black/30">
                       <div className="w-16 h-16 bg-white/90 backdrop-blur-sm rounded-full flex items-center justify-center shadow-xl group-hover:scale-110 transition-transform duration-300">
                         <FaPlay className="w-6 h-6 text-blue-600 ml-1" />
@@ -230,7 +330,6 @@ const GalleryPage = () => {
                   </div>
                 ) : null}
 
-                {/* Video indicator badge if video exists (for image+video items) */}
                 {item.imageUrl && item.videoUrl && (
                   <div className="absolute top-3 left-3">
                     <div className="p-2 bg-black/70 backdrop-blur-sm rounded-full shadow-lg">
@@ -239,10 +338,8 @@ const GalleryPage = () => {
                   </div>
                 )}
 
-                {/* Overlay on hover */}
                 <div className="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
 
-                {/* Click indicator for images */}
                 {item.imageUrl && (
                   <div className="absolute top-3 right-3 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
                     <div className="p-2 bg-white/90 backdrop-blur-sm rounded-full shadow-lg">
@@ -273,7 +370,6 @@ const GalleryPage = () => {
                   {item.subtitle}
                 </p>
 
-                {/* Video button if video exists and image also exists */}
                 {item.videoUrl && item.imageUrl && (
                   <button
                     onClick={(e) => {
@@ -287,7 +383,6 @@ const GalleryPage = () => {
                   </button>
                 )}
 
-                {/* Media type badge */}
                 <div className="flex items-center gap-2 mt-2">
                   {item.imageUrl && (
                     <span className="inline-flex items-center gap-1 px-2 py-1 bg-green-100 text-green-700 text-xs font-medium rounded">
@@ -314,14 +409,13 @@ const GalleryPage = () => {
           </div>
         )}
 
-        {/* Image Modal */}
+        {/* Image Modal - unchanged */}
         {selectedImage && selectedImage.imageUrl && (
           <div
             className="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4"
             onClick={() => setSelectedImage(null)}
           >
             <div className="relative max-w-4xl max-h-[90vh] w-full">
-              {/* Close button */}
               <button
                 className="absolute -top-12 right-0 text-white hover:text-gray-300 transition-colors z-10"
                 onClick={() => setSelectedImage(null)}
@@ -341,7 +435,6 @@ const GalleryPage = () => {
                 </svg>
               </button>
 
-              {/* Modal content */}
               <div
                 className="bg-white rounded-xl overflow-hidden shadow-2xl animate-in zoom-in-95 duration-300"
                 onClick={(e) => e.stopPropagation()}
@@ -354,7 +447,6 @@ const GalleryPage = () => {
                   />
                 </div>
 
-                {/* Image info */}
                 <div className="p-6">
                   <div className="flex justify-between items-start">
                     <div className="flex-1">
@@ -366,7 +458,6 @@ const GalleryPage = () => {
                       </p>
                     </div>
 
-                    {/* Video button in modal if video exists */}
                     {selectedImage.videoUrl && (
                       <button
                         onClick={() => {
@@ -390,7 +481,7 @@ const GalleryPage = () => {
           </div>
         )}
 
-        {/* Video Modal */}
+        {/* Video Modal - unchanged */}
         {showVideoModal && selectedVideo && (
           <div
             className="fixed inset-0 bg-black/90 backdrop-blur-sm z-50 flex items-center justify-center p-4"
@@ -400,7 +491,6 @@ const GalleryPage = () => {
             }}
           >
             <div className="relative max-w-5xl max-h-[95vh] w-full">
-              {/* Close button */}
               <button
                 className="absolute -top-12 right-0 text-white hover:text-gray-300 transition-colors z-10"
                 onClick={() => {
@@ -423,7 +513,6 @@ const GalleryPage = () => {
                 </svg>
               </button>
 
-              {/* Video Modal content */}
               <div
                 className="bg-black rounded-xl overflow-hidden shadow-2xl"
                 onClick={(e) => e.stopPropagation()}
@@ -439,7 +528,6 @@ const GalleryPage = () => {
                   </video>
                 </div>
 
-                {/* Video info */}
                 <div className="p-6 bg-white">
                   <h2 className="text-2xl font-semibold text-gray-900 mb-2">
                     {selectedVideo.title}
@@ -454,11 +542,11 @@ const GalleryPage = () => {
         )}
       </div>
 
-      {/* Compact Modal with Scrolling */}
+      {/* Updated Modal with File Size Info and Better Error Handling */}
       {showModal && (
         <div className="fixed inset-0 bg-white/30 backdrop-blur-sm flex justify-center items-center z-50 p-4">
           <div className="bg-white border border-gray-200 p-6 rounded-xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto">
-            {/* Compact Header */}
+            {/* Header */}
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-2">
                 <div className="w-8 h-8 bg-blue-100 rounded-lg flex items-center justify-center">
@@ -511,7 +599,7 @@ const GalleryPage = () => {
               </div>
             )}
 
-            {/* Compact Form Fields */}
+            {/* Form Fields */}
             <div className="space-y-4">
               {/* Title Input */}
               <div>
@@ -543,7 +631,7 @@ const GalleryPage = () => {
                 />
               </div>
 
-              {/* Compact Image Upload */}
+              {/* Image Upload with File Size Info */}
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
                   Image <span className="text-gray-400">(Optional)</span>
@@ -551,7 +639,7 @@ const GalleryPage = () => {
                 <div className="border-2 border-dashed border-gray-300 rounded-lg p-4 text-center hover:border-blue-400 transition-colors">
                   <input
                     type="file"
-                    accept="image/*"
+                    accept="image/jpeg,image/jpg,image/png,image/gif,image/webp"
                     name="image"
                     onChange={handleFileChange}
                     disabled={isUploading}
@@ -581,15 +669,27 @@ const GalleryPage = () => {
                       <span className="text-sm text-gray-600">
                         Click to upload image
                       </span>
-                      <span className="text-xs text-gray-400">
-                        PNG, JPG up to 10MB
+                      <span className="text-xs text-gray-400 mt-1">
+                        PNG, JPG, GIF, WebP up to{" "}
+                        {formatFileSize(MAX_IMAGE_SIZE)}
                       </span>
                     </div>
                   </label>
                 </div>
+                {fileErrors.image && (
+                  <p className="text-red-500 text-xs mt-1">
+                    {fileErrors.image}
+                  </p>
+                )}
+                {imageFile && (
+                  <p className="text-green-600 text-xs mt-1">
+                    Selected: {imageFile.name} ({formatFileSize(imageFile.size)}
+                    )
+                  </p>
+                )}
               </div>
 
-              {/* Compact Video Upload */}
+              {/* Video Upload with File Size Info */}
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
                   Video <span className="text-gray-400">(Optional)</span>
@@ -597,7 +697,7 @@ const GalleryPage = () => {
                 <div className="border-2 border-dashed border-gray-300 rounded-lg p-4 text-center hover:border-blue-400 transition-colors">
                   <input
                     type="file"
-                    accept="video/*"
+                    accept="video/mp4,video/mov,video/avi,video/wmv,video/flv,video/webm"
                     name="video"
                     onChange={handleFileChange}
                     disabled={isUploading}
@@ -615,15 +715,27 @@ const GalleryPage = () => {
                       <span className="text-sm text-gray-600">
                         Click to upload video
                       </span>
-                      <span className="text-xs text-gray-400">
-                        MP4, MOV up to 100MB
+                      <span className="text-xs text-gray-400 mt-1">
+                        MP4, MOV, AVI, WMV, FLV, WebM up to{" "}
+                        {formatFileSize(MAX_VIDEO_SIZE)}
                       </span>
                     </div>
                   </label>
                 </div>
+                {fileErrors.video && (
+                  <p className="text-red-500 text-xs mt-1">
+                    {fileErrors.video}
+                  </p>
+                )}
+                {videoFile && (
+                  <p className="text-green-600 text-xs mt-1">
+                    Selected: {videoFile.name} ({formatFileSize(videoFile.size)}
+                    )
+                  </p>
+                )}
               </div>
 
-              {/* Compact Image Preview */}
+              {/* Image Preview */}
               {imagePreview && (
                 <div className="relative">
                   <label className="block text-sm font-medium text-gray-700 mb-1">
@@ -646,7 +758,7 @@ const GalleryPage = () => {
                 </div>
               )}
 
-              {/* Compact Video Preview */}
+              {/* Video Preview */}
               {videoPreview && (
                 <div className="relative">
                   <label className="block text-sm font-medium text-gray-700 mb-1">
@@ -670,7 +782,7 @@ const GalleryPage = () => {
               )}
             </div>
 
-            {/* Compact Footer Buttons */}
+            {/* Footer Buttons */}
             <div className="flex justify-end gap-2 mt-6 pt-4 border-t border-gray-100">
               <button
                 onClick={closeModal}
@@ -682,7 +794,11 @@ const GalleryPage = () => {
               <button
                 onClick={handleSubmit}
                 disabled={
-                  !form.title || !form.subtitle || (!imagePreview && !videoPreview) || isUploading
+                  !form.title ||
+                  !form.subtitle ||
+                  (!imageFile && !videoFile) ||
+                  isUploading ||
+                  Object.values(fileErrors).some((error) => error !== undefined)
                 }
                 className="px-4 py-2 bg-blue-600 hover:bg-blue-700 disabled:bg-gray-400 disabled:cursor-not-allowed text-white rounded-lg font-medium transition-colors flex items-center gap-1 text-sm min-w-[120px] justify-center"
               >

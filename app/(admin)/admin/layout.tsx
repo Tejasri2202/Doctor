@@ -31,7 +31,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
               {/* Left section */}
               <div className="flex items-center gap-4">
                 <Image
-                  src={"https://drbridge.co.in/img/doctor-logo.png"}
+                  src={"https://drbridge.co.in/img/logo.png"}
                   alt="Logo"
                   width={120} // increased from 80
                   height={120} // increased from 80

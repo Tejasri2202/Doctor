@@ -430,7 +430,7 @@ export default function DoctorLoginModal({
           <div className="flex flex-col items-center text-white">
             <div className="mb-4 relative">
               <Image
-                src={"https://drbridge.co.in/img/doctor-logo.png"}
+                src={"https://drbridge.co.in/img/logo.png"}
                 alt="Doctor Logo"
                 width={80}
                 height={80}

@@ -52,8 +52,7 @@ export default function Header() {
             <Link href="/#home" className="flex items-center space-x-3">
               <div className="h-16 flex items-center">
                 <Image
-                  // src="/img/doctor-logo.png"
-                  src={"https://drbridge.co.in/img/doctor-logo.png"}
+                  src={"https://drbridge.co.in/img/logo.png"}
                   alt="Logo"
                   width={120} // bigger intrinsic size
                   height={120}

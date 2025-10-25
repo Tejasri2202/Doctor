@@ -4,18 +4,11 @@ import { useDoctorStore } from "@stores/doctorStore";
 import ProfileImageUpload from "@components/ProfileImageUpload";
 
 const specialties = [
-  "Cardiologist",
-  "Neurologist",
-  "Dentistry",
-  "Ophthalmologist",
-  "Pediatrician",
-  "Pulmonologist",
-  "Orthopedic Surgeon",
   "Allergist/Immunologist",
-  "Surgeon (General)",
-  "Oncologist",
   "Anesthesiologist",
+  "Cardiologist",
   "Critical Care Specialist",
+  "Dentistry",
   "Dermatologist",
   "Endocrinologist",
   "ENT Specialist (Otolaryngologist)",
@@ -23,20 +16,28 @@ const specialties = [
   "Gynecologist",
   "Hematologist",
   "Internist (Internal Medicine)",
+  "Intensivist",
   "Laparoscopic Surgeon",
+  "MD Medicine",
+  "Neonatologist",
   "Nephrologist",
+  "Neurologist",
+  "Occupational Medicine Specialist",
+  "Oncologist",
+  "Ophthalmologist",
+  "Orthopedic Surgeon",
   "Pathologist",
+  "Pediatrician",
   "Physiotherapist",
   "Plastic Surgeon",
   "Psychiatrist",
+  "Pulmonologist",
   "Radiologist",
   "Rheumatologist",
-  "Urologist",
-  "Intensivist",
-  "Occupational Medicine Specialist",
-  "Neonatologist",
-  "MD Medicine",
+  "Surgeon (General)",
+  "Urologist"
 ];
+
 
 export const BasicInfoCard = () => {
   const { doctor, updateDoctor } = useDoctorStore();

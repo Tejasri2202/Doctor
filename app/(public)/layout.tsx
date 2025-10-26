@@ -15,6 +15,10 @@ const inter = Inter({ subsets: ["latin"] });
 export const metadata: Metadata = {
   title: "Dr Bridge - Healthcare Portal",
   description: "Find and book appointments with top healthcare specialists",
+  icons: {
+    icon: "/favicon.svg",
+    apple: "/favicon.svg"
+  }
 };
 
 export default function RootLayout({

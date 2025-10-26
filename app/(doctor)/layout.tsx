@@ -56,6 +56,10 @@ export default function DoctorDashboardLayout({
 
   return (
     <html>
+      <head>
+        <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+        <link rel="apple-touch-icon" href="/favicon.svg" />
+      </head>
       <body>
         <div className="min-h-screen bg-gray-100 flex flex-col">
           {/* Header */}

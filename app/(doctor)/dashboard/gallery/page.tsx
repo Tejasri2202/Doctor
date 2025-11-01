@@ -9,7 +9,7 @@ import { createDoctorGallery, getDoctorGallery } from "service/apiService";
 
 // File size constants (should match your backend)
 const MAX_IMAGE_SIZE = 10 * 1024 * 1024; // 10MB
-const MAX_VIDEO_SIZE = 100 * 1024 * 1024; // 100MB
+const MAX_VIDEO_SIZE = 5 * 1024 * 1024; // 5MB
 
 // Helper function to format file sizes
 const formatFileSize = (bytes: number) => {
@@ -179,7 +179,7 @@ const GalleryPage = () => {
   const extractBackendError = (error: any): string => {
     // Handle file size errors (413 status code)
     if (error.response?.status === 413) {
-      return "The file is too large. Please use smaller files: max 10MB for images, 100MB for videos.";
+      return "The file is too large. Please use smaller files: max 10MB for images, 5MB for videos.";
     }
 
     // Handle backend error messages

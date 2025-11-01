@@ -181,10 +181,10 @@ const SubscriptionPanel: React.FC<SubscriptionPanelProps> = ({ stats = {} }) => 
 
       // Try subscriptionPlans from apiData first (if durations provided)
       if (response.data?.subscriptionPlans && Array.isArray(response.data.subscriptionPlans)) {
-        response.data.subscriptionPlans.forEach((plan) => {
-          const planId = (plan as any)._id || (plan as any).id;
-          if (planId && Array.isArray((plan as any).durations) && (plan as any).durations.length > 0) {
-            initialDurations[planId] = (plan as any).durations[0].months;
+        response.data.subscriptionPlans.forEach((plan: { id?: string; _id?: string; durations?: SubscriptionDuration[] }) => {
+          const planId = plan._id || plan.id;
+          if (planId && Array.isArray(plan.durations) && plan.durations.length > 0) {
+            initialDurations[planId] = plan.durations[0].months;
           }
         });
       }
@@ -192,10 +192,10 @@ const SubscriptionPanel: React.FC<SubscriptionPanelProps> = ({ stats = {} }) => 
       // Fallback: if not populated, check fetched public subscriptions (from /api/subscription)
       if (Object.keys(initialDurations).length === 0 && Array.isArray(response.data?.subscriptionPlans) === false) {
         // If we already fetched subscriptions earlier, use them
-        (response.data?.subscriptionPlans || []).forEach((p) => {
-          const pid = (p as any)._id || (p as any).id;
-          if (pid && (p as any).durations && (p as any).durations.length > 0) {
-            initialDurations[pid] = (p as any).durations[0].months;
+        (response.data?.subscriptionPlans || []).forEach((p: { id?: string; _id?: string; durations?: SubscriptionDuration[] }) => {
+          const pid = p._id || p.id;
+          if (pid && p.durations && p.durations.length > 0) {
+            initialDurations[pid] = p.durations[0].months;
           }
         });
       }

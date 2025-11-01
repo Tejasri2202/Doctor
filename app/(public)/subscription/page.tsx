@@ -83,7 +83,7 @@ export default function SubscriptionPage() {
     fetchSubscriptionPlans();
   }, []);
 
-  // Handle when doctor logs in
+  // Handle when doctor logs inss
   useEffect(() => {
     if (doctor && selectedPlan && showLoginModal) {
       // Doctor just logged in, proceed with payment

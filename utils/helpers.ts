@@ -51,3 +51,26 @@ export async function handleImageUpload(
     return null;
   }
 }
+
+export const extractFileIdFromUrlOld = (url: string): string | null => {
+  try {
+    // ImageKit URLs typically look like: https://ik.imagekit.io/your_imagekit_id/filename.jpg
+    const urlParts = url.split("/");
+    return urlParts[urlParts.length - 1]; // Returns the filename with extension
+  } catch (error) {
+    console.error("Error extracting file ID from URL:", error);
+    return null;
+  }
+};
+
+export const extractFileIdFromUrl = (url: string): string | null => {
+  try {
+    const urlParts = url.split("/");
+    const fileNameWithExt = urlParts[urlParts.length - 1];
+    const fileId = fileNameWithExt.split(".")[0];
+    return fileId;
+  } catch (error) {
+    console.error("Error extracting file ID from URL:", error);
+    return null;
+  }
+};

@@ -27,3 +27,23 @@ export const uploadToImageKit = async (
     throw new Error("Failed to upload file");
   }
 };
+
+export const deleteFileFromImageKit = async (
+  fileid: string
+): Promise<boolean> => {
+  try {
+    console.log(`Deleting file from ImageKit: ${fileid}`);
+
+    await imagekit.deleteFile("gallery/" + fileid);
+    console.log(`Successfully deleted: ${fileid}`);
+    return true;
+  } catch (error: any) {
+    if (error?.$ResponseMetadata?.httpStatusCode === 404) {
+      console.log(`File ${fileid} not found in ImageKit, continuing...`);
+      return true;
+    }
+
+    console.error("Error deleting file from ImageKit:", error);
+    return false;
+  }
+};

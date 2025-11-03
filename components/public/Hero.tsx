@@ -18,6 +18,7 @@ import { getDoctors, getHomePageData } from "service/apiService";
 // Specialty options
 const specialties = [
   "Allergist/Immunologist",
+  "Auryvedic and Homeopathy",
   "Anesthesiologist",
   "Cardiologist",
   "Critical Care Specialist",

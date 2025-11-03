@@ -12,6 +12,7 @@ export const WEB_CORNER_NAME = "Web Cornor";
 
 export const specialties = [
   "Allergist/Immunologist",
+  "Auryvedic and Homeopathy",
   "Anesthesiologist",
   "Cardiologist",
   "Critical Care Specialist",

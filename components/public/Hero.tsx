@@ -131,7 +131,15 @@ export default function Hero() {
       if (selectedSpecialty === "General") {
         router.push(`/doctors/type/general`);
       } else {
-        router.push(`/doctors/specialty/${selectedSpecialty.toLowerCase()}`);
+        const slug = selectedSpecialty
+          .toLowerCase()
+          .replace(/[\u2013\u2014]/g, "-") // en dash/em dash → hyphen
+          .replace(/[\/]+/g, "-") // forward slashes → hyphen
+          .replace(/\s+/g, "-") // spaces → hyphen
+          .replace(/[^a-z0-9-]/g, "-") // remove other punctuation
+          .replace(/-+/g, "-") // collapse multiple hyphens
+          .replace(/^-|-$/g, ""); // trim hyphens
+        router.push(`/doctors/specialty/${slug}`);
       }
     } else if (searchType === "location" && searchQuery.trim()) {
       router.push(`/doctors/location/${searchQuery.trim()}`);

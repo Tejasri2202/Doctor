@@ -264,7 +264,14 @@ export default function SpecialtyGrid() {
   };
 
   const getHref = (title: string) => {
-    const slug = title.toLowerCase().replace(/\s+/g, "-");
+    const slug = title
+      .toLowerCase()
+      .replace(/[\u2013\u2014]/g, "-") // en/em dashes → hyphen
+      .replace(/[\/]+/g, "-") // forward slashes → hyphen
+      .replace(/\s+/g, "-") // spaces → hyphen
+      .replace(/[^a-z0-9-]/g, "-") // other punctuation → hyphen
+      .replace(/-+/g, "-") // collapse multiple hyphens
+      .replace(/^-|-$/g, ""); // trim hyphens
     return `/doctors/specialty/${slug}`;
   };
 

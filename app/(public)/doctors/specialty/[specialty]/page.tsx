@@ -56,7 +56,13 @@ export default function SpecialtyDoctorsPage({
     const fetchDoctorsBySpecialty = async () => {
       setLoading(true);
       try {
-        const res = await axios.get(`/api/doctor-specialty/${specialty}`);
+        const decoded = decodeURIComponent(specialty || "");
+        const apiSpecialty = decoded
+          .replace(/-/g, " ") // convert slug back to spaced text for API
+          .trim();
+        const res = await axios.get(
+          `/api/doctor-specialty/${encodeURIComponent(apiSpecialty)}`
+        );
         setDoctors(res.data || []);
         setFilteredDoctors(res.data || []);
       } catch (err) {
@@ -140,9 +146,10 @@ export default function SpecialtyDoctorsPage({
 
   const hasActiveFilters = searchName || searchGender || searchLocation;
 
-  // Format specialty name for display (capitalize and replace dashes with spaces)
-  const formattedSpecialty = specialty
-    .split("-")
+  // Format specialty name for display (decode, replace dashes with spaces, capitalize)
+  const formattedSpecialty = decodeURIComponent(specialty)
+    .replace(/-/g, " ")
+    .split(" ")
     .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
     .join(" ");
 

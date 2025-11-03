@@ -194,7 +194,8 @@ export default function DoctorDashboardLayout({
 
                 {/* Chat logic */}
                 {doctor ? (
-                  doctor.planType === "general" || doctor.isSubscribed ? (
+                  // Allow chat access for all specialists and all general doctors
+                  (doctor.planType === "general" || doctor.planType === "specialist") ? (
                     // Show chat link
                     <Link
                       href="/dashboard/chat"
@@ -207,18 +208,7 @@ export default function DoctorDashboardLayout({
                     >
                       Chat
                     </Link>
-                  ) : (
-                    // Specialist but not subscribed → Upgrade modall
-                    <button
-                      onClick={() => {
-                        setShowUpgradeModal(true);
-                        setIsMobileMenuOpen(false);
-                      }}
-                      className="px-4 py-3 text-sm font-medium whitespace-nowrap text-gray-500 hover:text-gray-700 hover:bg-gray-50 w-full text-left"
-                    >
-                      Chat
-                    </button>
-                  )
+                  ) : null
                 ) : null}
               </div>
             </nav>

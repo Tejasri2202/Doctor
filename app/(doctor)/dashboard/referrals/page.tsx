@@ -274,7 +274,7 @@ const ReferralsPage = () => {
               {activeTab === "received" &&
                 referral.referral.status === "pending" && (
                   <div className="flex gap-3 mt-4">
-                    {doctor?.isSubscribed ? (
+                    {doctor?.planType === "specialist" || doctor?.isSubscribed || (doctor as any)?.paymentStatus ? (
                       <>
                         <button
                           onClick={() =>

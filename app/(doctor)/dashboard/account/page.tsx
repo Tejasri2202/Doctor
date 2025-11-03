@@ -170,14 +170,17 @@ const DoctorDashboard: React.FC = () => {
     return !!(doctor?.documents && doctor.documents[docType]);
   };
 
-  // Function to determine subscription status (as requested):
-  // Only rely on the boolean isSubscribed
+  // Determine subscription/payment active status using multiple signals
   const getSubscriptionStatus = () => {
     if (!doctor) return { status: "Inactive", isActive: false } as const;
-    const isSubscribed = Boolean(doctor.isSubscribed);
+    const paid = Boolean(
+      doctor.isSubscribed ||
+      doctor.subscriptionStatus === "active" ||
+      (doctor as any)?.paymentStatus === true
+    );
     return {
-      status: isSubscribed ? "Active" : "Inactive",
-      isActive: isSubscribed,
+      status: paid ? "Active" : "Inactive",
+      isActive: paid,
     } as const;
   };
 

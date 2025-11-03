@@ -4,7 +4,13 @@ import React, { useEffect, useState } from "react";
 import axios from "axios";
 import { FiPlus, FiX } from "react-icons/fi";
 import { useDoctorStore } from "@stores/doctorStore";
-import { FaCamera, FaCameraRetro, FaPlay, FaVideo } from "react-icons/fa";
+import {
+  FaCamera,
+  FaCameraRetro,
+  FaPlay,
+  FaVideo,
+  FaTrash,
+} from "react-icons/fa";
 import { createDoctorGallery, getDoctorGallery } from "service/apiService";
 
 // File size constants (should match your backend)
@@ -68,6 +74,39 @@ const GalleryPage = () => {
       fetchGallery();
     }
   }, [doctorId]);
+
+  const handleDeleteGalleryItem = async (galleryItemId: string) => {
+    if (!doctorId || !galleryItemId) {
+      console.error("Doctor ID or Gallery Item ID is missing");
+      return;
+    }
+
+    try {
+      if (!confirm("Are you sure you want to delete this gallery item?")) {
+        return;
+      }
+
+      const response = await axios.delete(
+        `/api/doctors/${doctorId}/gallery/${galleryItemId}`
+      );
+
+      if (response.data?.success) {
+        setGallery((prevGallery) =>
+          prevGallery.filter((item: any) => item._id !== galleryItemId)
+        );
+        alert("Gallery item deleted successfully!");
+      } else {
+        alert(response.data?.message || "Failed to delete gallery item.");
+      }
+    } catch (error: any) {
+      console.error("Error deleting gallery item:", error);
+      if (error.response?.data?.message) {
+        alert(`Failed to delete: ${error.response.data.message}`);
+      } else {
+        alert("Failed to delete gallery item. Please try again.");
+      }
+    }
+  };
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setForm({ ...form, [e.target.name]: e.target.value });
@@ -286,7 +325,6 @@ const GalleryPage = () => {
         </button>
       </div>
 
-      {/* Gallery Grid - unchanged from your original code */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
         {gallery.length > 0 ? (
           gallery.map((item: any, idx: number) => (
@@ -361,16 +399,29 @@ const GalleryPage = () => {
                 )}
               </div>
 
-              {/* Content */}
+              {/* Content with Delete Button in Title Area */}
               <div className="p-4">
-                <h3 className="font-semibold text-gray-900 text-lg mb-2 line-clamp-2 group-hover:text-blue-600 transition-colors duration-200">
-                  {item.title}
-                </h3>
+                <div className="flex justify-between items-start mb-2">
+                  <h3 className="font-semibold text-gray-900 text-lg line-clamp-2 group-hover:text-blue-600 transition-colors duration-200 flex-1 pr-2">
+                    {item.title}
+                  </h3>
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleDeleteGalleryItem(item._id);
+                    }}
+                    className="flex-shrink-0 p-2 text-red-500 hover:text-red-700 hover:bg-red-50 rounded-lg transition-colors duration-200"
+                    title="Delete item"
+                  >
+                    <FaTrash className="w-4 h-4" />
+                  </button>
+                </div>
+
                 <p className="text-gray-600 text-sm line-clamp-3 leading-relaxed mb-3">
                   {item.subtitle}
                 </p>
 
-                {item.videoUrl && item.imageUrl && (
+                {item.videoUrl && (
                   <button
                     onClick={(e) => {
                       e.stopPropagation();
@@ -379,7 +430,7 @@ const GalleryPage = () => {
                     className="flex items-center gap-2 px-3 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded-lg transition-colors w-full justify-center"
                   >
                     <FaPlay className="w-3 h-3" />
-                    View Video
+                    Play
                   </button>
                 )}
 
@@ -409,7 +460,7 @@ const GalleryPage = () => {
           </div>
         )}
 
-        {/* Image Modal - unchanged */}
+        {/* Image Modal */}
         {selectedImage && selectedImage.imageUrl && (
           <div
             className="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4"
@@ -471,7 +522,7 @@ const GalleryPage = () => {
                         className="flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-lg transition-colors ml-4"
                       >
                         <FaPlay className="w-4 h-4" />
-                        View Video
+                        Play
                       </button>
                     )}
                   </div>
@@ -481,7 +532,6 @@ const GalleryPage = () => {
           </div>
         )}
 
-        {/* Video Modal - unchanged */}
         {showVideoModal && selectedVideo && (
           <div
             className="fixed inset-0 bg-black/90 backdrop-blur-sm z-50 flex items-center justify-center p-4"
@@ -523,6 +573,8 @@ const GalleryPage = () => {
                     controls
                     autoPlay
                     className="w-full max-h-[80vh] object-contain"
+                    playsInline
+                    crossOrigin="anonymous"
                   >
                     Your browser does not support the video tag.
                   </video>
@@ -542,7 +594,6 @@ const GalleryPage = () => {
         )}
       </div>
 
-      {/* Updated Modal with File Size Info and Better Error Handling */}
       {showModal && (
         <div className="fixed inset-0 bg-white/30 backdrop-blur-sm flex justify-center items-center z-50 p-4">
           <div className="bg-white border border-gray-200 p-6 rounded-xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto">

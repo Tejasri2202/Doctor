@@ -6,7 +6,7 @@ export async function GET(req: Request) {
   try {
     await dbConnect();
 
-    const doctors = await Doctor.find().select(
+    const doctors = await Doctor.find({ status: "approved" }).select(
       "id firstName lastName specialty"
     );
 

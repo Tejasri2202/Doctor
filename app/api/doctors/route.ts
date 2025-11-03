@@ -294,7 +294,6 @@ export async function PUT(request: Request) {
     // Get the update data from request body including the ID
     const { id, ...updateData } = await request.json();
 
-    // Validate required fields
     if (!id) {
       return NextResponse.json(
         { success: false, message: "Doctor ID is required" },
@@ -302,9 +301,8 @@ export async function PUT(request: Request) {
       );
     }
 
-    // Find and update the doctor using your custom id field
     const updatedDoctor = await Doctor.findOneAndUpdate(
-      { id }, // Query by your custom id field
+      { id },
       { $set: updateData },
       { new: true, runValidators: true }
     );

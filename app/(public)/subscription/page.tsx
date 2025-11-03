@@ -93,7 +93,6 @@ export default function SubscriptionPage() {
     }
   }, [doctor, selectedPlan, showLoginModal]);
 
-  // Show payment status alerts
   useEffect(() => {
     if (paymentStatus === "success") {
       alert("Payment completed successfully!");
@@ -119,7 +118,6 @@ export default function SubscriptionPage() {
       const duration = plan.durations?.find((d) => d.months === durationMonths);
       if (!duration) throw new Error("Selected duration not found");
 
-      // Call your create-order endpoint
       const response = await fetch("/api/create-order", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -145,25 +143,19 @@ export default function SubscriptionPage() {
       // @ts-ignore - module does not provide TypeScript declarations
       const cashfree = (await import("@cashfreepayments/cashfree-js")) as any;
 
-      // Initialize Cashfree
       const cf = await cashfree.load({
         mode: process.env.NEXT_PUBLIC_CASHFREE_MODE || "production",
       });
 
-      console.log("Cashfree initialized, starting checkout...");
-
-      // Use their checkout method - this opens their payment modal/checkout
       cf.checkout({
         paymentSessionId: data.payment_session_id,
         returnUrl: `${window.location.origin}/subscription`,
 
-        // Add event listeners for proper payment handling
         onSuccess: function (data: any) {
           console.log("Payment Success:", data);
           setPaymentStatus("success");
           setProcessingPayment(null);
 
-          // Update transaction status in your database
           updateTransactionStatus(data.orderId, "completed");
         },
 
@@ -180,7 +172,6 @@ export default function SubscriptionPage() {
 
         onClose: function () {
           console.log("Checkout closed by user");
-          // If checkout is closed without success/failure, assume cancellation
           if (processingPayment) {
             setPaymentStatus("cancelled");
             setProcessingPayment(null);
@@ -194,7 +185,6 @@ export default function SubscriptionPage() {
     }
   };
 
-  // Function to update transaction status in your database
   const updateTransactionStatus = async (
     orderId: string,
     status: "completed" | "failed"
@@ -344,7 +334,7 @@ export default function SubscriptionPage() {
               }`}
             >
               {plan.isPopular && (
-                <div className="absolute top-0 left-1/2 transform -translate-x-1/2 -translate-y-1/2">
+                <div className="mt-4 absolute top-0 left-1/2 transform -translate-x-1/2 -translate-y-1/2">
                   <span className="bg-blue-500 text-white px-4 py-1 rounded-full text-sm font-semibold shadow-md">
                     Most Popular
                   </span>

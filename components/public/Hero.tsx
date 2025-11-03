@@ -71,12 +71,10 @@ export default function Hero() {
   const searchRef = useRef<HTMLDivElement>(null);
   const router = useRouter();
 
-  // Fetch doctors when component mounts
   useEffect(() => {
     const fetchDoctors = async () => {
       setLoadingDoctors(true);
       try {
-        // Replace with your actual API endpoint
         const response = await getHomePageData();
         setDoctors(response.doctors || []);
       } catch (error) {
@@ -90,7 +88,6 @@ export default function Hero() {
     fetchDoctors();
   }, []);
 
-  // Filter doctors based on search query
   useEffect(() => {
     if (
       searchQuery.trim() &&

@@ -21,6 +21,7 @@ export async function GET(
     // Find doctors by specialty (case-insensitive match)
     const doctors = await Doctor.find({
       specialty: new RegExp(`^${specialty}$`, "i"),
+      status: "approved",
     });
 
     if (!doctors || doctors.length === 0) {

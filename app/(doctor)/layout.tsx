@@ -23,6 +23,9 @@ export default function DoctorDashboardLayout({
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [showUpgradeModal, setShowUpgradeModal] = useState(false); // ✅ upgrade modal state
 
+  // Check if current path is gallery
+  const isGalleryPage = pathname.startsWith("/dashboard/gallery");
+
   useEffect(() => {
     const timer = setTimeout(() => {
       if (!doctor) {
@@ -97,12 +100,15 @@ export default function DoctorDashboardLayout({
                   Back to Home
                 </Link>
 
-                <button
-                  onClick={handleSaveChanges}
-                  className="px-4 py-2 text-sm bg-cyan-400 hover:bg-cyan-500 text-white rounded-md transition-colors shadow-sm"
-                >
-                  Save Changes
-                </button>
+                {/* Conditionally render Save Changes button */}
+                {!isGalleryPage && (
+                  <button
+                    onClick={handleSaveChanges}
+                    className="px-4 py-2 text-sm bg-cyan-400 hover:bg-cyan-500 text-white rounded-md transition-colors shadow-sm"
+                  >
+                    Save Changes
+                  </button>
+                )}
 
                 <button
                   onClick={handleLogout}
@@ -195,7 +201,8 @@ export default function DoctorDashboardLayout({
                 {/* Chat logic */}
                 {doctor ? (
                   // Allow chat access for all specialists and all general doctors
-                  (doctor.planType === "general" || doctor.planType === "specialist") ? (
+                  doctor.planType === "general" ||
+                  doctor.planType === "specialist" ? (
                     // Show chat link
                     <Link
                       href="/dashboard/chat"

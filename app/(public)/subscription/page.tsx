@@ -52,49 +52,8 @@ export default function SubscriptionPage() {
     [key: string]: number;
   }>({});
   const [showLoginModal, setShowLoginModal] = useState(false);
-  const [paymentStatus, setPaymentStatus] = useState<
-    "idle" | "success" | "failed" | "cancelled"
-  >("idle");
 
   const doctor = useDoctorStore((state) => state.doctor);
-
-  // Handle payment status from return URL
-  useEffect(() => {
-    const checkPaymentStatusFromURL = async () => {
-      const searchParams = new URLSearchParams(window.location.search);
-      const orderId = searchParams.get("order_id");
-
-      if (orderId) {
-        try {
-          const response = await fetch("/api/update-transaction", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ orderId }),
-          });
-
-          const result = await response.json();
-
-          if (result.status === "completed") {
-            setPaymentStatus("success");
-            alert("Payment completed successfully!");
-          } else {
-            setPaymentStatus("failed");
-            alert("Payment failed. Please try again.");
-          }
-
-          // Clear URL parameters
-          window.history.replaceState({}, "", window.location.pathname);
-        } catch (error) {
-          console.error("Payment verification failed:", error);
-          setPaymentStatus("failed");
-          alert("Payment verification failed.");
-          window.history.replaceState({}, "", window.location.pathname);
-        }
-      }
-    };
-
-    // checkPaymentStatusFromURL();
-  }, []);
 
   useEffect(() => {
     const fetchSubscriptionPlans = async () => {
@@ -131,19 +90,6 @@ export default function SubscriptionPage() {
       initiateCashfreePayment(selectedPlan, duration);
     }
   }, [doctor, selectedPlan, showLoginModal]);
-
-  useEffect(() => {
-    if (paymentStatus === "success") {
-      alert("Payment completed successfully!");
-      setPaymentStatus("idle");
-    } else if (paymentStatus === "failed") {
-      alert("Payment failed. Please try again.");
-      setPaymentStatus("idle");
-    } else if (paymentStatus === "cancelled") {
-      alert("Payment was cancelled.");
-      setPaymentStatus("idle");
-    }
-  }, [paymentStatus]);
 
   const initiateCashfreePayment = async (
     plan: SubscriptionPlan,
@@ -224,7 +170,7 @@ export default function SubscriptionPage() {
       });
     } catch (error) {
       console.error("Payment error:", error);
-      setPaymentStatus("failed");
+      // setPaymentStatus("failed");
       setProcessingPayment(null);
     }
   };

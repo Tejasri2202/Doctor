@@ -93,7 +93,7 @@ export default function SubscriptionPage() {
       }
     };
 
-    checkPaymentStatusFromURL();
+    // checkPaymentStatusFromURL();
   }, []);
 
   useEffect(() => {

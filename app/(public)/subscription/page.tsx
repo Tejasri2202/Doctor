@@ -13,6 +13,7 @@ import { useEffect, useState } from "react";
 import { getSubscriptions } from "service/apiService";
 import { useDoctorStore } from "@stores/doctorStore";
 import DoctorLoginModal from "@components/public/DoctorLoginModal";
+import { useSearchParams } from "next/navigation";
 
 interface SubscriptionDuration {
   months: number;
@@ -56,6 +57,44 @@ export default function SubscriptionPage() {
   >("idle");
 
   const doctor = useDoctorStore((state) => state.doctor);
+  const searchParams = useSearchParams();
+
+  // Handle payment status from return URL
+  useEffect(() => {
+    const checkPaymentStatusFromURL = async () => {
+      const orderId = searchParams.get("order_id");
+
+      if (orderId) {
+        try {
+          const response = await fetch("/api/update-transaction", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ orderId }),
+          });
+
+          const result = await response.json();
+
+          if (result.status === "completed") {
+            setPaymentStatus("success");
+            alert("Payment completed successfully!");
+          } else {
+            setPaymentStatus("failed");
+            alert("Payment failed. Please try again.");
+          }
+
+          // Clear URL parameters
+          window.history.replaceState({}, "", window.location.pathname);
+        } catch (error) {
+          console.error("Payment verification failed:", error);
+          setPaymentStatus("failed");
+          alert("Payment verification failed.");
+          window.history.replaceState({}, "", window.location.pathname);
+        }
+      }
+    };
+
+    checkPaymentStatusFromURL();
+  }, [searchParams]);
 
   useEffect(() => {
     const fetchSubscriptionPlans = async () => {
@@ -83,7 +122,7 @@ export default function SubscriptionPage() {
     fetchSubscriptionPlans();
   }, []);
 
-  // Handle when doctor logs inss
+  // Handle when doctor logs in
   useEffect(() => {
     if (doctor && selectedPlan && showLoginModal) {
       // Doctor just logged in, proceed with payment
@@ -118,6 +157,11 @@ export default function SubscriptionPage() {
       const duration = plan.durations?.find((d) => d.months === durationMonths);
       if (!duration) throw new Error("Selected duration not found");
 
+      // Generate unique order ID
+      const orderId = `order_${Date.now()}_${Math.random()
+        .toString(36)
+        .substr(2, 9)}`;
+
       const response = await fetch("/api/create-order", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -130,6 +174,7 @@ export default function SubscriptionPage() {
           customerName: `${doctor.firstName} ${doctor.lastName}`,
           customerEmail: doctor.email,
           customerPhone: doctor.phone,
+          orderId: orderId, // Pass custom order ID
         }),
       });
 
@@ -147,36 +192,35 @@ export default function SubscriptionPage() {
         mode: process.env.NEXT_PUBLIC_CASHFREE_MODE || "production",
       });
 
+      // Enhanced return URL with parameters
+      const returnUrl = `${window.location.origin}/subscription?order_id=${orderId}`;
+
       cf.checkout({
         paymentSessionId: data.payment_session_id,
-        returnUrl: `${window.location.origin}/subscription`,
+        returnUrl: returnUrl,
 
-        onSuccess: function (data: any) {
-          console.log("Payment Success:", data);
-          setPaymentStatus("success");
-          setProcessingPayment(null);
+        // Keep callbacks as fallback
+        // onSuccess: function (data: any) {
+        //   console.log("Payment Success (Callback):", data);
+        //   setPaymentStatus("success");
+        //   setProcessingPayment(null);
+        //   updateTransactionStatus(data.orderId || orderId, "completed");
+        // },
 
-          updateTransactionStatus(data.orderId, "completed");
-        },
+        // onFailure: function (data: any) {
+        //   console.log("Payment Failed (Callback):", data);
+        //   setPaymentStatus("failed");
+        //   setProcessingPayment(null);
+        //   updateTransactionStatus(data.orderId || orderId, "failed");
+        // },
 
-        onFailure: function (data: any) {
-          console.log("Payment Failed:", data);
-          setPaymentStatus("failed");
-          setProcessingPayment(null);
-
-          // Update transaction status in your database
-          if (data.orderId) {
-            updateTransactionStatus(data.orderId, "failed");
-          }
-        },
-
-        onClose: function () {
-          console.log("Checkout closed by user");
-          if (processingPayment) {
-            setPaymentStatus("cancelled");
-            setProcessingPayment(null);
-          }
-        },
+        // onClose: function () {
+        //   console.log("Checkout closed by user");
+        //   if (processingPayment) {
+        //     setPaymentStatus("cancelled");
+        //     setProcessingPayment(null);
+        //   }
+        // },
       });
     } catch (error) {
       console.error("Payment error:", error);
@@ -187,17 +231,26 @@ export default function SubscriptionPage() {
 
   const updateTransactionStatus = async (
     orderId: string,
-    status: "completed" | "failed"
+    status: "completed" | "failed",
+    message?: string
   ) => {
     try {
-      await fetch("/api/update-transaction", {
+      const response = await fetch("/api/update-transaction", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           orderId,
           status,
+          message,
+          timestamp: new Date().toISOString(),
         }),
       });
+
+      if (!response.ok) {
+        throw new Error("Failed to update transaction");
+      }
+
+      console.log(`Transaction ${orderId} updated to: ${status}`);
     } catch (error) {
       console.error("Failed to update transaction status:", error);
     }

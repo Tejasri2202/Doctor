@@ -15,6 +15,7 @@ export async function POST(request: NextRequest) {
       customerName,
       customerEmail,
       customerPhone,
+      orderId,
     } = body;
 
     // Validate required fields
@@ -38,7 +39,7 @@ export async function POST(request: NextRequest) {
     }
 
     // Generate unique order ID
-    const orderId = `order_${Date.now()}_${doctorId}`;
+    //const orderId = `order_${Date.now()}_${doctorId}`;
 
     // Create Cashfree order (simplified - no notify_url needed)
     const cashfreeResponse = await fetch("https://api.cashfree.com/pg/orders", {

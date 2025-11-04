@@ -57,11 +57,11 @@ export default function SubscriptionPage() {
   >("idle");
 
   const doctor = useDoctorStore((state) => state.doctor);
-  const searchParams = useSearchParams();
 
   // Handle payment status from return URL
   useEffect(() => {
     const checkPaymentStatusFromURL = async () => {
+      const searchParams = new URLSearchParams(window.location.search);
       const orderId = searchParams.get("order_id");
 
       if (orderId) {
@@ -94,7 +94,7 @@ export default function SubscriptionPage() {
     };
 
     checkPaymentStatusFromURL();
-  }, [searchParams]);
+  }, []);
 
   useEffect(() => {
     const fetchSubscriptionPlans = async () => {

@@ -60,11 +60,11 @@ export async function POST(request: NextRequest) {
         { orderId },
         {
           status: transactionStatus,
-          paymentStatus: cashfreeResult.payment_status,
-          orderStatus: cashfreeResult.order_status,
-          paymentMessage: cashfreeResult.payment_message || "",
+          // paymentStatus: cashfreeResult.payment_status,
+          // orderStatus: cashfreeResult.order_status,
+          // paymentMessage: cashfreeResult.payment_message || "",
           updatedAt: new Date(),
-          verifiedAt: new Date(),
+          // verifiedAt: new Date(),
         }
       );
 

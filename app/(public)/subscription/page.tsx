@@ -10,10 +10,9 @@ import {
   FaExclamationTriangle,
 } from "react-icons/fa";
 import { useEffect, useState } from "react";
-import { getSubscriptions } from "service/apiService";
+import { getSubscriptions, getSpecificDoctor } from "service/apiService";
 import { useDoctorStore } from "@stores/doctorStore";
 import DoctorLoginModal from "@components/public/DoctorLoginModal";
-import { useSearchParams } from "next/navigation";
 
 interface SubscriptionDuration {
   months: number;
@@ -52,8 +51,35 @@ export default function SubscriptionPage() {
     [key: string]: number;
   }>({});
   const [showLoginModal, setShowLoginModal] = useState(false);
+  const [fetchingDoctor, setFetchingDoctor] = useState(false);
 
   const doctor = useDoctorStore((state) => state.doctor);
+  const updateDoctor = useDoctorStore((state) => state.updateDoctor);
+
+  useEffect(() => {
+    const fetchDoctorSubscriptionStatus = async () => {
+      if (!doctor?.id) return;
+
+      try {
+        setFetchingDoctor(true);
+        const response = await getSpecificDoctor(doctor.id);
+
+        if (response.success && response.doctor) {
+          updateDoctor({
+            isSubscribed: response.doctor.isSubscribed,
+            subscriptionStatus: response.doctor.subscriptionStatus,
+            subscriptionDuration: response.doctor.subscriptionDuration,
+          });
+        }
+      } catch (err) {
+        console.error("Error fetching doctor subscription status:", err);
+      } finally {
+        setFetchingDoctor(false);
+      }
+    };
+
+    fetchDoctorSubscriptionStatus();
+  }, [doctor?.id, updateDoctor]);
 
   useEffect(() => {
     const fetchSubscriptionPlans = async () => {
@@ -103,7 +129,6 @@ export default function SubscriptionPage() {
       const duration = plan.durations?.find((d) => d.months === durationMonths);
       if (!duration) throw new Error("Selected duration not found");
 
-      // Generate unique order ID
       const orderId = `order_${Date.now()}_${Math.random()
         .toString(36)
         .substr(2, 9)}`;
@@ -120,7 +145,7 @@ export default function SubscriptionPage() {
           customerName: `${doctor.firstName} ${doctor.lastName}`,
           customerEmail: doctor.email,
           customerPhone: doctor.phone,
-          orderId: orderId, // Pass custom order ID
+          orderId: orderId,
         }),
       });
 
@@ -138,39 +163,14 @@ export default function SubscriptionPage() {
         mode: process.env.NEXT_PUBLIC_CASHFREE_MODE || "production",
       });
 
-      // Enhanced return URL with parameters
       const returnUrl = `${window.location.origin}/subscription?order_id=${orderId}`;
 
       cf.checkout({
         paymentSessionId: data.payment_session_id,
         returnUrl: returnUrl,
-
-        // Keep callbacks as fallback
-        // onSuccess: function (data: any) {
-        //   console.log("Payment Success (Callback):", data);
-        //   setPaymentStatus("success");
-        //   setProcessingPayment(null);
-        //   updateTransactionStatus(data.orderId || orderId, "completed");
-        // },
-
-        // onFailure: function (data: any) {
-        //   console.log("Payment Failed (Callback):", data);
-        //   setPaymentStatus("failed");
-        //   setProcessingPayment(null);
-        //   updateTransactionStatus(data.orderId || orderId, "failed");
-        // },
-
-        // onClose: function () {
-        //   console.log("Checkout closed by user");
-        //   if (processingPayment) {
-        //     setPaymentStatus("cancelled");
-        //     setProcessingPayment(null);
-        //   }
-        // },
       });
     } catch (error) {
       console.error("Payment error:", error);
-      // setPaymentStatus("failed");
       setProcessingPayment(null);
     }
   };
@@ -458,6 +458,16 @@ export default function SubscriptionPage() {
       />
 
       <div className="max-w-6xl mx-auto">
+        {/* Show fetching status if needed */}
+        {fetchingDoctor && (
+          <div className="flex justify-center mb-4">
+            <div className="bg-blue-100 text-blue-800 px-4 py-2 rounded-full text-sm flex items-center gap-2">
+              <FaSpinner className="animate-spin" />
+              Checking subscription status...
+            </div>
+          </div>
+        )}
+
         <div className="flex justify-center mb-8">
           <span className="bg-blue-600 text-white px-6 py-2 rounded-full text-sm font-semibold uppercase tracking-wide">
             Specialist Subscription

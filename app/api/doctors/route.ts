@@ -245,7 +245,7 @@ export async function GET(req: Request) {
       );
     }
 
-    // Default: Landing page — fetch 8 of each
+    // Default: Landing page — fetch 8 of eachg
     const [specialists, generalDoctors] = await Promise.all([
       Doctor.find({
         ...baseQuery,

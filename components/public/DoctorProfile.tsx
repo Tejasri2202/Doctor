@@ -68,6 +68,7 @@ interface DaySchedule {
 
 interface GalleryItem {
   imageUrl: string;
+  videoUrl: string;
   title: string;
   subtitle: string;
 }
@@ -350,7 +351,8 @@ const DoctorProfile: React.FC<DoctorProfileProps> = ({
                 </div>
               )}
 
-              {doctor.planType === "specialist" && doctor.experience !== undefined &&
+              {doctor.planType === "specialist" &&
+                doctor.experience !== undefined &&
                 doctor.experience !== null && (
                   <div className="flex items-center text-gray-700">
                     <FaBriefcase className="mr-2 text-blue-600" />

@@ -10,7 +10,7 @@ import {
   FaExclamationTriangle,
 } from "react-icons/fa";
 import { useEffect, useState } from "react";
-import { getSubscriptions } from "service/apiService";
+import { getSubscriptions, getSpecificDoctor } from "service/apiService";
 import { useDoctorStore } from "@stores/doctorStore";
 import DoctorLoginModal from "@components/public/DoctorLoginModal";
 
@@ -51,11 +51,35 @@ export default function SubscriptionPage() {
     [key: string]: number;
   }>({});
   const [showLoginModal, setShowLoginModal] = useState(false);
-  const [paymentStatus, setPaymentStatus] = useState<
-    "idle" | "success" | "failed" | "cancelled"
-  >("idle");
+  const [fetchingDoctor, setFetchingDoctor] = useState(false);
 
   const doctor = useDoctorStore((state) => state.doctor);
+  const updateDoctor = useDoctorStore((state) => state.updateDoctor);
+
+  useEffect(() => {
+    const fetchDoctorSubscriptionStatus = async () => {
+      if (!doctor?.id) return;
+
+      try {
+        setFetchingDoctor(true);
+        const response = await getSpecificDoctor(doctor.id);
+
+        if (response.success && response.doctor) {
+          updateDoctor({
+            isSubscribed: response.doctor.isSubscribed,
+            subscriptionStatus: response.doctor.subscriptionStatus,
+            subscriptionDuration: response.doctor.subscriptionDuration,
+          });
+        }
+      } catch (err) {
+        console.error("Error fetching doctor subscription status:", err);
+      } finally {
+        setFetchingDoctor(false);
+      }
+    };
+
+    fetchDoctorSubscriptionStatus();
+  }, [doctor?.id, updateDoctor]);
 
   useEffect(() => {
     const fetchSubscriptionPlans = async () => {
@@ -83,7 +107,7 @@ export default function SubscriptionPage() {
     fetchSubscriptionPlans();
   }, []);
 
-  // Handle when doctor logs inss
+  // Handle when doctor logs in
   useEffect(() => {
     if (doctor && selectedPlan && showLoginModal) {
       // Doctor just logged in, proceed with payment
@@ -92,19 +116,6 @@ export default function SubscriptionPage() {
       initiateCashfreePayment(selectedPlan, duration);
     }
   }, [doctor, selectedPlan, showLoginModal]);
-
-  useEffect(() => {
-    if (paymentStatus === "success") {
-      alert("Payment completed successfully!");
-      setPaymentStatus("idle");
-    } else if (paymentStatus === "failed") {
-      alert("Payment failed. Please try again.");
-      setPaymentStatus("idle");
-    } else if (paymentStatus === "cancelled") {
-      alert("Payment was cancelled.");
-      setPaymentStatus("idle");
-    }
-  }, [paymentStatus]);
 
   const initiateCashfreePayment = async (
     plan: SubscriptionPlan,
@@ -118,6 +129,10 @@ export default function SubscriptionPage() {
       const duration = plan.durations?.find((d) => d.months === durationMonths);
       if (!duration) throw new Error("Selected duration not found");
 
+      const orderId = `order_${Date.now()}_${Math.random()
+        .toString(36)
+        .substr(2, 9)}`;
+
       const response = await fetch("/api/create-order", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -130,6 +145,7 @@ export default function SubscriptionPage() {
           customerName: `${doctor.firstName} ${doctor.lastName}`,
           customerEmail: doctor.email,
           customerPhone: doctor.phone,
+          orderId: orderId,
         }),
       });
 
@@ -147,57 +163,40 @@ export default function SubscriptionPage() {
         mode: process.env.NEXT_PUBLIC_CASHFREE_MODE || "production",
       });
 
+      const returnUrl = `${window.location.origin}/subscription?order_id=${orderId}`;
+
       cf.checkout({
         paymentSessionId: data.payment_session_id,
-        returnUrl: `${window.location.origin}/subscription`,
-
-        onSuccess: function (data: any) {
-          console.log("Payment Success:", data);
-          setPaymentStatus("success");
-          setProcessingPayment(null);
-
-          updateTransactionStatus(data.orderId, "completed");
-        },
-
-        onFailure: function (data: any) {
-          console.log("Payment Failed:", data);
-          setPaymentStatus("failed");
-          setProcessingPayment(null);
-
-          // Update transaction status in your database
-          if (data.orderId) {
-            updateTransactionStatus(data.orderId, "failed");
-          }
-        },
-
-        onClose: function () {
-          console.log("Checkout closed by user");
-          if (processingPayment) {
-            setPaymentStatus("cancelled");
-            setProcessingPayment(null);
-          }
-        },
+        returnUrl: returnUrl,
       });
     } catch (error) {
       console.error("Payment error:", error);
-      setPaymentStatus("failed");
       setProcessingPayment(null);
     }
   };
 
   const updateTransactionStatus = async (
     orderId: string,
-    status: "completed" | "failed"
+    status: "completed" | "failed",
+    message?: string
   ) => {
     try {
-      await fetch("/api/update-transaction", {
+      const response = await fetch("/api/update-transaction", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           orderId,
           status,
+          message,
+          timestamp: new Date().toISOString(),
         }),
       });
+
+      if (!response.ok) {
+        throw new Error("Failed to update transaction");
+      }
+
+      console.log(`Transaction ${orderId} updated to: ${status}`);
     } catch (error) {
       console.error("Failed to update transaction status:", error);
     }
@@ -459,6 +458,16 @@ export default function SubscriptionPage() {
       />
 
       <div className="max-w-6xl mx-auto">
+        {/* Show fetching status if needed */}
+        {fetchingDoctor && (
+          <div className="flex justify-center mb-4">
+            <div className="bg-blue-100 text-blue-800 px-4 py-2 rounded-full text-sm flex items-center gap-2">
+              <FaSpinner className="animate-spin" />
+              Checking subscription status...
+            </div>
+          </div>
+        )}
+
         <div className="flex justify-center mb-8">
           <span className="bg-blue-600 text-white px-6 py-2 rounded-full text-sm font-semibold uppercase tracking-wide">
             Specialist Subscription

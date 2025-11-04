@@ -3,7 +3,7 @@
 import { useDoctorStore } from "@stores/doctorStore";
 import Link from "next/link";
 import { toast } from "react-toastify";
-import { getDoctorReferral } from "service/apiService";
+import { getDoctorReferral, getSpecificDoctor } from "service/apiService";
 import React, { useState, useRef, useEffect } from "react";
 import {
   FaUsers,
@@ -41,6 +41,29 @@ const DoctorDashboard: React.FC = () => {
     sent: 0,
     received: 0
   });
+
+  // Fetch subscription status on dashboard load
+  useEffect(() => {
+    const fetchDoctorStatus = async () => {
+      if (!doctor?.id) return;
+      
+      try {
+        const response = await getSpecificDoctor(doctor.id);
+        if (response.success && response.doctor) {
+          // Update doctor store with latest subscription status
+          updateDoctor({
+            isSubscribed: response.doctor.isSubscribed,
+            subscriptionStatus: response.doctor.subscriptionStatus,
+            paymentStatus: response.doctor.paymentStatus,
+          });
+        }
+      } catch (error) {
+        console.error("Error fetching doctor status:", error);
+      }
+    };
+    
+    fetchDoctorStatus();
+  }, [doctor?.id, updateDoctor]);
 
   // Fetch referral counts to match the Referrals page
   useEffect(() => {
@@ -241,17 +264,22 @@ const DoctorDashboard: React.FC = () => {
                 </div>
                 {!subscriptionInfo.isActive ? (
                   <Link href="/subscription">
-
-                  <button className="bg-blue-500 hover:bg-blue-600 text-white px-3 py-1 rounded-md text-xs font-medium transition-colors">
-                    Upgrade
-                  </button>
+                    <button className="bg-blue-500 hover:bg-blue-600 text-white px-3 py-1 rounded-md text-xs font-medium transition-colors">
+                      Upgrade
+                    </button>
                   </Link>
                 ) : (
-                  <button className="bg-transparent border border-green-500 hover:bg-green-50 text-green-500 px-3 py-1 rounded-md text-xs font-medium transition-colors">
-                    Manage
+                  <button 
+                    disabled 
+                    className="bg-gray-300 text-gray-500 px-3 py-1 rounded-md text-xs font-medium cursor-not-allowed"
+                  >
+                    Upgrade
                   </button>
                 )}
               </div>
+              {subscriptionInfo.isActive && (
+                <p className="text-gray-500 text-xs text-right text-wrap mt-2">For cancellation, please contact support</p>
+              )}
             </div>
 
             {/* Payment Method Card */}

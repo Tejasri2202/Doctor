@@ -5,8 +5,8 @@ import ProfileImageUpload from "@components/ProfileImageUpload";
 
 const specialties = [
   "Allergist/Immunologist",
-  "Auryvedic and Homeopathy",
   "Anesthesiologist",
+  "Auryvedic and Homeopathy",
   "Cardiologist",
   "Critical Care Specialist",
   "Dentistry",

@@ -235,7 +235,7 @@ const specialties = [
   },
   {
     id: 33,
-    name: "Surgeon (General)",
+    name: "Surgeon (Practitioner)",
     description: "Surgical procedure experts",
     Icon: FaClinicMedical,
   },

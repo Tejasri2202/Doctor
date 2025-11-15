@@ -35,7 +35,7 @@ const specialties = [
   "Pulmonologist",
   "Radiologist",
   "Rheumatologist",
-  "Surgeon (General)",
+  "Surgeon (Practitioner)",
   "Urologist"
 ];
 

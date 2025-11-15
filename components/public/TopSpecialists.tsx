@@ -233,7 +233,7 @@ export default function DoctorsDisplay() {
                 </span>
               </div>
               <h2 className="text-3xl font-bold text-gray-900">
-                Trusted General Doctors
+                Trusted Practitioner Doctors
               </h2>
               <p className="text-lg text-gray-600 max-w-2xl">
                 Your first line of defense for comprehensive healthcare needs.

@@ -251,7 +251,14 @@ export default function DoctorRegistrationModal({
       // Append all form data except socials
       Object.entries(formData).forEach(([key, value]) => {
         if (key !== "socials" && value !== null && value !== "") {
-          formDataToSend.append(key, value.toString());
+          let fieldValue = value;
+
+          // Format specialty for backend: replace spaces and forward slashes with hyphens
+          if (key === "specialty" && typeof fieldValue === "string") {
+            fieldValue = fieldValue.replace(/[\/\s]+/g, "-");
+          }
+
+          formDataToSend.append(key, fieldValue.toString());
         }
       });
 

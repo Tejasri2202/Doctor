@@ -233,7 +233,7 @@ export default function DoctorsDisplay() {
                 </span>
               </div>
               <h2 className="text-3xl font-bold text-gray-900">
-                Trusted Practitioner Doctors
+                Trusted General Practitioners 
               </h2>
               <p className="text-lg text-gray-600 max-w-2xl">
                 Your first line of defense for comprehensive healthcare needs.
@@ -243,7 +243,7 @@ export default function DoctorsDisplay() {
               href="/doctors/type/general"
               className="border-2 border-blue-600 text-blue-600 px-6 py-2 rounded-lg font-medium hover:bg-blue-50 transition whitespace-nowrap"
             >
-              View All General Doctors
+              View All General Practitioners
             </Link>
           </div>
 

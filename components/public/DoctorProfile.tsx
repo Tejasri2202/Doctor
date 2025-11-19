@@ -344,12 +344,12 @@ const DoctorProfile: React.FC<DoctorProfileProps> = ({
                 </div>
               )}
 
-              {doctor.planType === "specialist" && doctor.qualification && (
-                <div className="flex items-center text-gray-700">
-                  <FaGraduationCap className="mr-2 text-blue-600" />
-                  {doctor.qualification}
-                </div>
-              )}
+              {/* {doctor.planType === "specialist" && doctor.qualification && ( */}
+              <div className="flex items-center text-gray-700">
+                <FaGraduationCap className="mr-2 text-blue-600" />
+                {doctor.qualification}
+              </div>
+              {/* )} */}
 
               {doctor.planType === "specialist" &&
                 doctor.experience !== undefined &&

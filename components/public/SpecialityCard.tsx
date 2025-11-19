@@ -265,13 +265,15 @@ export default function SpecialtyGrid() {
 
   const getHref = (title: string) => {
     const slug = title
-      .toLowerCase()
       .replace(/[\u2013\u2014]/g, "-") // en/em dashes → hyphen
-      .replace(/[\/]+/g, "-") // forward slashes → hyphen
+      .replace(/\(/g, "-") // opening parenthesis → hyphen
+      .replace(/\)/g, "") // closing parenthesis → removed
+      .replace(/\//g, "-") // forward slashes → hyphen
       .replace(/\s+/g, "-") // spaces → hyphen
-      .replace(/[^a-z0-9-]/g, "-") // other punctuation → hyphen
+      .replace(/[^A-Za-z0-9-]/g, "") // remove remaining special chars but keep letters
       .replace(/-+/g, "-") // collapse multiple hyphens
-      .replace(/^-|-$/g, ""); // trim hyphens
+      .replace(/^-|-$/g, ""); // trim hyphens from start/end
+
     return `/doctors/specialty/${slug}`;
   };
 

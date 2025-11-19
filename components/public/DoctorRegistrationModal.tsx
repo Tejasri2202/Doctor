@@ -253,9 +253,19 @@ export default function DoctorRegistrationModal({
         if (key !== "socials" && value !== null && value !== "") {
           let fieldValue = value;
 
-          // Format specialty for backend: replace spaces and forward slashes with hyphens
+          // Format specialty for backend
+          // Rules:
+          // - "(" → "-"
+          // - ")" → "" (removed)
+          // - spaces and "/" → "-"
+          // - collapse multiple hyphens and trim from ends
           if (key === "specialty" && typeof fieldValue === "string") {
-            fieldValue = fieldValue.replace(/[\/\s]+/g, "-");
+            fieldValue = fieldValue
+              .replace(/\(/g, "-")
+              .replace(/\)/g, "")
+              .replace(/[\/\s]+/g, "-")
+              .replace(/-+/g, "-")
+              .replace(/^-|-$/g, "");
           }
 
           formDataToSend.append(key, fieldValue.toString());

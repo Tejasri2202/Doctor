@@ -56,12 +56,7 @@ export default function SpecialtyDoctorsPage({
     const fetchDoctorsBySpecialty = async () => {
       setLoading(true);
       try {
-        alert(specialty);
-       
-        const res = await axios.get(
-          `/api/doctor-specialty/${specialty}`
-          
-        );
+        const res = await axios.get(`/api/doctor-specialty/${specialty}`);
         setDoctors(res.data || []);
         setFilteredDoctors(res.data || []);
       } catch (err) {
@@ -158,10 +153,7 @@ export default function SpecialtyDoctorsPage({
         {/* Header */}
         <div className="text-center mb-4">
           <p className="text-4xl mt-3 md:text-3xl font-bold bg-gradient-to-r from-gray-900 via-blue-800 to-indigo-800 bg-clip-text text-transparent mb-4">
-            {formattedSpecialty} Specialists
-          </p>
-          <p className="text-gray-600 text-lg">
-            Browse our expert {formattedSpecialty.toLowerCase()} doctors
+            {formattedSpecialty}
           </p>
         </div>
 

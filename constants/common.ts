@@ -26,7 +26,7 @@ export const specialties = [
   "Internist (Internal Medicine)",
   "Intensivist",
   "Laparoscopic Surgeon",
-  "MD Medicine",
+  "Medicine",
   "Neonatologist",
   "Nephrologist",
   "Neurologist",

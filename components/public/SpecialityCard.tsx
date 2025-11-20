@@ -139,7 +139,7 @@ const specialties = [
   },
   {
     id: 17,
-    name: "MD Medicine",
+    name: "Medicine",
     description: "Immune system specialists",
     Icon: FaSyringe,
   },

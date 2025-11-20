@@ -56,12 +56,11 @@ export default function SpecialtyDoctorsPage({
     const fetchDoctorsBySpecialty = async () => {
       setLoading(true);
       try {
-        const decoded = decodeURIComponent(specialty || "");
-        const apiSpecialty = decoded
-          .replace(/-/g, " ") // convert slug back to spaced text for API
-          .trim();
+        alert(specialty);
+       
         const res = await axios.get(
-          `/api/doctor-specialty/${encodeURIComponent(apiSpecialty)}`
+          `/api/doctor-specialty/${specialty}`
+          
         );
         setDoctors(res.data || []);
         setFilteredDoctors(res.data || []);

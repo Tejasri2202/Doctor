@@ -10,7 +10,6 @@ export async function GET(
     await dbConnect();
 
     const { specialty } = await params;
-
     if (!specialty) {
       return NextResponse.json(
         { error: "Specialty is required" },

@@ -271,6 +271,7 @@ export default function DoctorRegistrationModal({
 
           formDataToSend.append(key, fieldValue.toString());
         }
+        
       });
 
       // Handle socials object

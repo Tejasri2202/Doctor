@@ -49,7 +49,8 @@ const specialties = [
   "Radiologist",
   "Rheumatologist",
   "Surgeon",
-  "Urologist"
+  "Urologist",
+  "Vascular & Endovascular Surgeon",
 ] as const;
 
 interface Doctor {
@@ -134,6 +135,7 @@ export default function Hero() {
       } else {
         const slug = selectedSpecialty
           .replace(/[\u2013\u2014]/g, "-") // en/em dashes → hyphen
+          .replace(/&/g, "_") // ampersand → underscore
           .replace(/\(/g, "-") // opening parenthesis → hyphen
           .replace(/\)/g, "") // closing parenthesis → removed
           .replace(/\//g, "-") // forward slashes → hyphen

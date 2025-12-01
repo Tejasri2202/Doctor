@@ -263,6 +263,7 @@ export default function DoctorRegistrationModal({
             fieldValue = fieldValue
               .replace(/\(/g, "-")
               .replace(/\)/g, "")
+              .replace(/&/g, "_")
               .replace(/[\/\s]+/g, "-")
               .replace(/-+/g, "-")
               .replace(/^-|-$/g, "");

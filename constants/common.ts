@@ -43,6 +43,7 @@ export const specialties = [
   "Radiologist",
   "Rheumatologist",
   "Surgeon",
-  "Urologist"
+  "Urologist",
+  "Vascular & Endovascular Surgeon",
 ] as const;
 

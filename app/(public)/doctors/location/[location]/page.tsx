@@ -24,8 +24,9 @@ interface Location {
 
 interface Doctor {
   id: string;
-  name: string;
-  location: Location[];
+  firstName: string;
+  lastName: string;
+  locations: Location[];
   image: string;
   specialty?: string;
   gender?: string;
@@ -66,13 +67,19 @@ export default function LocationDoctorsPage({
     fetchDoctorsByLocation();
   }, [location]);
 
+  // Get full name by combining firstName and lastName
+  const getFullName = (doctor: Doctor): string => {
+    return `${doctor.firstName} ${doctor.lastName}`;
+  };
+
   useEffect(() => {
     let filtered = [...doctors];
 
     if (searchName.trim()) {
-      filtered = filtered.filter((doc) =>
-        doc.name.toLowerCase().includes(searchName.toLowerCase())
-      );
+      filtered = filtered.filter((doc) => {
+        const fullName = getFullName(doc).toLowerCase();
+        return fullName.includes(searchName.toLowerCase());
+      });
     }
 
     if (searchGender) {
@@ -99,9 +106,10 @@ export default function LocationDoctorsPage({
   const totalPages = Math.ceil(filteredDoctors.length / doctorsPerPage);
 
   const getDisplayLocation = (doctor: Doctor): string => {
-    if (doctor.location && doctor.location.length > 0) {
-      const loc = doctor.location[0];
-      return `${loc.address}, ${loc.city}, ${loc.country}`;
+    if (doctor.locations && doctor.locations.length > 0) {
+      const loc = doctor.locations[0];
+      // Display address and state to match specialty page format
+      return `${loc.address}, ${loc.state}`;
     }
     return "Location not specified";
   };
@@ -153,11 +161,10 @@ export default function LocationDoctorsPage({
             {/* Filter Toggle */}
             <button
               onClick={() => setShowFilters(!showFilters)}
-              className={`flex items-center justify-center px-6 py-3 rounded-xl font-medium transition-all duration-200 ${
-                showFilters || hasActiveFilters
+              className={`flex items-center justify-center px-6 py-3 rounded-xl font-medium transition-all duration-200 ${showFilters || hasActiveFilters
                   ? "bg-blue-600 text-white shadow-lg"
                   : "bg-gray-100 text-gray-700 hover:bg-gray-200"
-              }`}
+                }`}
             >
               <FaFilter className="mr-2" />
               Filters
@@ -265,8 +272,8 @@ export default function LocationDoctorsPage({
                 >
                   <div className="relative h-56 overflow-hidden">
                     <Image
-                      src={doc.image}
-                      alt={doc.name}
+                      src={doc.image || "/img/doctor-default-avatar.png"}
+                      alt={getFullName(doc)}
                       fill
                       className="object-cover group-hover:scale-105 transition-transform duration-300"
                     />
@@ -282,15 +289,15 @@ export default function LocationDoctorsPage({
 
                   <div className="p-6">
                     <h3 className="text-xl font-bold text-gray-900 mb-3 group-hover:text-blue-600 transition-colors duration-200">
-                      {doc.name}
+                      {getFullName(doc)}
                     </h3>
 
-                    {/* <div className="flex items-start text-gray-600 text-sm mb-4">
+                    <div className="flex items-start text-gray-600 text-sm mb-4">
                       <FaMapMarkerAlt className="mr-2 mt-0.5 text-blue-500 flex-shrink-0" />
                       <span className="line-clamp-2">
                         {getDisplayLocation(doc)}
                       </span>
-                    </div> */}
+                    </div>
 
                     <Link
                       href={`/doctors/${doc.id}`}
@@ -332,11 +339,10 @@ export default function LocationDoctorsPage({
                       <button
                         key={pageNum}
                         onClick={() => setCurrentPage(pageNum)}
-                        className={`px-4 py-2 text-sm font-medium rounded-lg transition-all duration-200 ${
-                          currentPage === pageNum
+                        className={`px-4 py-2 text-sm font-medium rounded-lg transition-all duration-200 ${currentPage === pageNum
                             ? "bg-blue-600 text-white shadow-lg"
                             : "bg-white text-gray-700 border border-gray-300 hover:bg-blue-50 hover:text-blue-600 hover:border-blue-300"
-                        }`}
+                          }`}
                       >
                         {pageNum}
                       </button>

@@ -244,7 +244,14 @@ const specialties = [
     name: "Urologist",
     description: "Urinary tract and male reproductive system",
     Icon: FaUserMd,
+  },
+    {
+    id: 34,
+    name: "Vascular & Endovascular Surgeon",
+    description: "Blood vessel and circulatory system specialists",
+    Icon: FaHeartbeat,
   }
+
 ];
 
 
@@ -266,6 +273,7 @@ export default function SpecialtyGrid() {
   const getHref = (title: string) => {
     const slug = title
       .replace(/[\u2013\u2014]/g, "-") // en/em dashes → hyphen
+      .replace(/&/g, "_") // ampersand → underscore
       .replace(/\(/g, "-") // opening parenthesis → hyphen
       .replace(/\)/g, "") // closing parenthesis → removed
       .replace(/\//g, "-") // forward slashes → hyphen

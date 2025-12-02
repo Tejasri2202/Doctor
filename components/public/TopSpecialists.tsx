@@ -153,7 +153,7 @@ export default function DoctorsDisplay() {
                       alt={`${specialist.name}, ${specialist.specialty}`}
                       fill
                       unoptimized={true}
-                      className="object-cover"
+                      className="object-cover object-top"
                       sizes="(max-width: 640px) 50vw, (max-width: 768px) 50vw, (max-width: 1024px) 33vw, 25vw"
                     />
                     {/* Specialty badge top left */}
@@ -233,7 +233,7 @@ export default function DoctorsDisplay() {
                 </span>
               </div>
               <h2 className="text-3xl font-bold text-gray-900">
-                Trusted General Practitioners 
+                Trusted General Practitioners
               </h2>
               <p className="text-lg text-gray-600 max-w-2xl">
                 Your first line of defense for comprehensive healthcare needs.
@@ -280,7 +280,7 @@ export default function DoctorsDisplay() {
                       alt={doctor.name}
                       fill
                       unoptimized={true}
-                      className="object-cover"
+                      className="object-cover object-top"
                       sizes="(max-width: 640px) 50vw, (max-width: 768px) 50vw, (max-width: 1024px) 33vw, 25vw"
                     />
                     {/* General Practice badge top left */}

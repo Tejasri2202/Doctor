@@ -58,7 +58,27 @@ export const BasicInfoCard = () => {
     >
   ) => {
     const { name, value } = e.target;
-    updateDoctor({ [name]: value });
+
+    // Format specialty for backend consistency
+    // Rules:
+    // - "(" → "-"
+    // - ")" → "" (removed)
+    // - "&" → "_"
+    // - spaces and "/" → "-"
+    // - collapse multiple hyphens and trim from ends
+    let formattedValue = value;
+
+    if (name === "specialty" && typeof value === "string" && value !== "") {
+      formattedValue = value
+        .replace(/\(/g, "-")      // opening parenthesis → hyphen
+        .replace(/\)/g, "")       // closing parenthesis → removed
+        .replace(/&/g, "_")       // ampersand → underscore
+        .replace(/[\/\s]+/g, "-") // forward slashes and spaces → hyphen
+        .replace(/-+/g, "-")      // collapse multiple hyphens
+        .replace(/^-|-$/g, "");   // trim hyphens from start/end
+    }
+
+    updateDoctor({ [name]: formattedValue });
   };
 
   const handleLocationChange = (

@@ -13,6 +13,8 @@ import {
   FaStethoscope,
   FaArrowLeft,
 } from "react-icons/fa";
+import { specialties } from "@constants/common";
+
 
 interface Location {
   address: string;
@@ -140,8 +142,25 @@ export default function SpecialtyDoctorsPage({
 
   const hasActiveFilters = searchName || searchGender || searchLocation;
 
-  // Format specialty name for display (decode, replace dashes with spaces, capitalize)
-  const formattedSpecialty = decodeURIComponent(specialty)
+  // Look up the original specialty name from the constants
+  const originalSpecialty = specialties.find(s => {
+    // Convert source specialty to slug format for comparison
+    const slug = s
+      .replace(/[\u2013\u2014]/g, "-") // en/em dashes → hyphen
+      .replace(/&/g, "_") // ampersand → underscore
+      .replace(/\(/g, "-") // opening parenthesis → hyphen
+      .replace(/\)/g, "") // closing parenthesis → removed
+      .replace(/\//g, "-") // forward slashes → hyphen
+      .replace(/\s+/g, "-") // spaces → hyphen
+      .replace(/[^A-Za-z0-9-]/g, "") // remove remaining special chars but keep letters
+      .replace(/-+/g, "-") // collapse multiple hyphens
+      .replace(/^-|-$/g, ""); // trim hyphens from start/end
+
+    return slug === specialty;
+  });
+
+  // Use the original name if found, otherwise fall back to the formatted version
+  const formattedSpecialty = originalSpecialty || decodeURIComponent(specialty)
     .replace(/-/g, " ")
     .split(" ")
     .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
@@ -177,11 +196,10 @@ export default function SpecialtyDoctorsPage({
             {/* Filter Toggle */}
             <button
               onClick={() => setShowFilters(!showFilters)}
-              className={`flex items-center justify-center px-6 py-3 rounded-xl font-medium transition-all duration-200 ${
-                showFilters || hasActiveFilters
-                  ? "bg-blue-600 text-white shadow-lg"
-                  : "bg-gray-100 text-gray-700 hover:bg-gray-200"
-              }`}
+              className={`flex items-center justify-center px-6 py-3 rounded-xl font-medium transition-all duration-200 ${showFilters || hasActiveFilters
+                ? "bg-blue-600 text-white shadow-lg"
+                : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+                }`}
             >
               <FaFilter className="mr-2" />
               Filters
@@ -357,11 +375,10 @@ export default function SpecialtyDoctorsPage({
                       <button
                         key={pageNum}
                         onClick={() => setCurrentPage(pageNum)}
-                        className={`px-4 py-2 text-sm font-medium rounded-lg transition-all duration-200 ${
-                          currentPage === pageNum
-                            ? "bg-blue-600 text-white shadow-lg"
-                            : "bg-white text-gray-700 border border-gray-300 hover:bg-blue-50 hover:text-blue-600 hover:border-blue-300"
-                        }`}
+                        className={`px-4 py-2 text-sm font-medium rounded-lg transition-all duration-200 ${currentPage === pageNum
+                          ? "bg-blue-600 text-white shadow-lg"
+                          : "bg-white text-gray-700 border border-gray-300 hover:bg-blue-50 hover:text-blue-600 hover:border-blue-300"
+                          }`}
                       >
                         {pageNum}
                       </button>

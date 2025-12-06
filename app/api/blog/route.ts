@@ -3,7 +3,12 @@ import BlogSchema from "@models/BlogSchema";
 import Doctor from "@models/DoctorSchema";
 import { NextResponse } from "next/server";
 import { uploadToImageKit } from "@lib/imagekit";
-import { formatDate, generateRandomDigits, getExtension } from "utils/helpers";
+import {
+  formatDate,
+  generateRandomDigits,
+  getExtension,
+  sendFCMNotification,
+} from "utils/helpers";
 
 // POST: Add blog item
 export async function POST(req: Request) {
@@ -82,6 +87,12 @@ export async function POST(req: Request) {
       tags: Array.isArray(parsedTags) ? parsedTags : [],
       readTime,
       image: imageUrl || "",
+    });
+    await sendFCMNotification(null, `New blog posted: ${title}`, {
+      type: "new_blog",
+      doctorId: doctor.id,
+      blogId: newBlog._id.toString(),
+      url: `/blogs/${newBlog._id.toString()}`,
     });
 
     return NextResponse.json({ success: true, blog: newBlog }, { status: 201 });

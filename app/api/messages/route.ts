@@ -2,8 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import Pusher from "pusher";
 import dbConnect from "@lib/dbConnect";
 import MessageSchema from "@models/MessageSchema";
-import PushSubscriptionSchema from "@models/PushSubscriptionSchema";
-import admin from "@lib/firebase-admin"; // Import from your central file
+import { sendFCMNotification } from "utils/helpers";
 
 const pusher = new Pusher({
   appId: process.env.PUSHER_APP_ID!,
@@ -21,98 +20,6 @@ const pusher = new Pusher({
 //   });
 // }
 
-async function sendFCMNotification(
-  receiverId: string,
-  messageContent: string,
-  data: any
-) {
-  try {
-    // Check if Firebase Admin is properly initialized
-    if (!admin.apps.length) {
-      console.error(
-        "Firebase Admin not initialized. Cannot send notification."
-      );
-      return;
-    }
-
-    // Fetch all push subscriptions for the receiver
-    const userSubscriptions = await PushSubscriptionSchema.find({
-      userId: receiverId,
-    });
-
-    if (!userSubscriptions.length) {
-      console.log("No FCM subscriptions found for user:", receiverId);
-      return;
-    }
-
-    // Collect all tokens from all subscriptions
-    const allTokens = userSubscriptions.flatMap((sub) => sub.tokens);
-
-    if (!allTokens.length) {
-      console.log("No FCM tokens found for user:", receiverId);
-      return;
-    }
-
-    console.log(
-      `Sending notification to ${allTokens.length} device(s) for user: ${receiverId}`
-    );
-
-    // Send notification using Firebase Admin
-    const message = {
-      notification: {
-        title: "New Message",
-        body: messageContent.substring(0, 100),
-      },
-      data: data,
-      tokens: allTokens,
-      apns: {
-        payload: {
-          aps: {
-            sound: "default",
-            badge: 1,
-          },
-        },
-      },
-      webpush: {
-        notification: {
-          icon: "/icon-192x192.png",
-        },
-        fcmOptions: {
-          link: data.url || "/messages",
-        },
-      },
-    };
-
-    const response = await admin.messaging().sendEachForMulticast(message);
-
-    console.log(
-      "Successfully sent message:",
-      response.successCount + " successful"
-    );
-
-    // Check for failed tokens and remove them
-    if (response.failureCount > 0) {
-      const failedTokens: string[] = [];
-      response.responses.forEach((resp, idx) => {
-        if (!resp.success) {
-          failedTokens.push(allTokens[idx]);
-          console.error("Failure sending to", allTokens[idx], resp.error);
-        }
-      });
-
-      // Remove failed tokens from database
-      if (failedTokens.length > 0) {
-        await PushSubscriptionSchema.updateMany(
-          { userId: receiverId },
-          { $pull: { tokens: { $in: failedTokens } } }
-        );
-        console.log("Removed invalid tokens:", failedTokens.length);
-      }
-    }
-  } catch (error) {
-    console.error("FCM notification error:", error);
-  }
-}
 export async function POST(req: NextRequest) {
   await dbConnect();
   const { senderId, receiverId, content } = await req.json();

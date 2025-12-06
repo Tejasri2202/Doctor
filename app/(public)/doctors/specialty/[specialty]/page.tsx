@@ -142,6 +142,43 @@ export default function SpecialtyDoctorsPage({
 
   const hasActiveFilters = searchName || searchGender || searchLocation;
 
+  // Function to format specialty slug back to readable display format
+  // Converts "ENT-Specialist-Otolaryngologist" → "ENT Specialist (Otolaryngologist)"
+  const formatSpecialtyForDisplay = (specialtySlug: string): string => {
+    if (!specialtySlug) return "";
+
+    // Try to find the original specialty from the constants
+    const originalSpecialty = specialties.find(s => {
+      // Convert source specialty to slug format for comparison
+      const slug = s
+        .replace(/[\u2013\u2014]/g, "-") // en/em dashes → hyphen
+        .replace(/&/g, "_") // ampersand → underscore
+        .replace(/\(/g, "-") // opening parenthesis → hyphen
+        .replace(/\)/g, "") // closing parenthesis → removed
+        .replace(/\//g, "-") // forward slashes → hyphen
+        .replace(/\s+/g, "-") // spaces → hyphen
+        .replace(/[^A-Za-z0-9-]/g, "") // remove remaining special chars but keep letters
+        .replace(/-+/g, "-") // collapse multiple hyphens
+        .replace(/^-|-$/g, ""); // trim hyphens from start/end
+
+      return slug === specialtySlug;
+    });
+
+    // If found in constants, return the original readable format
+    if (originalSpecialty) {
+      return originalSpecialty;
+    }
+
+    // Fallback: Basic formatting if not found in constants
+    // This shouldn't happen in normal cases, but provides a safety net
+    return specialtySlug
+      .replace(/_/g, " & ") // underscore → ampersand with spaces
+      .replace(/-/g, " ") // hyphens → spaces
+      .split(" ")
+      .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+      .join(" ");
+  };
+
   // Look up the original specialty name from the constants
   const originalSpecialty = specialties.find(s => {
     // Convert source specialty to slug format for comparison
@@ -317,7 +354,7 @@ export default function SpecialtyDoctorsPage({
                     {doc.specialty && (
                       <div className="absolute top-4 left-4">
                         <span className="bg-blue-600 text-white text-sm font-medium px-3 py-1.5 rounded-full shadow-lg backdrop-blur-sm">
-                          {doc.specialty}
+                          {formatSpecialtyForDisplay(doc.specialty)}
                         </span>
                       </div>
                     )}

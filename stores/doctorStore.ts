@@ -32,6 +32,7 @@ type Doctor = {
   totalReceivedReferrals?: number;
   // Subscription fields (mirrors backend DoctorSchema)
   isSubscribed?: boolean;
+  paymentStatus?: boolean;
   subscriptionStatus?: "active" | "expired" | "canceled";
   subscriptionStartDate?: string | Date;
   subscriptionEndDate?: string | Date;

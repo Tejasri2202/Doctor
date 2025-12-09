@@ -46,7 +46,7 @@ const DoctorDashboard: React.FC = () => {
   useEffect(() => {
     const fetchDoctorStatus = async () => {
       if (!doctor?.id) return;
-      
+
       try {
         const response = await getSpecificDoctor(doctor.id);
         if (response.success && response.doctor) {
@@ -61,7 +61,7 @@ const DoctorDashboard: React.FC = () => {
         console.error("Error fetching doctor status:", error);
       }
     };
-    
+
     fetchDoctorStatus();
   }, [doctor?.id, updateDoctor]);
 
@@ -69,31 +69,31 @@ const DoctorDashboard: React.FC = () => {
   useEffect(() => {
     const fetchReferralCounts = async () => {
       if (!doctor?.id) return;
-      
+
       try {
         setIsLoading(true);
         const response = await getDoctorReferral(doctor.id);
-        
+
         // Log the full response to debug the structure
         console.log('Referral API Response:', response);
-        
+
         // Handle both possible response structures
         const responseData = response.data?.data || response.data;
         const sentReferrals = responseData?.sentReferrals || [];
         const receivedReferrals = responseData?.receivedReferrals || [];
-        
+
         const counts = {
           sent: Array.isArray(sentReferrals) ? sentReferrals.length : 0,
           received: Array.isArray(receivedReferrals) ? receivedReferrals.length : 0
         };
-        
+
         console.log('Calculated counts:', counts);
-        
+
         // Update both local state and global store
         setReferralCounts(counts);
-        updateDoctor({ 
-          totalSentReferrals: counts.sent, 
-          totalReceivedReferrals: counts.received 
+        updateDoctor({
+          totalSentReferrals: counts.sent,
+          totalReceivedReferrals: counts.received
         });
       } catch (error) {
         console.error("Error fetching referral counts:", error);
@@ -101,12 +101,12 @@ const DoctorDashboard: React.FC = () => {
         setIsLoading(false);
       }
     };
-    
+
     fetchReferralCounts();
-    
+
     // Optional: Add an interval to refresh data periodically
     const interval = setInterval(fetchReferralCounts, 30000); // Refresh every 30 seconds
-    
+
     return () => clearInterval(interval);
   }, [doctor?.id, updateDoctor]);
 
@@ -199,7 +199,7 @@ const DoctorDashboard: React.FC = () => {
     const paid = Boolean(
       doctor.isSubscribed ||
       doctor.subscriptionStatus === "active" ||
-      (doctor as any)?.paymentStatus === true
+      doctor.paymentStatus === true
     );
     return {
       status: paid ? "Active" : "Inactive",
@@ -224,7 +224,7 @@ const DoctorDashboard: React.FC = () => {
               </p>
               <p className="text-xs text-gray-500">Total</p>
             </div>
-            
+
             {/* Sent */}
             <div className="flex flex-col items-center text-center border-l border-gray-200">
               <p className="text-lg font-bold text-gray-900 mb-1">
@@ -232,7 +232,7 @@ const DoctorDashboard: React.FC = () => {
               </p>
               <p className="text-xs text-gray-500">Sent</p>
             </div>
-            
+
             {/* Received */}
             <div className="flex flex-col items-center text-center border-l border-gray-200">
               <p className="text-lg font-bold text-gray-900 mb-1">
@@ -254,11 +254,10 @@ const DoctorDashboard: React.FC = () => {
               <div className="flex justify-between items-center">
                 <div className="flex items-center gap-2">
                   <FaTrophy className={`w-4 h-4 ${subscriptionInfo.isActive ? 'text-green-500' : 'text-gray-400'}`} />
-                  <span className={`px-2 py-1 rounded-full text-xs font-medium ${
-                    subscriptionInfo.isActive
+                  <span className={`px-2 py-1 rounded-full text-xs font-medium ${subscriptionInfo.isActive
                       ? 'bg-green-100 text-green-800'
                       : 'bg-yellow-100 text-yellow-800'
-                  }`}>
+                    }`}>
                     {subscriptionInfo.status}
                   </span>
                 </div>
@@ -269,8 +268,8 @@ const DoctorDashboard: React.FC = () => {
                     </button>
                   </Link>
                 ) : (
-                  <button 
-                    disabled 
+                  <button
+                    disabled
                     className="bg-gray-300 text-gray-500 px-3 py-1 rounded-md text-xs font-medium cursor-not-allowed"
                   >
                     Upgrade
@@ -358,11 +357,10 @@ const DoctorDashboard: React.FC = () => {
           </h2>
           <span
             className={`px-2 py-1 rounded-full text-xs font-medium 
-    ${
-      doctor?.status === "approved"
-        ? "bg-green-100 text-green-800"
-        : "bg-yellow-100 text-yellow-800"
-    }`}
+    ${doctor?.status === "approved"
+                ? "bg-green-100 text-green-800"
+                : "bg-yellow-100 text-yellow-800"
+              }`}
           >
             {doctor?.status === "approved" ? "Approved" : "Pending"}
           </span>

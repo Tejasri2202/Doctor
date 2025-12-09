@@ -30,7 +30,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // Normalize platform
+    // Normalize platforms
     const normalizedPlatform = platform.toLowerCase();
     const validPlatforms = ["web", "android", "ios"];
 

@@ -20,7 +20,7 @@
     "imagekit-javascript": "^4.0.1",
     "js-cookie": "^3.0.5",
     "mongoose": "^8.16.3",
-    "next": "15.3.4",
+    "next": "^15.3.6",
     "next-auth": "^4.24.11",
     "pg": "^8.16.3",
     "postgres": "^3.4.7",

@@ -255,23 +255,24 @@ export default function DoctorRegistrationModal({
 
           // Format specialty for backend
           // Rules:
+          // - " & " (ampersand with spaces) → "-"
           // - "(" → "-"
           // - ")" → "" (removed)
           // - spaces and "/" → "-"
           // - collapse multiple hyphens and trim from ends
           if (key === "specialty" && typeof fieldValue === "string") {
             fieldValue = fieldValue
-              .replace(/\(/g, "-")
-              .replace(/\)/g, "")
-              .replace(/&/g, "_")
-              .replace(/[\/\s]+/g, "-")
-              .replace(/-+/g, "-")
-              .replace(/^-|-$/g, "");
+              .replace(/\s*&\s*/g, "-") // ampersand with surrounding spaces → single hyphen
+              .replace(/_/g, "-") // safety: convert any underscores to hyphens
+              .replace(/\(/g, "-") // opening parenthesis → hyphen
+              .replace(/\)/g, "") // closing parenthesis → removed
+              .replace(/[\/\s]+/g, "-") // forward slashes and remaining spaces → hyphen
+              .replace(/-+/g, "-") // collapse multiple hyphens
+              .replace(/^-|-$/g, ""); // trim hyphens from start/end
           }
 
           formDataToSend.append(key, fieldValue.toString());
         }
-        
       });
 
       // Handle socials object

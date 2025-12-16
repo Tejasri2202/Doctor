@@ -40,6 +40,17 @@ const specialties = [
   "Vascular & Endovascular Surgeon",
 ];
 
+const formatSpecialty = (value: string) => {
+  if (!value) return "";
+  return value
+    .replace(/\s*&\s*/g, "-") // ampersand with surrounding spaces → single hyphen
+    .replace(/_/g, "-") // safety: convert any underscores to hyphens
+    .replace(/\(/g, "-") // opening parenthesis → hyphen
+    .replace(/\)/g, "") // closing parenthesis → removed
+    .replace(/[\/\s]+/g, "-") // forward slashes and remaining spaces → hyphen
+    .replace(/-+/g, "-") // collapse multiple hyphens
+    .replace(/^-|-$/g, ""); // trim hyphens from start/end
+};
 
 export const BasicInfoCard = () => {
   const { doctor, updateDoctor } = useDoctorStore();
@@ -59,23 +70,11 @@ export const BasicInfoCard = () => {
   ) => {
     const { name, value } = e.target;
 
-    // Format specialty for backend consistency
-    // Rules:
-    // - "(" → "-"
-    // - ")" → "" (removed)
-    // - "&" → "_"
-    // - spaces and "/" → "-"
-    // - collapse multiple hyphens and trim from ends
     let formattedValue = value;
 
-    if (name === "specialty" && typeof value === "string" && value !== "") {
-      formattedValue = value
-        .replace(/\(/g, "-")      // opening parenthesis → hyphen
-        .replace(/\)/g, "")       // closing parenthesis → removed
-        .replace(/&/g, "_")       // ampersand → underscore
-        .replace(/[\/\s]+/g, "-") // forward slashes and spaces → hyphen
-        .replace(/-+/g, "-")      // collapse multiple hyphens
-        .replace(/^-|-$/g, "");   // trim hyphens from start/end
+    // Format specialty for backend consistency using the helper
+    if (name === "specialty" && typeof value === "string") {
+      formattedValue = formatSpecialty(value);
     }
 
     updateDoctor({ [name]: formattedValue });
@@ -194,7 +193,7 @@ export const BasicInfoCard = () => {
             >
               <option value="">Select a specialty</option>
               {specialties.map((specialty) => (
-                <option key={specialty} value={specialty}>
+                <option key={specialty} value={formatSpecialty(specialty)}>
                   {specialty}
                 </option>
               ))}

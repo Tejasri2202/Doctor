@@ -93,6 +93,7 @@ export async function DELETE(
 }
 
 // ---------------------- GET - Fetch a blog ----------------------
+
 export async function GET(
   request: Request,
   { params }: { params: Promise<{ id: string }> }
@@ -102,7 +103,8 @@ export async function GET(
 
     const { id } = await params;
 
-    const blog = await Blog.findById(id).populate("doctorId", "id name");
+    // Find blog by ID
+    const blog = await Blog.findById(id);
 
     if (!blog) {
       return NextResponse.json(
@@ -111,12 +113,29 @@ export async function GET(
       );
     }
 
+    // Fetch doctor by the ID field (not doctorId)
+    // Your Doctor model has 'id' field, not 'doctorId' field
+    const doctor = await Doctor.findOne({ id: blog.doctorId });
+
     return NextResponse.json({
       success: true,
-      blog,
+      blog: {
+        ...blog.toObject(),
+        doctor: doctor
+          ? {
+              id: doctor.id,
+              firstName: doctor.firstName,
+              lastName: doctor.lastName,
+              specialty: doctor.specialty,
+              image: doctor.image,
+              // Add other fields you need
+            }
+          : null,
+      },
     });
   } catch (error) {
     console.error("Error fetching blog post:", error);
+
     return NextResponse.json(
       { success: false, message: "Internal server error" },
       { status: 500 }

@@ -71,6 +71,12 @@ export default function Header() {
                 Doctors
               </Link>
               <Link
+                href="/blogs"
+                className="text-gray-700 hover:text-blue-600 transition duration-200"
+              >
+                Blogs
+              </Link>
+              <Link
                 href="/#faq"
                 className="text-gray-700 hover:text-blue-600 transition duration-200"
               >
@@ -181,6 +187,13 @@ export default function Header() {
                   className="block px-4 py-3 text-gray-700 hover:text-blue-600 hover:bg-blue-50 transition duration-200 rounded-lg"
                 >
                   Doctors
+                </Link>
+                <Link
+                  href="/blogs"
+                  onClick={closeMobileMenu}
+                  className="block px-4 py-3 text-gray-700 hover:text-blue-600 hover:bg-blue-50 transition duration-200 rounded-lg"
+                >
+                  Blogs
                 </Link>
                 <Link
                   href="/#faq"

@@ -154,6 +154,16 @@ export const deleteBlog = async (blogId: string) => {
   }
 };
 
+export const getBlogItem = async (blogId: string) => {
+  try {
+    const response = await axios.get(`/api/blog/${blogId}`);
+    return response.data;
+  } catch (error: any) {
+    console.error("Error updating doctor status:", error);
+    throw error;
+  }
+};
+
 /// Gallery APIs
 export const createDoctorGallery = async (formData: any) => {
   try {

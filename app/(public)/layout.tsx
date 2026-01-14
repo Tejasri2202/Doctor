@@ -1,6 +1,7 @@
 // app/layout.tsx
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
+import Script from "next/script";
 import Header from "@components/public/Header";
 import Footer from "@components/public/Footer";
 import { ToastContainer } from "react-toastify";
@@ -49,9 +50,11 @@ export default function RootLayout({
         <ScrollToTop />
         <ChatWidget />
         <ServiceWorkerRegister />
+        <Script
+          src="https://sdk.cashfree.com/js/v3/cashfree.js"
+          strategy="lazyOnload"
+        />
       </body>
-
-      <script src="https://sdk.cashfree.com/js/v3/cashfree.js"></script>
     </html>
   );
 }

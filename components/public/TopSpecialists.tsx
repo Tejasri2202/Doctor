@@ -136,7 +136,7 @@ export default function DoctorsDisplay() {
           ) : isLoading ? (
             <div className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6">
               {[...Array(4)].map((_, index) => (
-                <DoctorCardSkeleton key={index} isSpecialist={true} />
+                <DoctorCardSkeleton key={`specialist-skeleton-${index}`} isSpecialist={true} />
               ))}
             </div>
           ) : specialists.length > 0 ? (
@@ -263,7 +263,7 @@ export default function DoctorsDisplay() {
           ) : isLoading ? (
             <div className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6">
               {[...Array(4)].map((_, index) => (
-                <DoctorCardSkeleton key={index} />
+                <DoctorCardSkeleton key={`general-skeleton-${index}`} />
               ))}
             </div>
           ) : generalDoctors.length > 0 ? (

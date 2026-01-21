@@ -208,7 +208,7 @@ const ChatScreen: React.FC<ChatScreenProps> = ({
     }
 
     return () => {
-      if (selectedContact && doctor?.id) {
+      if (selectedContact && doctor?.id && pusherClient) {
         const roomId = [doctor.id, selectedContact].sort().join("-");
         pusherClient.unsubscribe(`chat-${roomId}`);
       }
@@ -231,6 +231,11 @@ const ChatScreen: React.FC<ChatScreenProps> = ({
   };
 
   const setupPusherSubscription = (doctorId: string, userId: string) => {
+    if (!pusherClient) {
+      console.warn('Pusher client not initialized. Real-time messaging is disabled.');
+      return;
+    }
+
     const roomId = [doctorId, userId].sort().join("-");
     const channel = pusherClient.subscribe(`chat-${roomId}`);
 
@@ -346,24 +351,21 @@ const ChatScreen: React.FC<ChatScreenProps> = ({
         {dateMessages.map((msg) => (
           <div
             key={msg._id}
-            className={`flex ${
-              msg.senderId === doctor?.id ? "justify-end" : "justify-start"
-            }`}
+            className={`flex ${msg.senderId === doctor?.id ? "justify-end" : "justify-start"
+              }`}
           >
             <div
-              className={`max-w-[80%] rounded-lg px-4 py-2 ${
-                msg.senderId === doctor?.id
-                  ? "bg-blue-600 text-white rounded-br-none"
-                  : "bg-white text-gray-800 rounded-bl-none shadow-sm"
-              }`}
+              className={`max-w-[80%] rounded-lg px-4 py-2 ${msg.senderId === doctor?.id
+                ? "bg-blue-600 text-white rounded-br-none"
+                : "bg-white text-gray-800 rounded-bl-none shadow-sm"
+                }`}
             >
               <p>{msg.content}</p>
               <div
-                className={`flex items-center justify-end mt-1 space-x-1 text-xs ${
-                  msg.senderId === doctor?.id
-                    ? "text-blue-200"
-                    : "text-gray-400"
-                }`}
+                className={`flex items-center justify-end mt-1 space-x-1 text-xs ${msg.senderId === doctor?.id
+                  ? "text-blue-200"
+                  : "text-gray-400"
+                  }`}
               >
                 <span>
                   {new Date(msg.createdAt).toLocaleTimeString([], {
@@ -423,11 +425,10 @@ const ChatScreen: React.FC<ChatScreenProps> = ({
             <button
               onClick={handleSendMessage}
               disabled={!message.trim()}
-              className={`p-2 rounded-full ${
-                message.trim()
-                  ? "bg-blue-600 text-white hover:bg-blue-700"
-                  : "text-gray-400"
-              }`}
+              className={`p-2 rounded-full ${message.trim()
+                ? "bg-blue-600 text-white hover:bg-blue-700"
+                : "text-gray-400"
+                }`}
             >
               <FiSend className="text-lg" />
             </button>
@@ -443,21 +444,19 @@ const ChatScreen: React.FC<ChatScreenProps> = ({
       {/* Header Tabs */}
       <div className="flex border-b">
         <button
-          className={`flex-1 py-3 font-medium ${
-            activeTab === "messages"
-              ? "text-blue-600 border-b-2 border-blue-600"
-              : "text-gray-500"
-          }`}
+          className={`flex-1 py-3 font-medium ${activeTab === "messages"
+            ? "text-blue-600 border-b-2 border-blue-600"
+            : "text-gray-500"
+            }`}
           onClick={() => setActiveTab("messages")}
         >
           Messages
         </button>
         <button
-          className={`flex-1 py-3 font-medium ${
-            activeTab === "doctors"
-              ? "text-blue-600 border-b-2 border-blue-600"
-              : "text-gray-500"
-          }`}
+          className={`flex-1 py-3 font-medium ${activeTab === "doctors"
+            ? "text-blue-600 border-b-2 border-blue-600"
+            : "text-gray-500"
+            }`}
           onClick={() => setActiveTab("doctors")}
         >
           Doctors
@@ -482,9 +481,8 @@ const ChatScreen: React.FC<ChatScreenProps> = ({
             {contacts.map((contact) => (
               <div
                 key={contact.id}
-                className={`flex items-center p-3 cursor-pointer hover:bg-gray-50 ${
-                  selectedContact === contact.id ? "bg-blue-50" : ""
-                }`}
+                className={`flex items-center p-3 cursor-pointer hover:bg-gray-50 ${selectedContact === contact.id ? "bg-blue-50" : ""
+                  }`}
                 onClick={() => handleContactSelect(contact.id)}
               >
                 <div className="relative mr-3">
@@ -546,11 +544,10 @@ const ChatScreen: React.FC<ChatScreenProps> = ({
               <button
                 onClick={handleSendMessage}
                 disabled={!message.trim()}
-                className={`p-2 rounded-full ${
-                  message.trim()
-                    ? "bg-blue-600 text-white hover:bg-blue-700"
-                    : "text-gray-400"
-                }`}
+                className={`p-2 rounded-full ${message.trim()
+                  ? "bg-blue-600 text-white hover:bg-blue-700"
+                  : "text-gray-400"
+                  }`}
               >
                 <FiSend className="text-lg" />
               </button>

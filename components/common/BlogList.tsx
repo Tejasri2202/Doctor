@@ -94,7 +94,7 @@ const BlogList: React.FC<BlogListProps> = ({
 
   const blogsPerSlide = 4;
   const totalSlides = Math.ceil(blogs.length / blogsPerSlide);
-  const maxVisibleCards = blogs.length;
+  const maxSlideIndex = totalSlides - 1;
 
   const handleEdit = (item: Blog) => {
     if (onEdit) {
@@ -126,13 +126,13 @@ const BlogList: React.FC<BlogListProps> = ({
 
   const goToPrevSlide = () => {
     setCurrentSlide((prev) =>
-      prev === 0 ? maxVisibleCards - blogsPerSlide : prev - 1
+      prev === 0 ? maxSlideIndex : prev - 1
     );
   };
 
   const goToNextSlide = () => {
     setCurrentSlide((prev) =>
-      prev >= maxVisibleCards - blogsPerSlide ? 0 : prev + 1
+      prev >= maxSlideIndex ? 0 : prev + 1
     );
   };
 
@@ -165,7 +165,7 @@ const BlogList: React.FC<BlogListProps> = ({
     return (
       <div className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
         {[...Array(4)].map((_, index) => (
-          <BlogCardSkeleton key={index} />
+          <BlogCardSkeleton key={`blog-skeleton-${index}`} />
         ))}
       </div>
     );
@@ -396,16 +396,15 @@ const BlogList: React.FC<BlogListProps> = ({
             {/* Slide Indicators */}
             <div className="flex items-center gap-1">
               {Array.from({
-                length: Math.max(0, blogs.length - blogsPerSlide + 1),
+                length: totalSlides,
               }).map((_, index) => (
                 <button
                   key={index}
                   onClick={() => setCurrentSlide(index)}
-                  className={`w-2 h-2 sm:w-3 sm:h-3 rounded-full transition-all duration-200 ${
-                    index === currentSlide
-                      ? "bg-blue-600 scale-110"
-                      : "bg-gray-300 hover:bg-gray-400"
-                  }`}
+                  className={`w-2 h-2 sm:w-3 sm:h-3 rounded-full transition-all duration-200 ${index === currentSlide
+                    ? "bg-blue-600 scale-110"
+                    : "bg-gray-300 hover:bg-gray-400"
+                    }`}
                 />
               ))}
             </div>
@@ -424,8 +423,8 @@ const BlogList: React.FC<BlogListProps> = ({
         {blogs.length > blogsPerSlide && (
           <div className="text-center mt-3">
             <span className="text-xs sm:text-sm text-gray-500">
-              Showing {currentSlide + 1}-
-              {Math.min(currentSlide + blogsPerSlide, blogs.length)} of{" "}
+              Showing {currentSlide * blogsPerSlide + 1}-
+              {Math.min((currentSlide + 1) * blogsPerSlide, blogs.length)} of{" "}
               {blogs.length}
             </span>
           </div>

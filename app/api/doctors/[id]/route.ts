@@ -28,10 +28,16 @@ export async function GET(
     // Fetch blogs for this doctor
     const blogs = await Blog.find({ doctorId: id }).sort({ createdAt: -1 });
 
+    // Add doctor name to each blog
+    const blogsWithDoctorName = blogs.map((blog) => ({
+      ...blog.toObject(),
+      doctorName: `${doctor.firstName} ${doctor.lastName}`,
+    }));
+
     return NextResponse.json({
       success: true,
       doctor,
-      blogs,
+      blogs: blogsWithDoctorName,
     });
   } catch (error) {
     console.error("Error fetching doctor:", error);

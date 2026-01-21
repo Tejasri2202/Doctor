@@ -6,7 +6,6 @@ import {
   FaSignInAlt,
   FaBars,
   FaTimes,
-  FaStethoscope,
   FaChevronDown,
   FaSignOutAlt,
 } from "react-icons/fa";
@@ -77,7 +76,6 @@ export default function Header() {
         <div className="container mx-auto px-4">
           <div className="flex justify-between items-center py-4">
             {/* Logo and Brand Name - Left Side */}
-
             <Link href="/#home" className="flex items-center space-x-3">
               <div className="h-16 flex items-center">
                 <Image
@@ -184,7 +182,7 @@ export default function Header() {
               )}
             </div>
 
-            {/* Mobile Menu Button */}
+            {/* Mobile Menu Button - This shows X when menu is open */}
             <button
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
               className="lg:hidden p-2 rounded-lg hover:bg-gray-100 transition duration-200 z-50"
@@ -207,7 +205,7 @@ export default function Header() {
           }`}
           style={{ marginTop: "0" }}
         >
-          {/* Mobile Menu Header */}
+          {/* Mobile Menu Header - Simplified version without close button */}
           <div className="flex justify-between items-center p-4 border-b border-gray-100">
             <Link
               href="/#home"
@@ -224,13 +222,7 @@ export default function Header() {
                 />
               </div>
             </Link>
-            <button
-              onClick={closeMobileMenu}
-              className="p-2 rounded-lg hover:bg-gray-100 transition duration-200"
-              aria-label="Close mobile menu"
-            >
-              <FaTimes className="w-6 h-6 text-gray-600" />
-            </button>
+            {/* No close button here - it's already in the main header */}
           </div>
 
           {/* Mobile Menu Content */}

@@ -245,12 +245,12 @@ const specialties = [
     description: "Urinary tract and male reproductive system",
     Icon: FaUserMd,
   },
-    {
-    id: 34,
-    name: "Vascular & Endovascular Surgeon",
-    description: "Blood vessel and circulatory system specialists",
-    Icon: FaHeartbeat,
-  }
+  //   {
+  //   id: 34,
+  //   name: "Vascular & Endovascular Surgeon",
+  //   description: "Blood vessel and circulatory system specialists",
+  //   Icon: FaHeartbeat,
+  // }
 
 ];
 
@@ -332,6 +332,7 @@ export default function SpecialtyGrid() {
           <div className="flex space-x-6 w-max py-4 pr-16">
             {specialties.map((specialty) => {
               const IconComponent = specialty.Icon;
+              // console.log('find 34: ',specialties.map(s => s.id));
               return (
                 <Link
                   key={specialty.id}

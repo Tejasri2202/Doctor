@@ -64,7 +64,7 @@ export default function DoctorDashboardLayout({
         <link rel="apple-touch-icon" href="/favicon.svg" />
       </head>
       <body>
-        <div className="min-h-screen bg-gray-100 flex flex-col">
+        <div className="h-screen bg-gray-100 flex flex-col">
           {/* Header */}
           <header className="bg-white shadow-sm">
             <div className="px-4 py-4 flex flex-col md:flex-row md:items-center md:justify-between bg-gray-100 gap-4">

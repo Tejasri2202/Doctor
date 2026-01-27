@@ -208,29 +208,29 @@ export default function DoctorLoginModal({
     e.preventDefault();
     if (!validate()) return;
     setIsLoading(true);
-  
+
     try {
       const isEmail = /\S+@\S+\.\S+/.test(loginData.emailOrPhone);
       const loginPayload = isEmail
         ? { email: loginData.emailOrPhone, password: loginData.password }
         : {
-            phone: loginData.emailOrPhone.replace(/\D/g, ""),
-            password: loginData.password,
-          };
-  
+          phone: loginData.emailOrPhone.replace(/\D/g, ""),
+          password: loginData.password,
+        };
+
       const response = await doctorLogin(loginPayload);
       console.log("Login API full response:", response); // 👈 See referrals here
-      
-  
+
+
       // if (response.success) {
       //   const doctorData = response.doctor;
       //   const { createdAt, updatedAt, __v, ...cleanDoctorData } = doctorData;
-  
+
       //   setDoctor(cleanDoctorData, {
       //     sent: response?.totalSentReferrals ?? 0,
       //     received: response?.totalReceivedReferrals ?? 0,
       //   });
-  
+
       //   toast.success("Login successful!");
       //   setTimeout(() => {
       //     onClose();
@@ -243,26 +243,26 @@ export default function DoctorLoginModal({
         const doctorData = response.doctor;
         // Keep all fields including image
         const { createdAt, updatedAt, __v, ...cleanDoctorData } = doctorData;
-      
+
         setDoctor({
           ...cleanDoctorData,
           image: doctorData.image || "/img/doctor-default-avatar.png",
         });
-      
+
         toast.success("Login successful!");
         setTimeout(() => {
           onClose();
         }, 300);
         return;
       }
-      
+
     } catch (error: any) {
       toast.error(error.response?.data?.error || "Login failed");
     } finally {
       setIsLoading(false);
     }
   };
- 
+
 
   const handleSendOTP = async () => {
     if (!validate()) return;
@@ -493,11 +493,10 @@ export default function DoctorLoginModal({
                       })
                     }
                     onBlur={() => handleBlur("emailOrPhone")}
-                    className={`w-full px-4 py-3 border-2 rounded-xl transition-all duration-200 bg-gray-50 focus:bg-white ${
-                      errors.emailOrPhone && touched.emailOrPhone
-                        ? "border-red-500 focus:border-red-500 focus:ring-red-400/30"
-                        : "border-gray-200 focus:border-blue-500 focus:ring-blue-500/20"
-                    }`}
+                    className={`w-full px-4 py-3 border-2 rounded-xl transition-all duration-200 bg-gray-50 focus:bg-white ${errors.emailOrPhone && touched.emailOrPhone
+                      ? "border-red-500 focus:border-red-500 focus:ring-red-400/30"
+                      : "border-gray-200 focus:border-blue-500 focus:ring-blue-500/20"
+                      }`}
                     placeholder="Enter email or 10-digit phone number"
                     required
                     disabled={isLoading}
@@ -526,18 +525,22 @@ export default function DoctorLoginModal({
                       setLoginData({ ...loginData, password: e.target.value })
                     }
                     onBlur={() => handleBlur("password")}
-                    className={`w-full px-4 py-3 border-2 rounded-xl transition-all duration-200 bg-gray-50 focus:bg-white ${
-                      errors.password && touched.password
-                        ? "border-red-500 focus:border-red-500 focus:ring-red-400/30"
-                        : "border-gray-200 focus:border-blue-500 focus:ring-blue-500/20"
-                    }`}
+                    className={`w-full px-4 py-3 border-2 rounded-xl transition-all duration-200 bg-gray-50 focus:bg-white ${errors.password && touched.password
+                      ? "border-red-500 focus:border-red-500 focus:ring-red-400/30"
+                      : "border-gray-200 focus:border-blue-500 focus:ring-blue-500/20"
+                      }`}
                     placeholder="Enter password"
                     required
                     disabled={isLoading}
                   />
                   <button
                     type="button"
-                    onClick={() => setShowPassword(!showPassword)}
+                    onClick={() => {
+                      if (!loginData.password) {
+                        return;
+                      }
+                      setShowPassword(!showPassword)
+                    }}
                     className="absolute inset-y-0 right-3 flex items-center text-gray-400 hover:text-gray-600"
                   >
                     {showPassword ? (
@@ -578,7 +581,7 @@ export default function DoctorLoginModal({
                   className="text-sm text-blue-600 hover:text-blue-800 transition-colors duration-200 font-medium"
                   disabled={isLoading}
                 >
-                  Forgot your password?
+                  Forgot your password? i got this
                 </button>
               </div>
             </form>
@@ -605,11 +608,10 @@ export default function DoctorLoginModal({
                     value={forgotPasswordData.phone}
                     onChange={handlePhoneChange}
                     onBlur={() => handleBlur("phone")}
-                    className={`w-full px-4 py-3 border-2 rounded-xl transition-all duration-200 bg-gray-50 focus:bg-white ${
-                      errors.phone && touched.phone
-                        ? "border-red-500 focus:border-red-500 focus:ring-red-400/30"
-                        : "border-gray-200 focus:border-blue-500 focus:ring-blue-500/20"
-                    }`}
+                    className={`w-full px-4 py-3 border-2 rounded-xl transition-all duration-200 bg-gray-50 focus:bg-white ${errors.phone && touched.phone
+                      ? "border-red-500 focus:border-red-500 focus:ring-red-400/30"
+                      : "border-gray-200 focus:border-blue-500 focus:ring-blue-500/20"
+                      }`}
                     placeholder="1234567890"
                     required
                     disabled={isLoading}
@@ -674,11 +676,10 @@ export default function DoctorLoginModal({
                     })
                   }
                   onBlur={() => handleBlur("otp")}
-                  className={`w-full px-4 py-3 border-2 rounded-xl transition-all duration-200 bg-gray-50 focus:bg-white ${
-                    errors.otp && touched.otp
-                      ? "border-red-500 focus:border-red-500"
-                      : "border-gray-200 focus:border-blue-500"
-                  }`}
+                  className={`w-full px-4 py-3 border-2 rounded-xl transition-all duration-200 bg-gray-50 focus:bg-white ${errors.otp && touched.otp
+                    ? "border-red-500 focus:border-red-500"
+                    : "border-gray-200 focus:border-blue-500"
+                    }`}
                   placeholder="Enter 6-digit OTP"
                   disabled={isLoading}
                 />
@@ -742,17 +743,21 @@ export default function DoctorLoginModal({
                       setOtpData({ ...otpData, newPassword: e.target.value })
                     }
                     onBlur={() => handleBlur("newPassword")}
-                    className={`w-full px-4 py-3 border-2 rounded-xl transition-all duration-200 bg-gray-50 focus:bg-white ${
-                      errors.newPassword && touched.newPassword
-                        ? "border-red-500 focus:border-red-500"
-                        : "border-gray-200 focus:border-blue-500"
-                    }`}
+                    className={`w-full px-4 py-3 border-2 rounded-xl transition-all duration-200 bg-gray-50 focus:bg-white ${errors.newPassword && touched.newPassword
+                      ? "border-red-500 focus:border-red-500"
+                      : "border-gray-200 focus:border-blue-500"
+                      }`}
                     placeholder="Enter new password"
                     disabled={isLoading}
                   />
                   <button
                     type="button"
-                    onClick={() => setShowNewPassword(!showNewPassword)}
+                    onClick={() => {
+                      if (!loginData.password) {
+                        return;
+                      }
+                      setShowNewPassword(!showNewPassword)
+                    }}
                     className="absolute inset-y-0 right-3 flex items-center text-gray-400 hover:text-gray-600"
                   >
                     {showNewPassword ? (
@@ -782,11 +787,10 @@ export default function DoctorLoginModal({
                       })
                     }
                     onBlur={() => handleBlur("confirmPassword")}
-                    className={`w-full px-4 py-3 border-2 rounded-xl transition-all duration-200 bg-gray-50 focus:bg-white ${
-                      errors.confirmPassword && touched.confirmPassword
-                        ? "border-red-500 focus:border-red-500"
-                        : "border-gray-200 focus:border-blue-500"
-                    }`}
+                    className={`w-full px-4 py-3 border-2 rounded-xl transition-all duration-200 bg-gray-50 focus:bg-white ${errors.confirmPassword && touched.confirmPassword
+                      ? "border-red-500 focus:border-red-500"
+                      : "border-gray-200 focus:border-blue-500"
+                      }`}
                     placeholder="Confirm new password"
                     disabled={isLoading}
                   />

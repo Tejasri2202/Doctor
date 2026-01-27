@@ -10,7 +10,7 @@ import {
   FaSmile,
   FaPaperclip,
 } from "react-icons/fa";
-import { IoCheckmarkDone } from "react-icons/io5";
+import { IoArrowBack, IoCheckmarkDone } from "react-icons/io5";
 import { pusherClient } from "@lib/pusher";
 import { useDoctorStore } from "@stores/doctorStore";
 import { getContacts } from "service/apiService";
@@ -46,6 +46,21 @@ const ChatScreen: React.FC = () => {
   const [message, setMessage] = useState<string>("");
   const [loading, setLoading] = useState(true);
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const [isMobile, setIsMobile] = useState<boolean>(false);
+
+
+
+  useEffect(() => {
+    // initial size checking
+    const mediaQuery = window.matchMedia("(max-width: 767px)"); //for mobile: 768
+    const handleResize = () => {
+      setIsMobile(mediaQuery.matches);
+    };
+    handleResize();
+    mediaQuery.addEventListener("change", handleResize);
+    return () => mediaQuery.removeEventListener("change", handleResize);
+  }, []);
+
 
   useEffect(() => {
     const fetchContacts = async () => {
@@ -204,9 +219,9 @@ const ChatScreen: React.FC = () => {
   }
 
   return (
-    <div className="flex h-screen bg-gray-100">
+    <div className={`h-screen overflow-hidden bg-gray-100 ${isMobile ? "block" : "flex"}`}>
       {/* Contacts Sidebar */}
-      <div className="w-1/3 bg-white border-r border-gray-300 flex flex-col">
+      <div className={`flex flex-col ${isMobile ? (selectedContact ? "hidden" : "w-full h-full") : "w-1/3"} overflow-hidden bg-white border-r border-gray-300`}>
         {/* Search Bar */}
         <div className="p-4 bg-gray-50 border-b border-gray-200">
           <div className="relative">
@@ -222,16 +237,15 @@ const ChatScreen: React.FC = () => {
         </div>
 
         {/* Contacts List */}
-        <div className="flex-1 overflow-y-auto">
+        {(!isMobile || !selectedContact) && <div className="flex-1 min-h-0 overflow-y-auto">
           {filteredContacts.map((contact) => (
             <div
               key={contact.id}
               onClick={() => setSelectedContact(contact)}
-              className={`flex items-center p-4 border-b border-gray-100 hover:bg-gray-50 cursor-pointer transition-colors ${
-                selectedContact?.id === contact.id
-                  ? "bg-blue-50 border-r-4 border-r-blue-500"
-                  : ""
-              }`}
+              className={`flex items-center p-4 border-b border-gray-100 hover:bg-gray-50 cursor-pointer transition-colors ${selectedContact?.id === contact.id
+                ? "bg-blue-50 border-r-4 border-r-blue-500"
+                : ""
+                }`}
             >
               <div className="relative">
                 <img
@@ -267,16 +281,24 @@ const ChatScreen: React.FC = () => {
               </div>
             </div>
           ))}
-        </div>
+        </div>}
       </div>
 
       {/* Chat Area */}
-      <div className="flex-1 flex flex-col">
+      {(!isMobile || selectedContact) && <div className={`flex flex-col h-[80dvh] overflow-y-hidden ${isMobile ? "w-full" : "flex-1"}`}>
         {selectedContact ? (
           <>
             {/* Chat Header */}
-            <div className="bg-white border-b border-gray-200 px-6 py-4 flex items-center justify-between">
+            <div className="flex-none bg-white border-b border-gray-200 px-4 py-3 flex items-center justify-between">
               <div className="flex items-center">
+                {isMobile && (
+                  <button
+                    onClick={() => setSelectedContact(null)}
+                    className="mr-3 text-gray-600"
+                  >
+                    <IoArrowBack size={22} />
+                  </button>
+                )}
                 <Link href={`/doctors/${selectedContact.id}`} className="relative">
                   <img
                     src={selectedContact.image || "/default-avatar.png"}
@@ -318,38 +340,34 @@ const ChatScreen: React.FC = () => {
             <div className="flex-1 overflow-y-auto p-6 space-y-4 bg-gray-50">
               {messages.map((msg) => (
                 <div
-                  key={msg.id}
-                  className={`flex ${
-                    msg.senderId === doctor?.id
-                      ? "justify-end"
-                      : "justify-start"
-                  }`}
+                  key={`${msg.id}-${msg.createdAt}`}
+                  className={`flex ${msg.senderId === doctor?.id
+                    ? "justify-end"
+                    : "justify-start"
+                    }`}
                 >
                   <div
-                    className={`max-w-xs lg:max-w-md px-4 py-2 rounded-lg ${
-                      msg.senderId === doctor?.id
-                        ? "bg-blue-500 text-white"
-                        : "bg-white text-gray-900 border border-gray-200"
-                    }`}
+                    className={`max-w-[75%] lg:max-w-md px-4 py-2 rounded-lg ${msg.senderId === doctor?.id
+                      ? "bg-blue-500 text-white"
+                      : "bg-white text-gray-900 border border-gray-200"
+                      }`}
                   >
                     <p className="text-sm">{msg.content}</p>
                     <div className="flex items-center justify-between mt-1">
                       <p
-                        className={`text-xs ${
-                          msg.senderId === doctor?.id
-                            ? "text-blue-100"
-                            : "text-gray-500"
-                        }`}
+                        className={`text-xs ${msg.senderId === doctor?.id
+                          ? "text-blue-100"
+                          : "text-gray-500"
+                          }`}
                       >
                         {formatTime(msg.createdAt)}
                       </p>
                       {msg.senderId === doctor?.id && (
                         <IoCheckmarkDone
-                          className={`ml-2 text-xs ${
-                            msg.status === "read"
-                              ? "text-blue-200"
-                              : "text-blue-300"
-                          }`}
+                          className={`ml-2 text-xs ${msg.status === "read"
+                            ? "text-blue-200"
+                            : "text-blue-300"
+                            }`}
                         />
                       )}
                     </div>
@@ -360,7 +378,7 @@ const ChatScreen: React.FC = () => {
             </div>
 
             {/* Message Input */}
-            <div className="bg-white border-t border-gray-200 px-6 py-4">
+            <div className="flex-none bg-white border-t border-gray-200 px-6 py-4 pb-safe">
               <div className="flex items-center space-x-4">
                 {/* <FaPaperclip className="w-5 h-5 text-gray-600 hover:text-blue-500 cursor-pointer" /> */}
                 <div className="flex-1 relative">
@@ -377,11 +395,10 @@ const ChatScreen: React.FC = () => {
                 <button
                   onClick={handleSendMessage}
                   disabled={!message.trim()}
-                  className={`rounded-full p-3 transition-colors ${
-                    message.trim()
-                      ? "bg-blue-500 hover:bg-blue-600 text-white"
-                      : "bg-gray-300 text-gray-500 cursor-not-allowed"
-                  }`}
+                  className={`rounded-full p-3 transition-colors ${message.trim()
+                    ? "bg-blue-500 hover:bg-blue-600 text-white"
+                    : "bg-gray-300 text-gray-500 cursor-not-allowed"
+                    }`}
                 >
                   <FaPaperPlane className="w-4 h-4" />
                 </button>
@@ -404,7 +421,7 @@ const ChatScreen: React.FC = () => {
             </div>
           </div>
         )}
-      </div>
+      </div>}
     </div>
   );
 };

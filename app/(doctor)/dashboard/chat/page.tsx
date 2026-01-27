@@ -219,9 +219,9 @@ const ChatScreen: React.FC = () => {
   }
 
   return (
-    <div className={`h-screen overflow-hidden bg-gray-100 ${isMobile ? "block" : "flex"}`}>
+    <div className={`overflow-hidden bg-gray-100 ${isMobile ? "h-[90dvh] flex-col" : "flex h-[82dvh]"}`}>
       {/* Contacts Sidebar */}
-      <div className={`flex flex-col ${isMobile ? (selectedContact ? "hidden" : "w-full h-full") : "w-1/3"} overflow-hidden bg-white border-r border-gray-300`}>
+      <div className={`flex flex-col ${isMobile ? (selectedContact ? "hidden" : "w-full h-full") : "w-1/3"} bg-white border-r border-gray-300`}>
         {/* Search Bar */}
         <div className="p-4 bg-gray-50 border-b border-gray-200">
           <div className="relative">
@@ -285,7 +285,7 @@ const ChatScreen: React.FC = () => {
       </div>
 
       {/* Chat Area */}
-      {(!isMobile || selectedContact) && <div className={`flex flex-col h-[80dvh] overflow-y-hidden ${isMobile ? "w-full" : "flex-1"}`}>
+      {(!isMobile || selectedContact) && <div className={`flex flex-col h-full overflow-y-hidden ${isMobile ? "w-full" : "flex-1"}`}>
         {selectedContact ? (
           <>
             {/* Chat Header */}

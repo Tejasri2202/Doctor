@@ -581,7 +581,7 @@ export default function DoctorLoginModal({
                   className="text-sm text-blue-600 hover:text-blue-800 transition-colors duration-200 font-medium"
                   disabled={isLoading}
                 >
-                  Forgot your password? i got this
+                  Forgot your password?
                 </button>
               </div>
             </form>

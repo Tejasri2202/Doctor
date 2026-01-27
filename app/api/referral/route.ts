@@ -3,6 +3,8 @@ import dbConnect from "@lib/dbConnect";
 import Doctor from "@models/DoctorSchema";
 import Referral from "@models/ReferralSchema";
 import { uploadToImageKit } from "@lib/imagekit";
+import Pusher from "pusher";
+import { sendFCMNotification } from "utils/helpers";
 
 // Helper functions remain the same
 function getExtension(filename: string) {
@@ -16,6 +18,14 @@ function formatTimestamp() {
     .replace(/[-:T.Z]/g, "")
     .slice(0, 14);
 }
+
+const pusher = new Pusher({
+  appId: process.env.PUSHER_APP_ID!,
+  key: process.env.NEXT_PUBLIC_PUSHER_KEY!,
+  secret: process.env.PUSHER_SECRET!,
+  cluster: process.env.NEXT_PUBLIC_PUSHER_CLUSTER!,
+  useTLS: true,
+});
 
 export async function POST(req: Request) {
   await dbConnect();
@@ -92,6 +102,54 @@ export async function POST(req: Request) {
       referredToSpecialty: recipientDoctor.specialty,
       status: "pending",
     });
+
+    const senderName = `${senderDoctor.firstName} ${senderDoctor.lastName}`;
+    const recipientId = referredTo;
+    const referralId = newReferral._id?.toString?.() || newReferral._id;
+    // 1) Pusher real-time event for web clients 
+    try {
+      const pusherPayload = {
+        event: "new-referral",
+        referral: {
+          _id: referralId,
+          doctorId: newReferral.doctorId,
+          doctorName: newReferral.doctorName,
+          patientFullName: newReferral.patientFullName,
+          description: newReferral.description,
+          images: newReferral.images || [],
+          status: newReferral.status,
+          createdAt: newReferral.createdAt,
+        },
+        sender: {
+          id: senderDoctor.id,
+          name: senderName,
+          specialty: senderDoctor.specialty,
+        },
+      };
+
+      await pusher.trigger(`doctor-${recipientId}`, "new-referral", pusherPayload);
+      console.info("Puch notification sent!!! via pusher");
+    } catch (pErr) {
+      console.error("Pusher trigger failed for new referral:", pErr);
+    }
+
+    // 2) FCM Push notification via existing helper
+    try {
+      const title = "New Referral";
+      const body = `Dr. ${senderName} referred patient ${patientFullName}`;
+      const data = {
+        type: "referral",
+        referralId,
+        senderId: senderDoctor.id,
+        senderName,
+        patientFullName,
+        url: `/dashboard/referrals/${referralId}`,
+      };
+      await sendFCMNotification(recipientId, `${title}: ${body}`, data);
+      console.info("Puch notification sent!!! via Fcm");
+    } catch (fErr) {
+      console.error("sendFCMNotification failed for new referral:", fErr);
+    }
 
     return NextResponse.json({
       success: true,

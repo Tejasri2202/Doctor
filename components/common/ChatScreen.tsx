@@ -8,6 +8,7 @@ import { getContacts, getMessages } from "service/apiService";
 // Add to your imports
 import { messaging } from "@lib/firebase";
 import { getToken, onMessage } from "firebase/messaging";
+// import Doctor from "@models/DoctorSchema";
 
 interface Contact {
   id: string;
@@ -99,6 +100,10 @@ const ChatScreen: React.FC<ChatScreenProps> = ({
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState<"messages" | "doctors">("doctors");
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [debouncedQuery, setDebouncedQuery] = useState("");
+  const [searchResults, setSearchResults] = useState<Contact[]>([]);
+  const [isSearching, setIsSearching] = useState(false);
 
   // Add this useEffect to your component for notification setup
   useEffect(() => {
@@ -199,6 +204,7 @@ const ChatScreen: React.FC<ChatScreenProps> = ({
       setSelectedContact(selectedContactData.id);
       setActiveTab("messages");
     }
+
   }, [selectedContactData]);
 
   useEffect(() => {
@@ -219,6 +225,57 @@ const ChatScreen: React.FC<ChatScreenProps> = ({
     // Group messages whenever messages change
     setGroupedMessages(groupMessagesByDate(messages));
   }, [messages]);
+
+  useEffect(() => {
+    if (!searchQuery) {
+      setDebouncedQuery("");
+      return;
+    }
+    const timer = setTimeout(() => {
+      setDebouncedQuery(searchQuery);
+    }, 300);
+
+    return () => clearTimeout(timer);
+  }, [searchQuery]);
+
+  useEffect(() => {
+    async function fetchDoctors() {
+
+      if (!debouncedQuery) {
+        setSearchResults([]);
+        setIsSearching(false);
+        return;
+      }
+      try {
+        console.log('making api call: ', debouncedQuery);
+        setIsSearching(true);
+
+        const res = await fetch(`/api/doctor/${debouncedQuery}`);
+        if (!res.ok) {
+          throw new Error(`Search failed: ${res.status}`);
+        }
+        const data = await res.json();
+
+        const normalized: Contact[] = data.map((doc: any) => ({
+          id: doc.id,
+          name: doc.name,
+          specialty: doc.specialty,
+          image: doc.image,
+          online: false,
+          unreadCount: 0,
+        }));
+        console.log('Docotors data: ', normalized);
+        setSearchResults(normalized);
+      } catch (err) {
+        console.error("Search failed", err);
+        setSearchResults([]);
+      } finally {
+        setIsSearching(false);
+      }
+    }
+
+    fetchDoctors();
+  }, [debouncedQuery]);
 
   const fetchMessages = async (doctorId: string, userId: string) => {
     try {
@@ -321,7 +378,11 @@ const ChatScreen: React.FC<ChatScreenProps> = ({
         onContactSelect(contact);
       }
     }
+    setSearchQuery("");
+    setDebouncedQuery("");
+    setSearchResults([]);
   };
+
 
   if (loading) {
     return (
@@ -335,6 +396,9 @@ const ChatScreen: React.FC<ChatScreenProps> = ({
       </div>
     );
   }
+
+  const doctorsToRender: Contact[] = debouncedQuery.trim().length > 0 ? searchResults : contacts;
+
 
   // Render messages with date groups
   const renderMessages = () => {
@@ -472,13 +536,14 @@ const ChatScreen: React.FC<ChatScreenProps> = ({
               <input
                 type="text"
                 placeholder="Search doctors..."
+                onChange={(e) => setSearchQuery(e.target.value)}
                 className="w-full pl-10 pr-4 py-2 bg-gray-100 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white"
               />
             </div>
           </div>
 
           <div className="divide-y divide-gray-200">
-            {contacts.map((contact) => (
+            {/* {contacts.map((contact) => (
               <div
                 key={contact.id}
                 className={`flex items-center p-3 cursor-pointer hover:bg-gray-50 ${selectedContact === contact.id ? "bg-blue-50" : ""
@@ -497,7 +562,7 @@ const ChatScreen: React.FC<ChatScreenProps> = ({
                   />
                   {/* {contact.online && (
                     <div className="absolute bottom-0 right-0 w-3 h-3 bg-green-500 rounded-full border-2 border-white"></div>
-                  )} */}
+                  )} 
                 </div>
                 <div className="flex-1 min-w-0">
                   <h4 className="font-medium text-gray-900 truncate">
@@ -513,7 +578,56 @@ const ChatScreen: React.FC<ChatScreenProps> = ({
                   </div>
                 )}
               </div>
-            ))}
+            ))} */}
+
+            {isSearching ? (
+              <div className="flex items-center justify-center py-6">
+                <div className="flex items-center gap-3 bg-gray-50 border border-gray-200 rounded-lg px-4 py-3 shadow-sm">
+                  <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-blue-600"></div>
+                  <p className="text-sm text-gray-600">Searching doctors…</p>
+                </div>
+              </div>
+            ) : doctorsToRender.length === 0 ? (
+              <div className="p-4 text-center text-sm text-gray-500">
+                No results found
+              </div>
+            ) : (
+              doctorsToRender.map((contact) => (
+                <div
+                  key={contact.id}
+                  className={`flex items-center p-3 cursor-pointer hover:bg-gray-50 ${selectedContact === contact.id ? "bg-blue-50" : ""
+                    }`}
+                  onClick={() => handleContactSelect(contact.id)}
+                >
+                  <div className="relative mr-3">
+                    <img
+                      src={contact.image || "/default-avatar.png"}
+                      className="w-12 h-12 rounded-full object-cover"
+                      alt={contact.image}
+                      onError={(e) => {
+                        const target = e.target as HTMLImageElement;
+                        target.src = "/default-avatar.png";
+                      }}
+                    />
+                  </div>
+
+                  <div className="flex-1 min-w-0">
+                    <h4 className="font-medium text-gray-900 truncate">
+                      {contact.name}
+                    </h4>
+                    <p className="text-sm text-gray-500 truncate">
+                      {contact.specialty}
+                    </p>
+                  </div>
+
+                  {(contact.unreadCount ?? 0) > 0 && (
+                    <div className="bg-red-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">
+                      {contact.unreadCount}
+                    </div>
+                  )}
+                </div>
+              ))
+            )}
           </div>
         </div>
       ) : selectedContact ? (

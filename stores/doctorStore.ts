@@ -7,7 +7,7 @@ interface Documents {
   identityProof?: string;
 }
 
-type Doctor = {
+export type Doctor = {
   _id?: string;
   id: string;
   firstName: string;

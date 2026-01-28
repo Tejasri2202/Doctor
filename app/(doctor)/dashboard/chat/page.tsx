@@ -37,6 +37,8 @@ interface Message {
   readAt?: string;
 }
 
+
+
 const ChatScreen: React.FC = () => {
   const doctor = useDoctorStore((state) => state.doctor);
   const [contacts, setContacts] = useState<Contact[]>([]);
@@ -48,7 +50,6 @@ const ChatScreen: React.FC = () => {
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const [isMobile, setIsMobile] = useState<boolean>(false);
   const UNREAD_STORAGE_KEY = 'chat_unread_counts';
-
 
   useEffect(() => {
     // initial size checking

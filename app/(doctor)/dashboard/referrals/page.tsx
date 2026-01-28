@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { useDoctorStore } from "@stores/doctorStore";
 import { getDoctorReferral, updateReferralStatus } from "service/apiService";
 import { pusherClient } from "@lib/pusher";
@@ -15,22 +15,37 @@ const ReferralsPage = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [updatingId, setUpdatingId] = useState<string | null>(null);
-  const [unreadReferralsCount, setUnreadReferralsCount] = useState<number>(0);
+  const [unreadReferralsCount, setUnreadReferralsCount] = useState<number>(() => {
+    const UNREAD_REFERRALS_KEY = 'unread_referrals_count';
+    try {
+      const stored = localStorage.getItem(UNREAD_REFERRALS_KEY);
+      console.log('unread referals : ', stored);
+      return stored ? parseInt(stored, 10) : 0;
+    } catch {
+      return 0;
+    }
+  });
   const doctor = useDoctorStore((state) => state.doctor);
   const UNREAD_REFERRALS_KEY = 'unread_referrals_count';
+
+  const activeTabRef = useRef(activeTab);
+
+  useEffect(() => {
+    activeTabRef.current = activeTab;
+  }, [activeTab]);
 
   const saveUnreadReferralsCount = (count: number) => {
     localStorage.setItem(UNREAD_REFERRALS_KEY, count.toString());
   };
 
-  const loadUnreadReferralsCount = (): number => {
-    try {
-      const stored = localStorage.getItem(UNREAD_REFERRALS_KEY);
-      return stored ? parseInt(stored, 10) : 0;
-    } catch {
-      return 0;
-    }
-  };
+  // const loadUnreadReferralsCount = (): number => {
+  //   try {
+  //     const stored = localStorage.getItem(UNREAD_REFERRALS_KEY);
+  //     return stored ? parseInt(stored, 10) : 0;
+  //   } catch {
+  //     return 0;
+  //   }
+  // };
 
   // Fetch referrals data
   useEffect(() => {
@@ -55,40 +70,48 @@ const ReferralsPage = () => {
     fetchReferrals();
   }, [doctor?.id]);
 
+  // 1. Check if Pusher is connecting
   useEffect(() => {
     if (!doctor?.id) return;
+
+    console.log('Subscribing to channel:', `doctor-${doctor.id}`);
     const channel = pusherClient.subscribe(`doctor-${doctor.id}`);
 
-    channel.bind("new-referral", (data: any) => {
-      console.log("New referral received:", data);
+    // Add connection state logging
+    channel.bind('pusher:subscription_succeeded', () => {
+      console.log('Successfully subscribed to:', `doctor-${doctor.id}`);
+    });
 
-      // Only increment if user is NOT on the received tab
-      if (activeTab !== "received") {
+    channel.bind('pusher:subscription_error', (error: any) => {
+      console.error('Subscription error:', error);
+    });
+
+    channel.bind("new-referral", (data: any) => {
+      // console.log("New referral received:", data);
+      // console.log("Current activeTab:", activeTabRef.current);
+      // console.log("Current doctor ID:", doctor?.id);
+
+      // Use ref instead of state variable
+      if (activeTabRef.current !== "received") {
+        console.log("Incrementing count...");
         setUnreadReferralsCount((prev) => {
           const newCount = prev + 1;
           saveUnreadReferralsCount(newCount);
+          console.log('Saved to localStorage:', newCount);
+          console.log('Previous count:', prev, '→ New count:', newCount);
           return newCount;
         });
+      } else {
+        console.log(" User is on received tab, not incrementing count");
       }
-
-      // // Optionally refresh referrals list if on received tab
-      // if (activeTab === "received") {
-      //   // Call your function to fetch referrals again
-      //   // fetchReferrals();
-      // }
     });
 
     return () => {
+      console.log('Unsubscribing from:', `doctor-${doctor.id}`);
       channel.unbind("new-referral");
       pusherClient.unsubscribe(`doctor-${doctor.id}`);
     };
-  }, [doctor?.id, activeTab]);
-
-  useEffect(() => {
-    // Load persisted unread count
-    const savedCount = loadUnreadReferralsCount();
-    setUnreadReferralsCount(savedCount);
-  }, []);
+  }, [doctor?.id]);
 
   useEffect(() => {
     if (activeTab === "received") {

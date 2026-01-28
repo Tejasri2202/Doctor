@@ -31,6 +31,7 @@ const ChatWidget = () => {
   }, [])
 
   const handleOpenChat = () => {
+
     if (!doctor) {
       setShowLoginModal(true);
       return;
@@ -49,10 +50,18 @@ const ChatWidget = () => {
       return;
     }
 
+    clearAllUnreadCounts();
+
     // Tablet / Desktop → widget
     setIsOpen(true);
     setCurrentView("main");
+
   };
+
+  const clearAllUnreadCounts = () => {
+    localStorage.removeItem("chat_unread_counts");
+  };
+
 
   const handleCloseWidget = () => {
     setIsOpen(false);

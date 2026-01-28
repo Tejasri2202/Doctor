@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from "react";
 import { useDoctorStore } from "@stores/doctorStore";
 import { getDoctorReferral, updateReferralStatus } from "service/apiService";
+import { pusherClient } from "@lib/pusher";
 
 const ReferralsPage = () => {
   const [activeTab, setActiveTab] = useState<"sent" | "received">("sent");
@@ -14,8 +15,22 @@ const ReferralsPage = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [updatingId, setUpdatingId] = useState<string | null>(null);
-
+  const [unreadReferralsCount, setUnreadReferralsCount] = useState<number>(0);
   const doctor = useDoctorStore((state) => state.doctor);
+  const UNREAD_REFERRALS_KEY = 'unread_referrals_count';
+
+  const saveUnreadReferralsCount = (count: number) => {
+    localStorage.setItem(UNREAD_REFERRALS_KEY, count.toString());
+  };
+
+  const loadUnreadReferralsCount = (): number => {
+    try {
+      const stored = localStorage.getItem(UNREAD_REFERRALS_KEY);
+      return stored ? parseInt(stored, 10) : 0;
+    } catch {
+      return 0;
+    }
+  };
 
   // Fetch referrals data
   useEffect(() => {
@@ -39,6 +54,48 @@ const ReferralsPage = () => {
 
     fetchReferrals();
   }, [doctor?.id]);
+
+  useEffect(() => {
+    if (!doctor?.id) return;
+    const channel = pusherClient.subscribe(`doctor-${doctor.id}`);
+
+    channel.bind("new-referral", (data: any) => {
+      console.log("New referral received:", data);
+
+      // Only increment if user is NOT on the received tab
+      if (activeTab !== "received") {
+        setUnreadReferralsCount((prev) => {
+          const newCount = prev + 1;
+          saveUnreadReferralsCount(newCount);
+          return newCount;
+        });
+      }
+
+      // // Optionally refresh referrals list if on received tab
+      // if (activeTab === "received") {
+      //   // Call your function to fetch referrals again
+      //   // fetchReferrals();
+      // }
+    });
+
+    return () => {
+      channel.unbind("new-referral");
+      pusherClient.unsubscribe(`doctor-${doctor.id}`);
+    };
+  }, [doctor?.id, activeTab]);
+
+  useEffect(() => {
+    // Load persisted unread count
+    const savedCount = loadUnreadReferralsCount();
+    setUnreadReferralsCount(savedCount);
+  }, []);
+
+  useEffect(() => {
+    if (activeTab === "received") {
+      setUnreadReferralsCount(0);
+      saveUnreadReferralsCount(0);
+    }
+  }, [activeTab]);
 
   // Close modal on ESC key
   useEffect(() => {
@@ -137,23 +194,25 @@ const ReferralsPage = () => {
       <div className="flex border-b border-gray-200 mb-4">
         <button
           onClick={() => setActiveTab("sent")}
-          className={`px-6 py-3 text-sm font-medium border-b-2 transition-colors ${
-            activeTab === "sent"
-              ? "border-blue-500 text-blue-600 bg-blue-50"
-              : "border-transparent text-gray-400 hover:text-gray-600"
-          }`}
+          className={`px-6 py-3 text-sm font-medium border-b-2 transition-colors ${activeTab === "sent"
+            ? "border-blue-500 text-blue-600 bg-blue-50"
+            : "border-transparent text-gray-400 hover:text-gray-600"
+            }`}
         >
           Sent Referrals
         </button>
         <button
           onClick={() => setActiveTab("received")}
-          className={`px-6 py-3 text-sm font-medium border-b-2 transition-colors ${
-            activeTab === "received"
-              ? "border-blue-500 text-blue-600 bg-blue-50"
-              : "border-transparent text-gray-400 hover:text-gray-600"
-          }`}
-        >
+          className={`relative px-6 py-3 text-sm font-medium border-b-2 transition-colors ${activeTab === "received"
+            ? "border-blue-500 text-blue-600 bg-blue-50"
+            : "border-transparent text-gray-400 hover:text-gray-600"
+            }`}>
           Received Referrals
+          {unreadReferralsCount > 0 && (
+            <span className="absolute -top-1 -right-1 bg-blue-600 text-white text-xs rounded-full px-2 py-0.5 min-w-[18px] text-center">
+              {unreadReferralsCount}
+            </span>
+          )}
         </button>
       </div>
 
@@ -232,13 +291,12 @@ const ReferralsPage = () => {
                 <div className="mb-4">
                   <p className="text-xs text-gray-500 mb-1">Status</p>
                   <span
-                    className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
-                      referral.referral.status === "accepted"
-                        ? "bg-green-100 text-green-800"
-                        : referral.referral.status === "rejected"
+                    className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${referral.referral.status === "accepted"
+                      ? "bg-green-100 text-green-800"
+                      : referral.referral.status === "rejected"
                         ? "bg-red-100 text-red-800"
                         : "bg-yellow-100 text-yellow-800"
-                    }`}
+                      }`}
                   >
                     {referral.referral.status.charAt(0).toUpperCase() +
                       referral.referral.status.slice(1)}
@@ -281,11 +339,10 @@ const ReferralsPage = () => {
                             handleAcceptReferral(referral.referral._id)
                           }
                           disabled={updatingId === referral.referral._id}
-                          className={`bg-blue-500 hover:bg-blue-600 text-white px-6 py-2 rounded-lg text-sm font-medium transition-all duration-200 shadow-md hover:shadow-lg transform hover:-translate-y-0.5 ${
-                            updatingId === referral.referral._id
-                              ? "opacity-50 cursor-not-allowed"
-                              : ""
-                          }`}
+                          className={`bg-blue-500 hover:bg-blue-600 text-white px-6 py-2 rounded-lg text-sm font-medium transition-all duration-200 shadow-md hover:shadow-lg transform hover:-translate-y-0.5 ${updatingId === referral.referral._id
+                            ? "opacity-50 cursor-not-allowed"
+                            : ""
+                            }`}
                         >
                           {updatingId === referral.referral._id ? (
                             <div className="flex items-center">
@@ -302,11 +359,10 @@ const ReferralsPage = () => {
                             handleRejectReferral(referral.referral._id)
                           }
                           disabled={updatingId === referral.referral._id}
-                          className={`bg-transparent border-2 border-gray-300 text-gray-600 hover:border-red-400 hover:text-red-600 px-6 py-2 rounded-lg text-sm font-medium transition-all duration-200 hover:shadow-md transform hover:-translate-y-0.5 ${
-                            updatingId === referral.referral._id
-                              ? "opacity-50 cursor-not-allowed"
-                              : ""
-                          }`}
+                          className={`bg-transparent border-2 border-gray-300 text-gray-600 hover:border-red-400 hover:text-red-600 px-6 py-2 rounded-lg text-sm font-medium transition-all duration-200 hover:shadow-md transform hover:-translate-y-0.5 ${updatingId === referral.referral._id
+                            ? "opacity-50 cursor-not-allowed"
+                            : ""
+                            }`}
                         >
                           {updatingId === referral.referral._id ? (
                             <div className="flex items-center">

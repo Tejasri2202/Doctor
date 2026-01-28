@@ -47,7 +47,7 @@ const ChatScreen: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const [isMobile, setIsMobile] = useState<boolean>(false);
-
+  const UNREAD_STORAGE_KEY = 'chat_unread_counts';
 
 
   useEffect(() => {
@@ -60,6 +60,64 @@ const ChatScreen: React.FC = () => {
     mediaQuery.addEventListener("change", handleResize);
     return () => mediaQuery.removeEventListener("change", handleResize);
   }, []);
+
+  useEffect(() => {
+    if (!doctor?.id) return;
+
+    // Subscribe to all potential chat rooms for this doctor
+    const subscriptions: any[] = [];
+
+    contacts.forEach((contact) => {
+      const roomId = [doctor.id, contact.id].sort().join("-");
+      const channel = pusherClient.subscribe(`chat-${roomId}`);
+
+      channel.bind("new-message", (newMessage: Message) => {
+        // Only process if message is NOT from current doctor AND contact is NOT selected
+        if (
+          newMessage.senderId !== doctor.id &&
+          (!selectedContact || selectedContact.id !== newMessage.senderId)
+        ) {
+          // Increment unread count for this contact
+          setContacts((prevContacts) =>
+            prevContacts.map((c) =>
+              c.id === newMessage.senderId
+                ? { ...c, unread: (c.unread || 0) + 1 }
+                : c
+            )
+          );
+        }
+      });
+      subscriptions.push({ roomId, channel });
+    });
+    return () => {
+      subscriptions.forEach(({ roomId, channel }) => {
+        channel.unbind("new-message");
+        pusherClient.unsubscribe(`chat-${roomId}`);
+      });
+    };
+  }, [doctor?.id, contacts, selectedContact]);
+
+
+  useEffect(() => {
+    if (selectedContact && doctor?.id) {
+      fetchMessages(doctor.id, selectedContact.id);
+      setupPusherSubscription(doctor.id, selectedContact.id);
+
+      // Clear unread count when contact is selected
+      setContacts((prevContacts) =>
+        prevContacts.map((c) =>
+          c.id === selectedContact.id ? { ...c, unread: 0 } : c
+        )
+      );
+    }
+
+    return () => {
+      if (selectedContact && doctor?.id) {
+        const roomId = [doctor.id, selectedContact.id].sort().join("-");
+        pusherClient.unsubscribe(`chat-${roomId}`);
+      }
+    };
+  }, [selectedContact, doctor]);
 
 
   useEffect(() => {
@@ -87,6 +145,15 @@ const ChatScreen: React.FC = () => {
     if (selectedContact && doctor?.id) {
       fetchMessages(doctor.id, selectedContact.id);
       setupPusherSubscription(doctor.id, selectedContact.id);
+
+      // Clear unread count when contact is selected
+      setContacts((prevContacts) => {
+        const updated = prevContacts.map((c) =>
+          c.id === selectedContact.id ? { ...c, unread: 0 } : c
+        );
+        saveUnreadCounts(updated); // Persist the change
+        return updated;
+      });
     }
 
     return () => {
@@ -103,10 +170,41 @@ const ChatScreen: React.FC = () => {
         `/api/messages?doctorId=${doctorId}&userId=${userId}`
       );
       const data = await response.json();
+      const savedUnreadCounts = loadUnreadCounts();
+      const contactsWithUnread = filteredContacts.map((contact: Contact) => ({
+        ...contact,
+        unread: savedUnreadCounts[contact.id] || contact.unread || 0
+      }));
       setMessages(data);
+      setContacts(contactsWithUnread);
       scrollToBottom();
     } catch (error) {
       console.error("Error fetching messages:", error);
+    }
+  };
+
+  useEffect(() => {
+    if (contacts.length > 0) {
+      saveUnreadCounts(contacts);
+    }
+  }, [contacts]);
+
+  const saveUnreadCounts = (contacts: Contact[]) => {
+    const unreadMap: { [key: string]: number } = {};
+    contacts.forEach(contact => {
+      if (contact.unread && contact.unread > 0) {
+        unreadMap[contact.id] = contact.unread;
+      }
+    });
+    localStorage.setItem(UNREAD_STORAGE_KEY, JSON.stringify(unreadMap));
+  };
+
+  const loadUnreadCounts = (): { [key: string]: number } => {
+    try {
+      const stored = localStorage.getItem(UNREAD_STORAGE_KEY);
+      return stored ? JSON.parse(stored) : {};
+    } catch {
+      return {};
     }
   };
 
@@ -135,6 +233,19 @@ const ChatScreen: React.FC = () => {
   ) => {
     e.preventDefault();
     if (message.trim() && selectedContact && doctor?.id) {
+      const tempMessage: Message = {
+        id: `temp-${Date.now()}`, // temporary ID
+        senderId: doctor.id,
+        receiverId: selectedContact.id,
+        content: message.trim(),
+        status: "sent",
+        createdAt: new Date().toISOString(),
+      };
+
+      // Immediately update UI
+      setMessages((prev) => [...prev, tempMessage]);
+      setMessage("");
+      scrollToBottom();
       try {
         const response = await fetch("/api/messages", {
           method: "POST",
@@ -150,9 +261,16 @@ const ChatScreen: React.FC = () => {
 
         if (response.ok) {
           setMessage("");
+        } else {
+          // If failed, remove the temp message
+          setMessages((prev) => prev.filter((m) => m.id !== tempMessage.id));
+          setMessage(tempMessage.content); // Restore message in input
         }
       } catch (error) {
         console.error("Error sending message:", error);
+        // Remove temp message on error
+        setMessages((prev) => prev.filter((m) => m.id !== tempMessage.id));
+        setMessage(tempMessage.content); // Restore message in input
       }
     }
   };
@@ -245,8 +363,7 @@ const ChatScreen: React.FC = () => {
               className={`flex items-center p-4 border-b border-gray-100 hover:bg-gray-50 cursor-pointer transition-colors ${selectedContact?.id === contact.id
                 ? "bg-blue-50 border-r-4 border-r-blue-500"
                 : ""
-                }`}
-            >
+                }`}>
               <div className="relative">
                 <img
                   src={contact.image || "/default-avatar.png"}
@@ -272,7 +389,7 @@ const ChatScreen: React.FC = () => {
                   <p className="text-sm text-gray-600 truncate">
                     {contact.specialty}
                   </p>
-                  {contact.unread && contact.unread > 0 && (
+                  {(contact.unread ?? 0) > 0 && (
                     <span className="bg-blue-500 text-white text-xs rounded-full px-2 py-1 min-w-[20px] text-center">
                       {contact.unread}
                     </span>
@@ -285,7 +402,7 @@ const ChatScreen: React.FC = () => {
       </div>
 
       {/* Chat Area */}
-      {(!isMobile || selectedContact) && <div className={`flex flex-col h-full overflow-y-hidden ${isMobile ? "w-full" : "flex-1"}`}>
+      {(!isMobile || selectedContact) && <div className={`flex flex-col ${isMobile ? "w-full h-[90dvh] overflow-y-hidden" : "flex-1"}`}>
         {selectedContact ? (
           <>
             {/* Chat Header */}

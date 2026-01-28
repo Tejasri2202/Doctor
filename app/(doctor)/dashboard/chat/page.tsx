@@ -98,26 +98,70 @@ const ChatScreen: React.FC = () => {
   }, [doctor?.id, contacts, selectedContact]);
 
 
-  useEffect(() => {
-    if (selectedContact && doctor?.id) {
-      fetchMessages(doctor.id, selectedContact.id);
-      setupPusherSubscription(doctor.id, selectedContact.id);
+  // useEffect(() => {
+  //   if (selectedContact && doctor?.id) {
+  //     fetchMessages(doctor.id, selectedContact.id);
+  //     setupPusherSubscription(doctor.id, selectedContact.id);
 
-      // Clear unread count when contact is selected
-      setContacts((prevContacts) =>
-        prevContacts.map((c) =>
-          c.id === selectedContact.id ? { ...c, unread: 0 } : c
-        )
+  //     // Clear unread count when contact is selected
+  //     setContacts((prevContacts) =>
+  //       prevContacts.map((c) =>
+  //         c.id === selectedContact.id ? { ...c, unread: 0 } : c
+  //       )
+  //     );
+  //   }
+
+  //   return () => {
+  //     if (selectedContact && doctor?.id) {
+  //       const roomId = [doctor.id, selectedContact.id].sort().join("-");
+  //       pusherClient.unsubscribe(`chat-${roomId}`);
+  //     }
+  //   };
+  // }, [selectedContact, doctor]);
+
+  // useEffect(() => {
+  //   if (selectedContact && doctor?.id) {
+  //     fetchMessages(doctor.id, selectedContact.id);
+  //     setupPusherSubscription(doctor.id, selectedContact.id);
+
+  //     // Clear unread count when contact is selected
+  //     setContacts((prevContacts) => {
+  //       const updated = prevContacts.map((c) =>
+  //         c.id === selectedContact.id ? { ...c, unread: 0 } : c
+  //       );
+  //       saveUnreadCounts(updated); // Persist the change
+  //       return updated;
+  //     });
+  //   }
+
+  //   return () => {
+  //     if (selectedContact && doctor?.id) {
+  //       const roomId = [doctor.id, selectedContact.id].sort().join("-");
+  //       pusherClient.unsubscribe(`chat-${roomId}`);
+  //     }
+  //   };
+  // }, [selectedContact, doctor]);
+
+  useEffect(() => {
+    if (!selectedContact || !doctor?.id) return;
+
+    fetchMessages(doctor.id, selectedContact.id);
+    setupPusherSubscription(doctor.id, selectedContact.id);
+
+    setContacts((prev) => {
+      const updated = prev.map((c) =>
+        c.id === selectedContact.id ? { ...c, unread: 0 } : c
       );
-    }
+      saveUnreadCounts(updated);
+      return updated;
+    });
 
     return () => {
-      if (selectedContact && doctor?.id) {
-        const roomId = [doctor.id, selectedContact.id].sort().join("-");
-        pusherClient.unsubscribe(`chat-${roomId}`);
-      }
+      const roomId = [doctor.id, selectedContact.id].sort().join("-");
+      pusherClient.unsubscribe(`chat-${roomId}`);
     };
   }, [selectedContact, doctor]);
+
 
 
   useEffect(() => {
@@ -141,28 +185,7 @@ const ChatScreen: React.FC = () => {
     }
   }, [doctor]);
 
-  useEffect(() => {
-    if (selectedContact && doctor?.id) {
-      fetchMessages(doctor.id, selectedContact.id);
-      setupPusherSubscription(doctor.id, selectedContact.id);
 
-      // Clear unread count when contact is selected
-      setContacts((prevContacts) => {
-        const updated = prevContacts.map((c) =>
-          c.id === selectedContact.id ? { ...c, unread: 0 } : c
-        );
-        saveUnreadCounts(updated); // Persist the change
-        return updated;
-      });
-    }
-
-    return () => {
-      if (selectedContact && doctor?.id) {
-        const roomId = [doctor.id, selectedContact.id].sort().join("-");
-        pusherClient.unsubscribe(`chat-${roomId}`);
-      }
-    };
-  }, [selectedContact, doctor]);
 
   const fetchMessages = async (doctorId: string, userId: string) => {
     try {
@@ -188,6 +211,8 @@ const ChatScreen: React.FC = () => {
       saveUnreadCounts(contacts);
     }
   }, [contacts]);
+
+
 
   const saveUnreadCounts = (contacts: Contact[]) => {
     const unreadMap: { [key: string]: number } = {};

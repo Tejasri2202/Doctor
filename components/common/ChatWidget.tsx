@@ -1,5 +1,5 @@
 "use client";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { FiX, FiMessageSquare, FiArrowLeft } from "react-icons/fi";
 import ChatScreen from "./ChatScreen";
 import { useDoctorStore } from "@stores/doctorStore";
@@ -10,30 +10,48 @@ import UpgradeModal from "./UpgradeModal";
 
 const ChatWidget = () => {
   const [isOpen, setIsOpen] = useState(false);
+  const [isMobile, setIsMobile] = useState(false);
   const [showLoginModal, setShowLoginModal] = useState(false);
   const [showUpgradeModal, setShowUpgradeModal] = useState(false); // ✅ new state
   const [currentView, setCurrentView] = useState<"main" | "chat">("main");
   const [selectedContactData, setSelectedContactData] = useState<any>(null);
-
   const doctor = useDoctorStore((state) => state.doctor);
   const isWidgetVisible = useChatWidgetStore((state) => state.isWidgetVisible);
+  const router = useRouter();
+
+
+  useEffect(() => {
+    const checkMobile = () => {
+      setIsMobile(window.innerWidth < 768);
+    };
+    checkMobile();
+    window.addEventListener("resize", checkMobile);
+
+    return () => window.removeEventListener("resize", checkMobile);
+  }, [])
 
   const handleOpenChat = () => {
-    if (doctor) {
-      if (doctor.planType === "specialist") {
-        if (doctor.isSubscribed) {
-          setIsOpen(true);
-          setCurrentView("main");
-        } else {
-          setShowUpgradeModal(true); // ✅ show popup instead of redirect
-        }
-      } else {
-        setIsOpen(true);
-        setCurrentView("main");
-      }
-    } else {
+    if (!doctor) {
       setShowLoginModal(true);
+      return;
     }
+
+    // Specialist subscription check (applies everywhere)
+    if (doctor.planType === "specialist" && !doctor.isSubscribed) {
+      setShowUpgradeModal(true);
+      return;
+    }
+
+    // Mobile → full page
+    if (isMobile) {
+      console.log("mobile → redirecting to full chat");
+      router.push("/dashboard/chat");
+      return;
+    }
+
+    // Tablet / Desktop → widget
+    setIsOpen(true);
+    setCurrentView("main");
   };
 
   const handleCloseWidget = () => {
@@ -100,10 +118,12 @@ const ChatWidget = () => {
       )}
 
       {/* Existing Modals */}
-      <DoctorLoginModal
-        isOpen={showLoginModal}
-        onClose={() => setShowLoginModal(false)}
-      />
+      {showLoginModal && (
+        <DoctorLoginModal
+          isOpen={showLoginModal}
+          onClose={() => setShowLoginModal(false)}
+        />
+      )}
 
       <UpgradeModal
         isOpen={showUpgradeModal}
